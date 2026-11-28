@@ -4,12 +4,27 @@ An Ordo support user's token stops working the moment its
 ``support_expires_at`` passes, with no sweeper in between
 (spec 0003, child 0006). ``auth_ws`` applies the same rule to sockets.
 """
+from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.authentication import TokenAuthentication
+from rest_framework.authtoken.models import Token
 from rest_framework.exceptions import AuthenticationFailed
 
 from ems.api.exceptions import CodedAPIException
+
+
+def rotate_token(user):
+    """Replace ``user``'s token with a new one and return it.
+
+    The user's row is locked first, so two rotations at once (a double
+    clicked login, two devices) run one after the other: the later one wins
+    and neither hits the token's one-per-user unique constraint."""
+    with transaction.atomic():
+        get_user_model().all_objects.select_for_update().filter(pk=user.pk).first()
+        Token.objects.filter(user=user).delete()
+        return Token.objects.create(user=user)
 
 
 class SupportExpired(CodedAPIException, AuthenticationFailed):

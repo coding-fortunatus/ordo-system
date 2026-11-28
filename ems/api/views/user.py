@@ -11,6 +11,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
+from ems.api.auth import rotate_token
 from ems.api.exceptions import Conflict
 from ems.api.permissions import IsSuperAdmin
 from ems.api.serializers.user import (
@@ -210,6 +211,5 @@ class UserViewSet(viewsets.ModelViewSet):
         user.set_password(serializer.validated_data["password"])
         user.save()
         # Invalidate the user's existing token, if any, so they have to log in again.
-        Token.objects.filter(user=user).delete()
-        Token.objects.create(user=user)
+        rotate_token(user)
         return Response({"detail": "Password updated."})

@@ -4,6 +4,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from ems.api.auth import rotate_token
 from ems.api.serializers.user import LoginSerializer, UserSerializer
 from tenancy.observability import metrics
 
@@ -26,8 +27,7 @@ class LoginView(APIView):
         # Single session per account: rotate the token on every login so any
         # previously signed-in device is invalidated (its next request 401s and
         # the SPA bounces it to /login). New login always wins.
-        Token.objects.filter(user=user).delete()
-        token = Token.objects.create(user=user)
+        token = rotate_token(user)
         return Response(
             {"token": token.key, "user": UserSerializer(user).data},
             status=status.HTTP_200_OK,
