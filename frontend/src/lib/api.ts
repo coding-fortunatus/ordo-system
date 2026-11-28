@@ -151,6 +151,8 @@ platformApi.interceptors.response.use(
 export interface ApiErrorEnvelope {
   detail: string;
   errors?: Record<string, string[]>;
+  /** For a refused upload: every problem tied to a spreadsheet row. */
+  rows?: { row: number; message: string }[];
   /** For a server error: what the user quotes to Ordo support. */
   reference?: string;
 }
@@ -173,7 +175,12 @@ export function extractErrorEnvelope(error: unknown): ApiErrorEnvelope {
   if (error instanceof AxiosError && error.response?.data) {
     const data = error.response.data as Partial<ApiErrorEnvelope>;
     if (data.detail) {
-      return { detail: withReference(data.detail), errors: data.errors, reference };
+      return {
+        detail: withReference(data.detail),
+        errors: data.errors,
+        rows: data.rows,
+        reference,
+      };
     }
   }
   return { detail: withReference("Something went wrong. Please try again."), reference };

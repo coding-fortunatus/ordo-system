@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import { AxiosError, AxiosHeaders } from "axios";
 import userEvent from "@testing-library/user-event";
 import { FileUploadCard } from "@/components/file-upload-card";
 
@@ -59,5 +60,38 @@ describe("FileUploadCard", () => {
 
     expect(screen.getByText("Upload complete")).toBeInTheDocument();
     expect(screen.getByText(/created 1 record, updated 3/i)).toBeInTheDocument();
+  });
+
+  it("lists every row problem a refused upload reports", () => {
+    const error = new AxiosError("Bad Request", "ERR_BAD_REQUEST", undefined, undefined, {
+      status: 400,
+      statusText: "Bad Request",
+      headers: {},
+      config: { headers: new AxiosHeaders() },
+      data: {
+        detail: "2 problems in the file, so nothing was saved. Fix them and upload again.",
+        rows: [
+          { row: 3, message: "Code is blank." },
+          { row: 7, message: "Code 'CSC' is also on row 2." },
+        ],
+      },
+    });
+
+    setup({ error });
+
+    expect(screen.getByText(/2 problems in the file/)).toBeInTheDocument();
+    const items = within(screen.getByRole("list", { name: /problems by row/i })).getAllByRole(
+      "listitem",
+    );
+    expect(items.map((li) => li.textContent)).toEqual([
+      "Row 3Code is blank.",
+      "Row 7Code 'CSC' is also on row 2.",
+    ]);
+  });
+
+  it("shows no row list for a file-level problem", () => {
+    setup({ error: new Error("boom") });
+
+    expect(screen.queryByRole("list", { name: /problems by row/i })).not.toBeInTheDocument();
   });
 });

@@ -45,14 +45,26 @@ class _BaseUploadView(APIView):
             metrics.UPLOAD_BYTES.add(f.size, kind=self.metric_kind)
         return super().finalize_response(request, response, *args, **kwargs)
 
-    def _file(self, request):
-        f = request.FILES.get("file")
+    @staticmethod
+    def _no_file() -> Response:
+        return Response(
+            {"detail": "No file uploaded — attach a CSV under the 'file' field."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    def _run(self, handler, *args, **kwargs) -> Response:
+        """Run an upload handler on the request's file and answer with its
+        counts, or a 400 whose ``rows`` list every row problem it found."""
+        f = self.request.FILES.get("file")
         if not f:
-            return Response(
-                {"detail": "No file uploaded — attach a CSV under the 'file' field."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-        return f
+            return self._no_file()
+        try:
+            return Response(handler(f, *args, **kwargs))
+        except upload_handlers.UploadError as exc:
+            body = {"detail": str(exc)}
+            if exc.rows:
+                body["rows"] = exc.rows
+            return Response(body, status=status.HTTP_400_BAD_REQUEST)
 
 
 class DepartmentUploadView(_BaseUploadView):
@@ -60,28 +72,14 @@ class DepartmentUploadView(_BaseUploadView):
     metric_kind = "department"
 
     def post(self, request):
-        f = self._file(request)
-        if isinstance(f, Response):
-            return f
-        try:
-            result = upload_handlers.upload_departments(f)
-        except upload_handlers.UploadError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        return Response(result)
+        return self._run(upload_handlers.upload_departments)
 
 
 class HallUploadView(_BaseUploadView):
     metric_kind = "hall"
 
     def post(self, request):
-        f = self._file(request)
-        if isinstance(f, Response):
-            return f
-        try:
-            result = upload_handlers.upload_halls(f)
-        except upload_handlers.UploadError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        return Response(result)
+        return self._run(upload_handlers.upload_halls)
 
 
 class CourseUploadView(_BaseUploadView):
@@ -89,14 +87,7 @@ class CourseUploadView(_BaseUploadView):
     metric_kind = "course"
 
     def post(self, request):
-        f = self._file(request)
-        if isinstance(f, Response):
-            return f
-        try:
-            result = upload_handlers.upload_courses(f)
-        except upload_handlers.UploadError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        return Response(result)
+        return self._run(upload_handlers.upload_courses)
 
 
 class ClassesForDepartmentUploadView(_BaseUploadView):
@@ -107,14 +98,7 @@ class ClassesForDepartmentUploadView(_BaseUploadView):
     def post(self, request, dept_slug):
         department = get_object_or_404(Department, slug=dept_slug)
         _require_dept_access(request, department)
-        f = self._file(request)
-        if isinstance(f, Response):
-            return f
-        try:
-            result = upload_handlers.upload_classes_for_department(f, department)
-        except upload_handlers.UploadError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        return Response(result)
+        return self._run(upload_handlers.upload_classes_for_department, department)
 
 
 class ClassCoursesUploadView(_BaseUploadView):
@@ -125,14 +109,7 @@ class ClassCoursesUploadView(_BaseUploadView):
     def post(self, request, class_id):
         cls = get_object_or_404(Class, pk=class_id)
         _require_dept_access(request, cls.department)
-        f = self._file(request)
-        if isinstance(f, Response):
-            return f
-        try:
-            result = upload_handlers.upload_class_courses(f, cls)
-        except upload_handlers.UploadError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        return Response(result)
+        return self._run(upload_handlers.upload_class_courses, cls)
 
 
 class ClassStudentsUploadView(_BaseUploadView):
@@ -143,16 +120,11 @@ class ClassStudentsUploadView(_BaseUploadView):
     def post(self, request, class_id):
         cls = get_object_or_404(Class, pk=class_id)
         _require_dept_access(request, cls.department)
-        f = self._file(request)
-        if isinstance(f, Response):
-            return f
-        try:
-            result = upload_handlers.upload_class_students(
-                f, cls, cross_department=request.user.can_manage_data
-            )
-        except upload_handlers.UploadError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        return Response(result)
+        return self._run(
+            upload_handlers.upload_class_students,
+            cls,
+            cross_department=request.user.can_manage_data,
+        )
 
 
 class BulkUploadView(_BaseUploadView):
@@ -165,9 +137,8 @@ class BulkUploadView(_BaseUploadView):
         return upload_type if upload_type in ("departments", "courses") else None
 
     def post(self, request):
-        f = self._file(request)
-        if isinstance(f, Response):
-            return f
+        if not request.FILES.get("file"):
+            return self._no_file()
         upload_type = request.data.get("upload_type", "").strip()
         handler = upload_handlers.BULK_HANDLERS.get(upload_type)
         if not handler:
@@ -180,8 +151,7 @@ class BulkUploadView(_BaseUploadView):
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        try:
-            result = handler(f)
-        except upload_handlers.UploadError as exc:
-            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        return Response({"upload_type": upload_type, **result})
+        response = self._run(handler)
+        if response.status_code == status.HTTP_200_OK:
+            response.data = {"upload_type": upload_type, **response.data}
+        return response

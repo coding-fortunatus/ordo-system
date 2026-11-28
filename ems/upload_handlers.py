@@ -25,7 +25,65 @@ from tenancy import limits
 
 
 class UploadError(ValueError):
-    """Raised for any human-correctable problem with an uploaded file."""
+    """Raised for any human-correctable problem with an uploaded file.
+
+    ``rows`` lists the problems tied to a spreadsheet row, as
+    ``{"row": int, "message": str}`` sorted by row; it is empty for a
+    problem with the file as a whole (unreadable, missing columns)."""
+
+    def __init__(self, message: str, rows: list[dict] | None = None):
+        super().__init__(message)
+        self.rows = rows or []
+
+
+# At most this many row problems go back to the uploader; the message says
+# how many there were in all.
+MAX_ROW_ERRORS = 100
+
+
+class _RowErrors:
+    """Collects every row problem in a file so the uploader can fix them in
+    one pass, instead of the upload stopping at the first bad row."""
+
+    def __init__(self):
+        self._items: list[tuple[int, str]] = []
+
+    def add(self, index, message: str) -> None:
+        self._items.append((_row_no(index), message))
+
+    def blank(self, df: pd.DataFrame, columns: Iterable[str]) -> None:
+        """A problem for every blank required cell."""
+        for col in columns:
+            for index in df.index[df[col].isna()]:
+                self.add(index, f"{col} is blank.")
+
+    def duplicates(self, df: pd.DataFrame, column: str, key=lambda v: v) -> None:
+        """A problem for every row repeating an earlier row's ``column``."""
+        first: dict = {}
+        for index, value in df[column].items():
+            if pd.isna(value):
+                continue
+            k = key(value)
+            if k in first:
+                self.add(index, f"{column} '{value}' is also on row {first[k]}.")
+            else:
+                first[k] = _row_no(index)
+
+    def raise_if_any(self) -> None:
+        if not self._items:
+            return
+        items = sorted(self._items, key=lambda item: item[0])
+        n = len(items)
+        message = (
+            f"{n} problem{'s' if n != 1 else ''} in the file, so nothing was "
+            f"saved. Fix {'it' if n == 1 else 'them'} and upload again."
+        )
+        if n > MAX_ROW_ERRORS:
+            message += f" The first {MAX_ROW_ERRORS} are listed."
+        raise UploadError(
+            message,
+            rows=[{"row": row, "message": msg} for row, msg in items[:MAX_ROW_ERRORS]],
+        )
 
 
 # Encodings tried in order. Excel on Windows saves a plain "CSV" as
@@ -89,19 +147,6 @@ def _row_no(index) -> int:
     return int(index) + 2
 
 
-def _require_values(df: pd.DataFrame, columns: Iterable[str]) -> None:
-    """Refuse the file when a required cell is blank, listing every such row."""
-    problems = [
-        f"row {_row_no(i)} has no {col}"
-        for i, row in df.iterrows()
-        for col in columns
-        if pd.isna(row[col])
-    ]
-    if problems:
-        shown = "; ".join(problems[:10]) + ("; …" if len(problems) > 10 else "")
-        raise UploadError(f"Some required cells are blank: {shown}.")
-
-
 def _int(value, what: str) -> int:
     """``value`` as a whole number. Accepts Excel's ``"120.0"``."""
     try:
@@ -119,25 +164,19 @@ def _check_columns(df: pd.DataFrame, required: Iterable[str]) -> None:
         raise UploadError(f"Missing required columns: {', '.join(missing)}")
 
 
-def _check_no_duplicates(df: pd.DataFrame, column: str, label: str) -> None:
-    dupes = df[df.duplicated(subset=[column], keep=False)][column].tolist()
-    if dupes:
-        sample = ", ".join(sorted(set(map(str, dupes)))[:5])
-        suffix = "…" if len(set(dupes)) > 5 else ""
-        raise UploadError(f"Duplicate {label} found in file: {sample}{suffix}")
-
-
 def upload_departments(file) -> dict[str, int]:
     df = _read_csv(file, ["Name", "Code"])
     _check_columns(df, ["Name", "Code"])
-    _require_values(df, ["Name", "Code"])
-    _check_no_duplicates(df, "Code", "department codes")
+    errors = _RowErrors()
+    errors.blank(df, ["Name", "Code"])
+    errors.duplicates(df, "Code", key=str.upper)
+    errors.raise_if_any()
 
     created = updated = 0
     with transaction.atomic():
         for row in df.to_dict("records"):
-            slug = str(row["Code"]).strip().upper()
-            name = str(row["Name"]).strip()
+            slug = row["Code"].upper()
+            name = row["Name"]
             obj, was_created = Department.objects.get_or_create(
                 slug=slug, defaults={"name": name}
             )
@@ -189,6 +228,26 @@ _HALL_COLUMNS = [
 ]
 
 
+def _hall_defaults(row, name) -> dict:
+    """The fields an upload row sets on its hall; UploadError when bad."""
+    order = row.get("SEAT_ORDER")
+    if not _blank(order) and str(order).strip().lower() not in SEAT_ORDERS:
+        raise UploadError(
+            f"Hall '{name}': SEAT_ORDER must be one of "
+            f"{', '.join(SEAT_ORDERS)} (got '{order}')."
+        )
+    group = row.get("GROUP")
+    return {
+        "seat_order": (
+            DEFAULT_SEAT_ORDER if _blank(order) else str(order).strip().lower()
+        ),
+        # Blank = filled from the name on save (see Hall.save).
+        "group": "" if _blank(group) else str(group).strip().upper(),
+        "capacity": _int(row["CAPACITY"], f"Hall '{name}': CAPACITY"),
+        **_hall_shape(row, name),
+    }
+
+
 def upload_halls(file) -> dict[str, int]:
     from ems.models import Hall
 
@@ -203,29 +262,24 @@ def upload_halls(file) -> dict[str, int]:
     if "ROW_SEATS" not in df.columns:
         required += ["ROWS", "COLS"]
     _check_columns(df, required)
-    _require_values(df, ["EXAM VENUE", "CAPACITY"])
-    _check_no_duplicates(df, "EXAM VENUE", "hall names")
+    errors = _RowErrors()
+    errors.blank(df, ["EXAM VENUE", "CAPACITY"])
+    errors.duplicates(df, "EXAM VENUE")
+
+    halls: list[tuple[str, dict]] = []
+    for index, row in zip(df.index, df.to_dict("records")):
+        if _blank(row["EXAM VENUE"]) or _blank(row["CAPACITY"]):
+            continue  # already reported as blank
+        name = row["EXAM VENUE"]
+        try:
+            halls.append((name, _hall_defaults(row, name)))
+        except UploadError as exc:
+            errors.add(index, str(exc))
+    errors.raise_if_any()
 
     created = updated = 0
     with transaction.atomic():
-        for row in df.to_dict("records"):
-            name = str(row["EXAM VENUE"]).strip()
-            group = row.get("GROUP")
-            order = row.get("SEAT_ORDER")
-            if not _blank(order) and str(order).strip().lower() not in SEAT_ORDERS:
-                raise UploadError(
-                    f"Hall '{name}': SEAT_ORDER must be one of "
-                    f"{', '.join(SEAT_ORDERS)} (got '{order}')."
-                )
-            defaults = {
-                "seat_order": (
-                    DEFAULT_SEAT_ORDER if _blank(order) else str(order).strip().lower()
-                ),
-                # Blank = filled from the name on save (see Hall.save).
-                "group": "" if _blank(group) else str(group).strip().upper(),
-                "capacity": _int(row["CAPACITY"], f"Hall '{name}': CAPACITY"),
-                **_hall_shape(row, name),
-            }
+        for name, defaults in halls:
             hall, was_created = Hall.objects.get_or_create(
                 name=name, defaults=defaults
             )
@@ -243,20 +297,20 @@ def upload_courses(file) -> dict[str, int]:
     columns = ["COURSE CODE", "COURSE TITLE", "EXAM TYPE"]
     df = _read_csv(file, columns)
     _check_columns(df, columns)
-    _require_values(df, columns)
-    _check_no_duplicates(df, "COURSE CODE", "course codes")
+    errors = _RowErrors()
+    errors.blank(df, columns)
+    errors.duplicates(df, "COURSE CODE")
+    for index, exam_type in df["EXAM TYPE"].dropna().items():
+        if exam_type.upper() not in ("PBE", "CBE"):
+            errors.add(index, f"EXAM TYPE must be PBE or CBE (got '{exam_type}').")
+    errors.raise_if_any()
 
     created = updated = 0
     with transaction.atomic():
         for row in df.to_dict("records"):
-            code = str(row["COURSE CODE"]).strip()
-            exam_type = str(row["EXAM TYPE"]).strip().upper()
-            if exam_type not in ("PBE", "CBE"):
-                raise UploadError(
-                    f"Row with code {code} has invalid exam type '{exam_type}'. "
-                    "Allowed values are PBE or CBE."
-                )
-            name = str(row["COURSE TITLE"]).strip()
+            code = row["COURSE CODE"]
+            exam_type = row["EXAM TYPE"].upper()
+            name = row["COURSE TITLE"]
             course, was_created = Course.objects.get_or_create(
                 code=code, defaults={"name": name, "exam_type": exam_type}
             )
@@ -275,15 +329,16 @@ def upload_classes_for_department(file, department: Department) -> dict[str, int
     # A ``Size`` column is still accepted but ignored: a class's size is its
     # uploaded student list (spec 0001).
     _check_columns(df, ["Name"])
-    _require_values(df, ["Name"])
-    _check_no_duplicates(df, "Name", "class names")
+    errors = _RowErrors()
+    errors.blank(df, ["Name"])
+    errors.duplicates(df, "Name")
+    errors.raise_if_any()
 
     created = updated = 0
     with transaction.atomic():
         for row in df.to_dict("records"):
-            name = str(row["Name"]).strip()
             _cls, was_created = Class.objects.get_or_create(
-                name=name, department=department
+                name=row["Name"], department=department
             )
             if was_created:
                 created += 1
@@ -300,23 +355,20 @@ def upload_class_courses(file, cls: Class) -> dict[str, int]:
         )
     df = _read_csv(file, ["COURSE CODE"])
     _check_columns(df, ["COURSE CODE"])
-
-    codes_in_file = [
-        str(c).strip()
-        for c in df["COURSE CODE"].tolist()
-        if pd.notna(c) and str(c).strip() and str(c).strip().lower() != "nan"
-    ]
-    if not codes_in_file:
+    codes = df["COURSE CODE"].dropna()
+    if codes.empty:
         raise UploadError("No course codes found in the uploaded file.")
-    existing = set(Course.objects.values_list("code", flat=True))
-    invalid = [c for c in codes_in_file if c not in existing]
-    if invalid:
-        sample = ", ".join(sorted(set(invalid))[:10])
-        raise UploadError(
-            f"The following course codes do not exist in the system: {sample}"
-            + ("…" if len(set(invalid)) > 10 else "")
-        )
 
+    errors = _RowErrors()
+    existing = set(
+        Course.objects.filter(code__in=codes.tolist()).values_list("code", flat=True)
+    )
+    for index, code in codes.items():
+        if code not in existing:
+            errors.add(index, f"Course '{code}' is not in the course catalog.")
+    errors.raise_if_any()
+
+    codes_in_file = codes.tolist()
     courses = Course.objects.filter(code__in=codes_in_file)
     already = set(cls.courses.values_list("pk", flat=True))
     new = [course for course in courses if course.pk not in already]
@@ -339,23 +391,24 @@ def upload_class_students(file, cls: Class, *, cross_department: bool = True) ->
     columns = ["MATRIC NUMBER", "FIRSTNAME", "LASTNAME", "EMAIL", "PHONE NUMBER"]
     df = _read_csv(file, columns)
     _check_columns(df, columns)
-    # Drop rows with no matric number, and keep other blank cells (a
-    # missing phone or email) as "" rather than the text "nan".
-    df = df.dropna(subset=["MATRIC NUMBER"]).fillna("")
-    df = df.astype(str)
+    if df.empty:
+        raise UploadError("No student rows were found in the file.")
+    errors = _RowErrors()
+    errors.blank(df, ["MATRIC NUMBER"])
+    # Keep other blank cells (a missing phone or email) as "" rather than
+    # the text "nan".
+    df = df.dropna(subset=["MATRIC NUMBER"]).fillna("").astype(str)
     # A CSV saved from Excel can hold "2530710047.0"; strip that tail
     # before the duplicate check so "X" and "X.0" count as one student.
     df = df.assign(**{
         col: df[col].map(clean_number_text)
         for col in ("MATRIC NUMBER", "PHONE NUMBER")
-        if col in df.columns
     })
-    df = df[~df["MATRIC NUMBER"].str.lower().isin(("", "nan"))]
-    if df.empty:
-        raise UploadError("No student rows with a matric number were found in the file.")
-    _check_no_duplicates(df, "MATRIC NUMBER", "matric numbers")
+    errors.duplicates(df, "MATRIC NUMBER")
+    errors.raise_if_any()
 
     matric_numbers = df["MATRIC NUMBER"].tolist()
+    row_of = {m: i for i, m in df["MATRIC NUMBER"].items()}
     with transaction.atomic():
         # Which rows are new is read under the plan's student lock, so two
         # uploads at once can't jointly go over the cap.
@@ -374,15 +427,14 @@ def upload_class_students(file, cls: Class, *, cross_department: bool = True) ->
             )
         }
         if not cross_department:
-            foreign = sorted(
-                m for m, s in existing.items() if s.department_id != cls.department_id
-            )
-            if foreign:
-                shown = ", ".join(foreign[:5]) + (" …" if len(foreign) > 5 else "")
-                raise UploadError(
-                    f"{len(foreign)} matric number(s) belong to students of another "
-                    f"department ({shown}). Ask a data officer to move them."
-                )
+            for matric, student in existing.items():
+                if student.department_id != cls.department_id:
+                    errors.add(
+                        row_of[matric],
+                        f"{matric} belongs to a student of another department. "
+                        "Ask a data officer to move them.",
+                    )
+            errors.raise_if_any()
 
         to_create: list[Student] = []
         to_update: list[Student] = []

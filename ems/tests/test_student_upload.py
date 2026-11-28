@@ -67,8 +67,12 @@ class UploadClassStudentsTests(SchoolTestCase):
     def test_rejects_duplicate_matric_numbers_in_one_file(self):
         body = "2520320002,Ada,Obi,a@example.com,0803\n2520320002,Bola,Ade,b@example.com,0805\n"
 
-        with self.assertRaisesMessage(UploadError, "Duplicate matric numbers"):
+        with self.assertRaises(UploadError) as ctx:
             upload_class_students(csv_file(body), self.cls)
+        self.assertEqual(
+            ctx.exception.rows,
+            [{"row": 3, "message": "MATRIC NUMBER '2520320002' is also on row 2."}],
+        )
         self.assertFalse(Student.objects.exists())
 
     def test_rejects_a_file_missing_required_columns(self):
@@ -77,9 +81,16 @@ class UploadClassStudentsTests(SchoolTestCase):
         with self.assertRaisesMessage(UploadError, "Missing required columns"):
             upload_class_students(bad, self.cls)
 
-    def test_rejects_a_file_with_no_matric_numbers(self):
-        with self.assertRaisesMessage(UploadError, "No student rows"):
+    def test_rejects_a_row_with_no_matric_number(self):
+        with self.assertRaises(UploadError) as ctx:
             upload_class_students(csv_file(",Ada,Obi,ada@example.com,0803\n"), self.cls)
+        self.assertEqual(
+            ctx.exception.rows, [{"row": 2, "message": "MATRIC NUMBER is blank."}]
+        )
+
+    def test_rejects_a_file_with_no_rows(self):
+        with self.assertRaisesMessage(UploadError, "No student rows"):
+            upload_class_students(csv_file(""), self.cls)
 
 
 class SpreadsheetFloatTailTests(SchoolTestCase):

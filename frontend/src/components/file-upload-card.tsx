@@ -73,13 +73,7 @@ export function FileUploadCard({
             </AlertDescription>
           </Alert>
         )}
-        {error ? (
-          <Alert variant="destructive">
-            <AlertDescription>
-              {extractErrorEnvelope(error).detail}
-            </AlertDescription>
-          </Alert>
-        ) : null}
+        {error ? <UploadErrorAlert error={error} /> : null}
       </CardContent>
       <CardFooter className="justify-end">
         <Button
@@ -91,5 +85,31 @@ export function FileUploadCard({
         </Button>
       </CardFooter>
     </Card>
+  );
+}
+
+function UploadErrorAlert({ error }: { error: unknown }) {
+  const { detail, rows } = extractErrorEnvelope(error);
+  return (
+    <Alert variant="destructive">
+      <AlertDescription className="space-y-2">
+        <p>{detail}</p>
+        {rows && rows.length > 0 && (
+          <ul
+            aria-label="Problems by row"
+            className="max-h-48 space-y-1 overflow-y-auto text-sm"
+          >
+            {rows.map((r, i) => (
+              <li key={i} className="flex gap-2">
+                <span className="shrink-0 font-mono tabular-nums">
+                  Row {r.row}
+                </span>
+                <span>{r.message}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </AlertDescription>
+    </Alert>
   );
 }
