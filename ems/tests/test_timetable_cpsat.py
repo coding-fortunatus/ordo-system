@@ -98,3 +98,36 @@ class CpsatRulesTests(SimpleTestCase):
         self.assertEqual(
             set(result["timings"]), {"greedy", "phase1", "phase2", "fit_check"}
         )
+
+
+class CpsatMemoryTests(SimpleTestCase):
+    """Each solve grows the C++ heap by hundreds of MB on a big school; the
+    solver is capped and its memory handed back, not kept by the worker."""
+
+    def solver_params(self, **kw):
+        from unittest import mock
+
+        from ortools.sat.python import cp_model
+
+        seen = []
+        real = cp_model.CpSolver.Solve
+
+        def spy(solver, model, *a, **k):
+            seen.append((solver.parameters.num_search_workers, solver.parameters.max_memory_in_mb))
+            return real(solver, model, *a, **k)
+
+        with mock.patch.object(cp_model.CpSolver, "Solve", spy), \
+                mock.patch("ems.timetable_cpsat._trim") as trim:
+            generate_cpsat(DAYS, [course("X1", [(1, 10)])], [], HALLS,
+                           pbe_utilization=1.0, save=False, time_limit=5,
+                           spread_time_limit=5, **kw)
+        return seen, trim
+
+    def test_solves_use_four_workers_and_a_memory_cap_by_default(self):
+        seen, _ = self.solver_params()
+        self.assertTrue(seen)
+        self.assertEqual(set(seen), {(4, 1500)})
+
+    def test_memory_is_handed_back_after_the_run(self):
+        _, trim = self.solver_params(workers=1)
+        trim.assert_called_with(0)

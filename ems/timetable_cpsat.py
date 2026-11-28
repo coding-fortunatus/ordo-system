@@ -33,6 +33,9 @@ Unlike the greedy, the solver can prove a plan is optimal, or that no plan
 fits every course into the dates given.
 """
 
+import ctypes
+import ctypes.util
+import gc
 import time
 
 from ortools.sat.python import cp_model
@@ -57,6 +60,28 @@ def _size(course):
     return sum(cls["size"] for cls in course["classes"])
 
 
+def _malloc_trim():
+    """glibc's ``malloc_trim``, or a no-op where there is none (macOS)."""
+    try:
+        return ctypes.CDLL(ctypes.util.find_library("c")).malloc_trim
+    except (OSError, AttributeError, TypeError):
+        return lambda _pad: 0
+
+
+_trim = _malloc_trim()
+
+
+def _release_memory():
+    """Hand memory the solver freed back to the OS.
+
+    Each solve grows the C++ heap by hundreds of MB (~450 MB on a 50,000
+    student school) and glibc keeps it after the solver is gone, so a
+    Celery worker otherwise carries its biggest solve's footprint into every
+    later task. Call it once nothing refers to the old model or solver."""
+    gc.collect()
+    _trim(0)
+
+
 def generate_cpsat(
     dates,
     courses_AM,
@@ -77,7 +102,8 @@ def generate_cpsat(
     repair_time_limit=15.0,
     initial_alpha=0.0,
     max_fit_rounds=20,
-    workers=8,
+    workers=4,
+    max_memory_mb=1500,
     seed=0,
     spread=True,
     warm_start=True,
@@ -94,7 +120,12 @@ def generate_cpsat(
                         (the summary's ``alpha``). Passing it back skips most
                         fit-check rounds;
     ``max_fit_rounds``  how many times to re-solve after ``fit_check`` cuts;
-    ``workers``/``seed`` solver threads and random seed;
+    ``workers``/``seed`` solver threads and random seed. Memory grows with
+                        the threads (one 50,000 student school: ~1.7 GB at 8,
+                        ~950 MB at 4, ~800 MB at 2) and 4 plans as well as 8,
+                        while 1 leaves courses out, hence the default;
+    ``max_memory_mb``   CP-SAT stops a solve that would use more, keeping the
+                        best plan found so far (a safety cap, not a target);
     ``spread``          add the back-to-back penalties (False = only fit);
     ``warm_start``      run the greedy first and start the solver from its
                         plan, so the result is never worse than the greedy's.
@@ -286,6 +317,8 @@ def generate_cpsat(
         solver.parameters.num_search_workers = int(workers)
         solver.parameters.random_seed = int(seed)
         solver.parameters.log_search_progress = bool(log)
+        if max_memory_mb:
+            solver.parameters.max_memory_in_mb = int(max_memory_mb)
         return solver
 
     fit_rounds = 0
@@ -296,7 +329,12 @@ def generate_cpsat(
     # rounds that are still learning the fit rule stay cheap.
     polish = False
     polished = False  # a full phase 2 solve has run
+    model = x = primary = penalty = solver = None
     while True:
+        # The last round's model and solver go before the next is built, so
+        # two never sit in memory together. The expressions hold the model.
+        model = x = primary = penalty = solver = None
+        _release_memory()
         # Phase 1: schedule as much as possible.
         model, x, primary, penalty = build()
         if hint:
@@ -326,6 +364,9 @@ def generate_cpsat(
             for key, value in values.items():
                 model.AddHint(x[key], value)
             model.Minimize(penalty)
+            # Phase 1's solver is done with: free it before phase 2 starts.
+            solver = None
+            _release_memory()
             # The first polish gets the full budget; a repair after a fit
             # failure starts from an almost-done plan and needs far less.
             solver = make_solver(repair_time_limit if polished else spread_time_limit)
@@ -388,6 +429,11 @@ def generate_cpsat(
             alpha = max(alpha, max(needs))
         for d, slot, _m in failed:
             nogoods.append((d, slot))
+
+    # The plan is in ``schedules``; the solver's memory can go back now, not
+    # when the worker process ends.
+    model = x = primary = penalty = solver = None
+    _release_memory()
 
     if on_date_planned:
         on_date_planned(n_days, n_days)
