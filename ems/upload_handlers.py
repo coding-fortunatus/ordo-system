@@ -1,4 +1,4 @@
-"""Shared CSV/Excel ingestion logic for the upload endpoints.
+"""Shared CSV ingestion logic for the upload endpoints.
 
 Each handler accepts a Django UploadedFile (and any resource-specific arg)
 and returns a dict ``{"created": int, "updated": int}``. Validation
@@ -11,8 +11,10 @@ been deleted along with the templates.
 
 from __future__ import annotations
 
+import io
 from typing import Iterable
 
+import numpy as np
 import pandas as pd
 from django.db import transaction
 
@@ -26,13 +28,89 @@ class UploadError(ValueError):
     """Raised for any human-correctable problem with an uploaded file."""
 
 
-def _read_csv(file, **kwargs) -> pd.DataFrame:
+# Encodings tried in order. Excel on Windows saves a plain "CSV" as
+# Windows-1252, so a name with an accent or an en-dash is not valid UTF-8.
+_ENCODINGS = ("utf-8", "cp1252")
+
+
+def _header_key(name) -> str:
+    """A header compared without case or extra spaces: ``" Course  code"``
+    and ``"COURSE CODE"`` are the same column."""
+    return " ".join(str(name).split()).upper()
+
+
+def _read_csv(file, columns: Iterable[str] = ()) -> pd.DataFrame:
+    """Read an uploaded CSV with every cell as trimmed text.
+
+    Headers that match one of ``columns`` apart from case and spacing are
+    renamed to it. Blank cells become NaN and rows with no values at all
+    (the trailing ``,,,`` rows Excel leaves) are dropped. The frame keeps
+    the file's row numbers in its index (see :func:`_row_no`)."""
+    raw = file.read()
+    df = None
+    if isinstance(raw, str):
+        df = _parse_csv(io.StringIO(raw))
+    else:
+        for encoding in _ENCODINGS:
+            try:
+                df = _parse_csv(io.BytesIO(raw), encoding=encoding)
+                break
+            except UnicodeDecodeError:
+                continue
+        if df is None:
+            raise UploadError(
+                "Could not read the file's text. In Excel, save it as "
+                "\"CSV UTF-8 (Comma delimited)\" and upload it again."
+            )
+
+    canonical = {_header_key(c): c for c in columns}
+    df.columns = [
+        canonical.get(_header_key(c), str(c).strip()) for c in df.columns
+    ]
+    df = df.apply(lambda col: col.str.strip()).replace("", np.nan)
+    return df.dropna(how="all")
+
+
+def _parse_csv(source, **kwargs) -> pd.DataFrame:
     try:
-        return pd.read_csv(file, **kwargs)
+        return pd.read_csv(source, dtype=str, **kwargs)
+    except UnicodeDecodeError:
+        raise
+    except pd.errors.EmptyDataError as exc:
+        raise UploadError("The file is empty.") from exc
     except Exception as exc:  # pragma: no cover - pandas error surface is wide
         raise UploadError(
             f"Could not read file: {exc}. Please confirm it is a valid CSV."
         ) from exc
+
+
+def _row_no(index) -> int:
+    """The spreadsheet row a frame index points at (row 1 is the header)."""
+    return int(index) + 2
+
+
+def _require_values(df: pd.DataFrame, columns: Iterable[str]) -> None:
+    """Refuse the file when a required cell is blank, listing every such row."""
+    problems = [
+        f"row {_row_no(i)} has no {col}"
+        for i, row in df.iterrows()
+        for col in columns
+        if pd.isna(row[col])
+    ]
+    if problems:
+        shown = "; ".join(problems[:10]) + ("; …" if len(problems) > 10 else "")
+        raise UploadError(f"Some required cells are blank: {shown}.")
+
+
+def _int(value, what: str) -> int:
+    """``value`` as a whole number. Accepts Excel's ``"120.0"``."""
+    try:
+        number = float(str(value).strip())
+    except (TypeError, ValueError):
+        number = float("nan")
+    if not number.is_integer():
+        raise UploadError(f"{what} must be a whole number (got '{value}').")
+    return int(number)
 
 
 def _check_columns(df: pd.DataFrame, required: Iterable[str]) -> None:
@@ -50,8 +128,9 @@ def _check_no_duplicates(df: pd.DataFrame, column: str, label: str) -> None:
 
 
 def upload_departments(file) -> dict[str, int]:
-    df = _read_csv(file)
+    df = _read_csv(file, ["Name", "Code"])
     _check_columns(df, ["Name", "Code"])
+    _require_values(df, ["Name", "Code"])
     _check_no_duplicates(df, "Code", "department codes")
 
     created = updated = 0
@@ -86,8 +165,9 @@ def _hall_shape(row, name) -> dict:
     if _blank(raw):
         if _blank(row.get("ROWS")) or _blank(row.get("COLS")):
             raise UploadError(f"Hall '{name}': give ROWS and COLS, or ROW_SEATS.")
+        rows = _int(row["ROWS"], f"Hall '{name}': ROWS")
+        cols = _int(row["COLS"], f"Hall '{name}': COLS")
         try:
-            rows, cols = int(row["ROWS"]), int(row["COLS"])
             seating_rules.check_grid(rows, cols)
         except ValueError as exc:
             raise UploadError(f"Hall '{name}': {exc}") from exc
@@ -103,10 +183,16 @@ def _hall_shape(row, name) -> dict:
     return {"rows": rows, "columns": cols, "layout": list(mask) if mask else None}
 
 
+_HALL_COLUMNS = [
+    "EXAM VENUE", "CAPACITY", "ROWS", "COLS", "ROW_SEATS", "ALIGN",
+    "GROUP", "SEAT_ORDER", "MAX STUDENTS", "MIN COURSES",
+]
+
+
 def upload_halls(file) -> dict[str, int]:
     from ems.models import Hall
 
-    df = _read_csv(file)
+    df = _read_csv(file, _HALL_COLUMNS)
     # MAX STUDENTS and MIN COURSES are deprecated (see Hall): older files
     # that still carry them are accepted and the columns ignored.
     required = ["EXAM VENUE", "CAPACITY"]
@@ -117,6 +203,7 @@ def upload_halls(file) -> dict[str, int]:
     if "ROW_SEATS" not in df.columns:
         required += ["ROWS", "COLS"]
     _check_columns(df, required)
+    _require_values(df, ["EXAM VENUE", "CAPACITY"])
     _check_no_duplicates(df, "EXAM VENUE", "hall names")
 
     created = updated = 0
@@ -136,7 +223,7 @@ def upload_halls(file) -> dict[str, int]:
                 ),
                 # Blank = filled from the name on save (see Hall.save).
                 "group": "" if _blank(group) else str(group).strip().upper(),
-                "capacity": int(row["CAPACITY"]),
+                "capacity": _int(row["CAPACITY"], f"Hall '{name}': CAPACITY"),
                 **_hall_shape(row, name),
             }
             hall, was_created = Hall.objects.get_or_create(
@@ -153,8 +240,10 @@ def upload_halls(file) -> dict[str, int]:
 
 
 def upload_courses(file) -> dict[str, int]:
-    df = _read_csv(file)
-    _check_columns(df, ["COURSE CODE", "COURSE TITLE", "EXAM TYPE"])
+    columns = ["COURSE CODE", "COURSE TITLE", "EXAM TYPE"]
+    df = _read_csv(file, columns)
+    _check_columns(df, columns)
+    _require_values(df, columns)
     _check_no_duplicates(df, "COURSE CODE", "course codes")
 
     created = updated = 0
@@ -182,10 +271,11 @@ def upload_courses(file) -> dict[str, int]:
 
 
 def upload_classes_for_department(file, department: Department) -> dict[str, int]:
-    df = _read_csv(file)
+    df = _read_csv(file, ["Name", "Size"])
     # A ``Size`` column is still accepted but ignored: a class's size is its
     # uploaded student list (spec 0001).
     _check_columns(df, ["Name"])
+    _require_values(df, ["Name"])
     _check_no_duplicates(df, "Name", "class names")
 
     created = updated = 0
@@ -208,7 +298,7 @@ def upload_class_courses(file, cls: Class) -> dict[str, int]:
             "No courses found in the system. Upload the institutional course "
             "catalog before assigning courses to a class."
         )
-    df = _read_csv(file)
+    df = _read_csv(file, ["COURSE CODE"])
     _check_columns(df, ["COURSE CODE"])
 
     codes_in_file = [
@@ -228,12 +318,11 @@ def upload_class_courses(file, cls: Class) -> dict[str, int]:
         )
 
     courses = Course.objects.filter(code__in=codes_in_file)
-    added = 0
+    already = set(cls.courses.values_list("pk", flat=True))
+    new = [course for course in courses if course.pk not in already]
     with transaction.atomic():
-        for course in courses:
-            if not cls.courses.filter(pk=course.pk).exists():
-                cls.courses.add(course)
-                added += 1
+        cls.courses.add(*new)
+    added = len(new)
     return {"created": added, "updated": len(codes_in_file) - added}
 
 
@@ -244,18 +333,16 @@ def upload_class_students(file, cls: Class, *, cross_department: bool = True) ->
     refuses the whole file when a matric number already belongs to a
     student of another department: re-uploading would move and overwrite
     a student the uploader has no access to."""
-    # Read identifiers as text. Left to inference, one blank cell turns the
-    # column into floats and astype(str) below then stores "2520320002.0".
-    df = _read_csv(file, dtype={"MATRIC NUMBER": str, "PHONE NUMBER": str})
-    _check_columns(
-        df,
-        ["MATRIC NUMBER", "FIRSTNAME", "LASTNAME", "EMAIL", "PHONE NUMBER"],
-    )
-    # Drop rows with no matric number (blank trailing rows would otherwise
-    # become the literal string "nan" after astype(str) and trigger the
-    # duplicate-matric-number check).
-    df = df.dropna(subset=["MATRIC NUMBER"])
-    df = df.astype(str).apply(lambda c: c.str.strip())
+    # _read_csv reads every cell as text. Left to inference, one blank cell
+    # turns a column into floats and astype(str) below then stores
+    # "2520320002.0".
+    columns = ["MATRIC NUMBER", "FIRSTNAME", "LASTNAME", "EMAIL", "PHONE NUMBER"]
+    df = _read_csv(file, columns)
+    _check_columns(df, columns)
+    # Drop rows with no matric number, and keep other blank cells (a
+    # missing phone or email) as "" rather than the text "nan".
+    df = df.dropna(subset=["MATRIC NUMBER"]).fillna("")
+    df = df.astype(str)
     # A CSV saved from Excel can hold "2530710047.0"; strip that tail
     # before the duplicate check so "X" and "X.0" count as one student.
     df = df.assign(**{

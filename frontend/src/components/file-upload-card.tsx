@@ -39,7 +39,12 @@ export function FileUploadCard({
 
   const handleSubmit = async () => {
     if (!file) return;
-    await onUpload(file);
+    try {
+      await onUpload(file);
+    } catch {
+      // The failure is shown through the `error` prop; keep the file chosen.
+      return;
+    }
     setFile(null);
     if (inputRef.current) inputRef.current.value = "";
   };
@@ -58,7 +63,8 @@ export function FileUploadCard({
           disabled={disabled || isPending}
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         />
-        {result && (
+        {/* A failed retry hides the last success so the two never show together. */}
+        {result && !error && (
           <Alert>
             <AlertTitle>Upload complete</AlertTitle>
             <AlertDescription>
