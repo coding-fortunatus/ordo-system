@@ -738,9 +738,10 @@ def generate_allocation_task(self, job_id, user_id, date, period):
         # one inside it rolls back. The slot is still cleared first so a
         # re-run never duplicates students already placed.
         from django.db import transaction
+        from .utils import clear_seat_arrangements, save_seat_arrangements
         with transaction.atomic():
-            SeatArrangement.objects.filter(date=date, period=period).delete()
-            SeatArrangement.objects.bulk_create(arrangements, batch_size=2000)
+            clear_seat_arrangements(date=date, period=period)
+            save_seat_arrangements(arrangements)
 
         # Update progress: 90% - all halls processed
         progress.report(90, 'Reconciling unplaced students...', force=True)

@@ -1,4 +1,7 @@
+import io
 import random
+
+from django.db import connection
 
 from django.db.models import Prefetch
 from collections import Counter
@@ -115,9 +118,22 @@ def save_to_timetable_db(schedules):
     TimeTable.objects.bulk_create(timetables)
 
 
+def clear_seat_arrangements(**filters):
+    """Delete the ``SeatArrangement`` rows matching ``filters`` in one
+    ``DELETE``, without reading them first.
+
+    django-tenants listens to ``post_delete`` for every model (its callback
+    only acts on a School), and any listener makes Django load each row
+    before deleting it. A 100,000 student school holds ~900,000 seats, so
+    that read cost seconds and memory on every regeneration. Nothing points
+    at a seat and nothing listens for one, so skipping it loses nothing."""
+    qs = SeatArrangement.objects.filter(**filters)
+    return qs._raw_delete(qs.db)
+
+
 def reset_allocation():
     """Clear seat allocations only."""
-    SeatArrangement.objects.all().delete()
+    clear_seat_arrangements()
 
 
 def reset_distribution():
@@ -147,7 +163,7 @@ def slot_is_distributed(date, period):
 
 def clear_slot_allocation(date, period):
     """Clear one slot's seat allocation."""
-    SeatArrangement.objects.filter(date=str(date), period=period).delete()
+    clear_seat_arrangements(date=str(date), period=period)
 
 
 def clear_slot_distribution(date, period):
@@ -2000,6 +2016,44 @@ def allocate_students_to_seats(
         return seat_positions, unplaced_students, percentage_placed
 
 
+_SEAT_COLUMNS = ("date", "period", "student", "seat_number", "hall", "course", "cls")
+
+
+def _copy_text(value):
+    if value is None:
+        return r"\N"
+    return (
+        str(value).replace("\\", "\\\\").replace("\t", "\\t")
+        .replace("\n", "\\n").replace("\r", "\\r")
+    )
+
+
+def save_seat_arrangements(arrangements):
+    """Insert unsaved ``SeatArrangement`` rows with one ``COPY``.
+
+    ``bulk_create`` spent most of a big slot's allocation building SQL: about
+    7 of the 12.8 seconds for one 33,000 seat slot of a 100,000 student
+    school. ``COPY`` streams the rows as text instead. Rows get no ``pk``
+    back (no caller needs one) and no signals are sent, as with
+    ``bulk_create``. Runs in the caller's transaction and schema."""
+    if not arrangements:
+        return
+    meta = SeatArrangement._meta
+    fields = [meta.get_field(name) for name in _SEAT_COLUMNS]
+    quote = connection.ops.quote_name
+    buf = io.StringIO()
+    for a in arrangements:
+        buf.write("\t".join(_copy_text(getattr(a, f.attname)) for f in fields))
+        buf.write("\n")
+    buf.seek(0)
+    sql = (
+        f"COPY {quote(meta.db_table)} ({', '.join(quote(f.column) for f in fields)}) "
+        "FROM STDIN"
+    )
+    with connection.cursor() as cursor:
+        cursor.cursor.copy_expert(sql, buf)
+
+
 def build_seat_arrangements(
     students,
     rows,
@@ -2043,13 +2097,16 @@ def build_seat_arrangements(
 
     def row(student_name, seat):
         student = by_name[student_name]
+        course = course_map.get(student["course"])
+        # Ids, not instances: a slot builds tens of thousands of rows, and
+        # the related object setters cost more than the seating itself.
         return SeatArrangement(
             date=date,
             period=period,
             student_id=student.get("student_id"),
             seat_number=seat,
-            hall=hall,
-            course=course_map.get(student["course"]),
+            hall_id=hall.id,
+            course_id=course.id if course else None,
             cls_id=student["cls_id"],
         )
 
