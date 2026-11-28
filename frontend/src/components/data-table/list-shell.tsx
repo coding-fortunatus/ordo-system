@@ -47,7 +47,7 @@ export function ListShell({
       {/* Toolbar row */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+          <span className="text-[12px] text-muted-foreground">
             All {title.toLowerCase()}
           </span>
           {filters}
@@ -85,10 +85,10 @@ export function ListShell({
           </div>
         ) : isEmpty ? (
           <div className="grid place-items-center px-6 py-20 text-center">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+            <p className="text-[12px] text-muted-foreground">
               No records
             </p>
-            <p className="mt-3 font-serif text-[1.25rem] italic text-muted-foreground">
+            <p className="text-[14px] mt-3 text-muted-foreground">
               {emptyMessage}
             </p>
           </div>

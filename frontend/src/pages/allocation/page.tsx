@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
+import { Armchair } from "lucide-react";
 import {
   useAllocation,
   useReadiness,
@@ -40,6 +40,7 @@ import { isSuperAdmin, useAuth } from "@/lib/auth";
 import { extractErrorEnvelope } from "@/lib/api";
 import { toast } from "@/lib/use-toast";
 import { useConfirm } from "@/lib/confirm";
+import { formatExamDate } from "@/lib/format";
 
 export default function AllocationPage() {
   const { user } = useAuth();
@@ -67,7 +68,7 @@ export default function AllocationPage() {
   const onClearSlot = async () => {
     if (!date) return;
     const ok = await confirm({
-      title: `Clear seat allocation for ${date} ${period}?`,
+      title: `Clear seat allocation for ${formatExamDate(date)} ${period}?`,
       description: "Every seat in this slot is removed, including seats assigned by hand. Generate for all slots afterwards to seat it again.",
       confirmLabel: "Clear slot",
       destructive: true,
@@ -112,7 +113,7 @@ export default function AllocationPage() {
               onClick={onGenerate}
               disabled={generate.isPending || blocked}
             >
-              <Sparkles data-icon="inline-start" strokeWidth={2.25} />
+              <Armchair data-icon="inline-start" strokeWidth={1.5} />
               {generate.isPending ? "Starting…" : "Generate for all slots"}
             </Button>
           )
@@ -122,7 +123,7 @@ export default function AllocationPage() {
       {isAdmin && <ReadinessPanel report={readiness.data} />}
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+        <span className="text-[12px] text-muted-foreground">
           Filter
         </span>
         <Select
@@ -136,7 +137,7 @@ export default function AllocationPage() {
           <SelectContent>
             {dates.data?.dates.map((d) => (
               <SelectItem key={d} value={d}>
-                {d}
+                {formatExamDate(d)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -167,10 +168,10 @@ export default function AllocationPage() {
 
       <Card>
         <CardHeader className="border-b border-[color:var(--border)]">
-          <CardTitle className="font-serif text-[1.5rem] tracking-tight">
-            {date ? `${date} · ${period}` : "Pick a slot"}
+          <CardTitle>
+            {date ? `${formatExamDate(date)} · ${period}` : "Pick a slot"}
           </CardTitle>
-          <CardDescription className="font-mono text-[10px] uppercase tracking-[0.14em]">
+          <CardDescription className="text-[12px]">
             Open a hall to see who sits where
           </CardDescription>
         </CardHeader>
@@ -202,7 +203,7 @@ export default function AllocationPage() {
                   <TableRow>
                     <TableCell
                       colSpan={5}
-                      className="py-12 text-center font-serif italic text-muted-foreground"
+                      className="text-[14px] py-12 text-center text-muted-foreground"
                     >
                       No allocations for this slot.
                     </TableCell>
@@ -214,7 +215,7 @@ export default function AllocationPage() {
                     const fullyPlaced = row.not_placed === 0;
                     return (
                       <TableRow key={row.hall_id}>
-                        <TableCell className="font-serif text-[1.0625rem] tracking-[-0.005em]">
+                        <TableCell className="font-heading font-medium text-[1.0625rem] tracking-[-0.005em]">
                           {row.hall__name}
                         </TableCell>
                         <TableCell className="text-right font-mono tabular-nums text-foreground">
@@ -232,7 +233,7 @@ export default function AllocationPage() {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <span className="relative h-1 w-20 overflow-hidden rounded-full bg-[color:var(--border)]">
+                            <span className="relative h-1 w-20 overflow-hidden bg-[color:var(--border)]">
                               <span
                                 className={
                                   "absolute inset-y-0 left-0 " +
@@ -243,7 +244,7 @@ export default function AllocationPage() {
                                 style={{ width: `${Math.round(ratio * 100)}%` }}
                               />
                             </span>
-                            <span className="font-mono text-[10px] tabular-nums uppercase tracking-[0.12em] text-muted-foreground">
+                            <span className="text-[12px] tabular-nums text-muted-foreground">
                               {Math.round(ratio * 100)}%
                             </span>
                           </div>

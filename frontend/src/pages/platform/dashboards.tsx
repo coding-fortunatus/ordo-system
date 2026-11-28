@@ -42,6 +42,7 @@ import { toast } from "@/lib/use-toast";
 import { toChartSeries } from "./metrics";
 import { formatFor } from "./observability";
 import { FilterSelect, entries } from "./traces";
+import { formatDateTime } from "@/lib/format";
 
 export interface DashboardSearch {
   range?: MetricRange;
@@ -49,7 +50,7 @@ export interface DashboardSearch {
 }
 
 function when(iso: string) {
-  return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+  return formatDateTime(iso);
 }
 
 function byline(d: Pick<DashboardDetail, "created_by" | "updated_by" | "updated_at">) {

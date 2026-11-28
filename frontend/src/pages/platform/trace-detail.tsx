@@ -146,7 +146,7 @@ function TraceBody({ detail }: { detail: TraceDetail }) {
   return (
     <>
       <section aria-labelledby="segments-heading" className="space-y-3">
-        <h2 id="segments-heading" className="text-xs font-semibold uppercase tracking-wider">
+        <h2 id="segments-heading" className="text-[12px] font-medium">
           {detail.segments.length === 1 ? "1 stored part" : `${detail.segments.length} stored parts`}
         </h2>
         <ul className="grid gap-3 lg:grid-cols-2">
@@ -160,7 +160,7 @@ function TraceBody({ detail }: { detail: TraceDetail }) {
 
       <section aria-labelledby="waterfall-heading" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="waterfall-heading" className="text-xs font-semibold uppercase tracking-wider">
+          <h2 id="waterfall-heading" className="text-[12px] font-medium">
             Steps, {formatMs(total)} in all
           </h2>
           <Legend kinds={kinds} />
@@ -194,7 +194,7 @@ function TraceBody({ detail }: { detail: TraceDetail }) {
 
       <section aria-labelledby="logs-heading" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="logs-heading" className="text-xs font-semibold uppercase tracking-wider">
+          <h2 id="logs-heading" className="text-[12px] font-medium">
             {detail.logs.length >= TRACE_LOGS_MAX ? `Logs, the first ${TRACE_LOGS_MAX}` : "Logs"}
           </h2>
           {detail.logs.length > 0 && (
@@ -267,7 +267,7 @@ function TraceId({ id }: { id: string }) {
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">{label}</dt>
+      <dt className="text-[12px] text-muted-foreground">{label}</dt>
       <dd className="mt-0.5 truncate">{children}</dd>
     </div>
   );
@@ -328,7 +328,7 @@ function TimeScale({ total }: { total: number }) {
   const ticks = [0, 0.25, 0.5, 0.75, 1];
   return (
     <div className="flex border-b border-[color:var(--border)] text-[10.5px] text-muted-foreground" aria-hidden>
-      <div className={`${NAME_COLUMN} shrink-0 px-3 py-2 font-mono uppercase tracking-[0.14em]`}>Step</div>
+      <div className={`${NAME_COLUMN} shrink-0 px-3 py-2`}>Step</div>
       <div className="relative flex-1 py-2 pr-3">
         {ticks.map((t) => (
           <span
@@ -367,7 +367,7 @@ function MissingRow({ depth }: { depth: number }) {
   return (
     <div role="listitem" className="flex items-center border-b border-[color:var(--border)] text-[12.5px] text-muted-foreground">
       <div
-        className={`${NAME_COLUMN} shrink-0 truncate py-1.5 pr-3 italic`}
+        className={`${NAME_COLUMN} shrink-0 truncate py-1.5 pr-3`}
         style={{ paddingLeft: 12 + depth * INDENT_PX }}
       >
         <CircleDashed aria-hidden className="mr-1.5 inline size-3.5 align-[-2px]" />

@@ -32,7 +32,7 @@ import {
   type PlatformAdmin,
 } from "@/lib/platform-auth";
 import { useTheme } from "@/lib/theme";
-import { Logo } from "@/components/logo";
+import { Logo, SeatMark } from "@/components/logo";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -158,10 +158,8 @@ function ConsoleSidebar() {
             >
               <Logo size={22} />
               <span className="flex flex-col gap-0.5 leading-none">
-                <span className="font-heading text-[15px] font-semibold tracking-[-0.03em]">Ordo</span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                  Console
-                </span>
+                <span className="font-heading text-[15px] font-semibold tracking-[-0.02em]">Ordo</span>
+                <span className="text-[12px] text-muted-foreground">Console</span>
               </span>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -171,24 +169,38 @@ function ConsoleSidebar() {
       <SidebarContent>
         {groups.map((group) => (
         <SidebarGroup key={group.label}>
-          <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+          <SidebarGroupLabel className="h-7 font-normal tracking-normal normal-case text-[12px] text-muted-foreground">
+            {group.label}
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {group.items.map((item) => (
-                <SidebarMenuItem key={item.to}>
-                  <SidebarMenuButton
-                    isActive={activeNavItem(pathname)?.to === item.to}
-                    tooltip={item.label}
-                    render={<Link to={item.to} onClick={() => isMobile && setOpenMobile(false)} />}
-                  >
-                    <item.icon strokeWidth={2} />
-                    <span>{item.label}</span>
-                  </SidebarMenuButton>
-                  {item.badge && badges[item.badge] > 0 && (
-                    <SidebarMenuBadge aria-label={`${badges[item.badge]} new`}>{badges[item.badge]}</SidebarMenuBadge>
-                  )}
-                </SidebarMenuItem>
-              ))}
+              {group.items.map((item) => {
+                const active = activeNavItem(pathname)?.to === item.to;
+                const count = item.badge ? badges[item.badge] : 0;
+                return (
+                  <SidebarMenuItem key={item.to}>
+                    <SidebarMenuButton
+                      isActive={active}
+                      tooltip={item.label}
+                      className="h-8 text-muted-foreground transition-colors hover:text-foreground data-active:text-foreground"
+                      render={<Link to={item.to} onClick={() => isMobile && setOpenMobile(false)} />}
+                    >
+                      <item.icon strokeWidth={1.5} />
+                      <span>{item.label}</span>
+                    </SidebarMenuButton>
+                    {count > 0 ? (
+                      <SidebarMenuBadge
+                        className="top-1.5! font-mono text-[11px] font-normal text-muted-foreground"
+                        aria-label={`${count} new`}
+                      >
+                        {count}
+                      </SidebarMenuBadge>
+                    ) : (
+                      active && <SeatMark className="absolute top-1/2 right-3 -translate-y-1/2 group-data-[collapsible=icon]:hidden" />
+                    )}
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -204,19 +216,16 @@ function ConsoleSidebar() {
                   <SidebarMenuButton size="lg" aria-label="Account menu" className="data-popup-open:bg-sidebar-accent" />
                 }
               >
-                <span
-                  className="grid size-8 shrink-0 place-items-center rounded-full font-mono text-[11px] font-medium"
-                  style={{ backgroundColor: "var(--brand)", color: "var(--brand-foreground)" }}
-                >
+                <span className="grid size-8 shrink-0 place-items-center border border-[color:var(--sidebar-border)] bg-background font-mono text-[11px] text-foreground">
                   {initials}
                 </span>
-                <span className="grid flex-1 text-left leading-tight">
+                <span className="grid flex-1 gap-0.5 text-left leading-tight">
                   <span className="truncate text-[13px] font-medium">{admin?.name}</span>
-                  <span className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                  <span className="truncate text-[12px] text-muted-foreground">
                     {admin ? PLATFORM_ROLE_LABELS[admin.role] : ""}
                   </span>
                 </span>
-                <ChevronsUpDown className="ml-auto" />
+                <ChevronsUpDown className="ml-auto text-muted-foreground" strokeWidth={1.5} />
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 side={isMobile ? "bottom" : "right"}
@@ -239,7 +248,7 @@ function ConsoleSidebar() {
                     void navigate({ to: "/console/account" });
                   }}
                 >
-                  <UserRound className="mr-2 size-3.5" strokeWidth={2} />
+                  <UserRound className="mr-2 size-4" strokeWidth={1.5} />
                   Your account
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -249,15 +258,15 @@ function ConsoleSidebar() {
                   }}
                 >
                   {isDark ? (
-                    <Sun className="mr-2 size-3.5" strokeWidth={2} />
+                    <Sun className="mr-2 size-4" strokeWidth={1.5} />
                   ) : (
-                    <Moon className="mr-2 size-3.5" strokeWidth={2} />
+                    <Moon className="mr-2 size-4" strokeWidth={1.5} />
                   )}
                   {isDark ? "Light mode" : "Dark mode"}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => void logout()}>
-                  <LogOut className="mr-2 size-3.5" strokeWidth={2} />
+                  <LogOut className="mr-2 size-4" strokeWidth={1.5} />
                   Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -281,12 +290,16 @@ export function ConsoleLayout() {
     <SidebarProvider>
       <ConsoleSidebar />
       <SidebarInset>
-        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-[color:var(--border)] bg-background/90 px-4 backdrop-blur">
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-[color:var(--border)] bg-background px-4 sm:px-6">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-1 h-4" />
-          <span className="text-[13.5px] font-medium">{current ?? "Console"}</span>
+          <span className="text-[13px] text-muted-foreground">Console</span>
+          <span className="text-[13px] text-muted-foreground" aria-hidden>
+            /
+          </span>
+          <span className="text-[13px] font-medium">{current ?? "Console"}</span>
         </header>
-        <div className="mx-auto w-full max-w-screen-2xl px-4 py-10 sm:px-6 lg:px-10">
+        <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
           <Outlet />
         </div>
       </SidebarInset>

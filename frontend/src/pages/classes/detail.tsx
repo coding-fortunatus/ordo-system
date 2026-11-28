@@ -61,6 +61,7 @@ import { useConfirm } from "@/lib/confirm";
 import { extractErrorEnvelope } from "@/lib/api";
 import { toast } from "@/lib/use-toast";
 import { formatEmail, formatName, formatTitle, orEmpty } from "@/lib/format";
+import { Stat, StatGrid } from "@/components/stat";
 
 export default function ClassDetailPage() {
   const { id } = useParams({ from: "/_app/classes/$id" });
@@ -104,7 +105,7 @@ export default function ClassDetailPage() {
     <div className="space-y-10">
       <Link
         to="/classes"
-        className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-3" strokeWidth={2.25} />
         Back to classes
@@ -124,30 +125,23 @@ export default function ClassDetailPage() {
                 </div>
                 <p className="mt-2 text-[14.5px] text-muted-foreground">
                   {cls.data.department.name}
-                  <span className="ml-2 font-mono text-[11px] uppercase tracking-[0.12em]">
+                  <span className="ml-2 text-[12px]">
                     {cls.data.department.slug}
                   </span>
                 </p>
               </>
             }
             actions={
-              <div className="flex gap-3">
-                <div className="rounded-[10px] border border-[color:var(--border)] bg-card px-5 py-4 text-right">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                    Students enrolled
-                  </p>
-                  <p className="mt-1 font-serif text-[2rem] tabular-nums">
-                    {cls.data.student_count}
-                  </p>
-                </div>
-                <div className="rounded-[10px] border border-[color:var(--border)] bg-card px-5 py-4">
+              <StatGrid cols={2} className="min-w-80">
+                <Stat label="Students enrolled" value={cls.data.student_count} />
+                <div className="flex flex-col gap-2 bg-card px-5 py-4">
                   <p
                     id="class-active-label"
-                    className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground"
+                    className="text-[13px] text-muted-foreground"
                   >
                     Sitting this session
                   </p>
-                  <div className="mt-3 flex items-center gap-2">
+                  <div className="flex min-h-7 items-center gap-2">
                     {isAdmin ? (
                       <Switch
                         checked={cls.data.is_active}
@@ -169,19 +163,19 @@ export default function ClassDetailPage() {
                         }}
                       />
                     ) : null}
-                    <span className="text-sm">
+                    <span className="text-[14px]">
                       {cls.data.is_active ? "Yes" : "No, left out of planning"}
                     </span>
                   </div>
                 </div>
-              </div>
+              </StatGrid>
             }
           />
 
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0">
               <div>
-                <CardTitle className="text-base">Courses</CardTitle>
+                <CardTitle>Courses</CardTitle>
                 <CardDescription>
                   Courses currently linked to this class.
                 </CardDescription>
@@ -209,7 +203,7 @@ export default function ClassDetailPage() {
                     <TableRow>
                       <TableCell
                         colSpan={canEditCourses ? 4 : 3}
-                        className="py-12 text-center font-serif italic text-muted-foreground"
+                        className="text-[14px] py-12 text-center text-muted-foreground"
                       >
                         No courses assigned yet.
                       </TableCell>
@@ -222,12 +216,12 @@ export default function ClassDetailPage() {
                             {c.code}
                           </span>
                         </TableCell>
-                        <TableCell className="font-serif text-[1rem] tracking-[-0.005em]">
+                        <TableCell className="font-heading font-medium text-[1rem] tracking-[-0.005em]">
                           {formatTitle(c.name)}
                         </TableCell>
                         <TableCell>
                           <span
-                            className="rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em]"
+                            className="px-2.5 py-0.5 text-[12px]"
                             style={
                               c.exam_type === "CBE"
                                 ? {
@@ -299,7 +293,7 @@ function ClassStudentsCard({ classId }: { classId: number }) {
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0">
         <div>
-          <CardTitle className="text-base">Students</CardTitle>
+          <CardTitle>Students</CardTitle>
           <CardDescription>
             Enrolled students in this class.
           </CardDescription>
@@ -335,7 +329,7 @@ function ClassStudentsCard({ classId }: { classId: number }) {
                   <TableRow>
                     <TableCell
                       colSpan={4}
-                      className="py-12 text-center font-serif italic text-muted-foreground"
+                      className="text-[14px] py-12 text-center text-muted-foreground"
                     >
                       No students enrolled yet.
                     </TableCell>
@@ -348,7 +342,7 @@ function ClassStudentsCard({ classId }: { classId: number }) {
                           {orEmpty(s.matric_no)}
                         </span>
                       </TableCell>
-                      <TableCell className="font-serif text-[1rem] tracking-[-0.005em]">
+                      <TableCell className="font-heading font-medium text-[1rem] tracking-[-0.005em]">
                         <div className="flex items-center gap-2">
                           {formatName(s.first_name, s.last_name)}
                           <FromPortalBadge record={s} />
@@ -367,7 +361,7 @@ function ClassStudentsCard({ classId }: { classId: number }) {
             </Table>
             {pageCount > 1 && (
               <div className="mt-4 flex items-center justify-between">
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                <span className="text-[12px] text-muted-foreground">
                   Page {page} of {pageCount} · {total} students
                 </span>
                 <div className="flex gap-2">

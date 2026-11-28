@@ -41,13 +41,13 @@ export function VisaSlot({
     <section id={slotId(slot)} className="scroll-mt-6 space-y-5">
       <SlotHeader slot={slot} stats={stats} />
       {allGroups.length === 0 ? (
-        <p className="py-8 text-center font-serif italic text-muted-foreground">
+        <p className="text-[14px] py-8 text-center text-muted-foreground">
           No classes scheduled for this slot.
         </p>
       ) : view === "print" ? (
         <PrintBlock codes={slot.codes ?? []} />
       ) : groups.length === 0 ? (
-        <p className="py-8 text-center font-serif italic text-muted-foreground">
+        <p className="text-[14px] py-8 text-center text-muted-foreground">
           Nothing in this slot matches your search.
         </p>
       ) : (
@@ -57,7 +57,7 @@ export function VisaSlot({
               <CardContent className="space-y-3 pt-5">
                 <div className="flex items-baseline justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="font-serif text-[1.2rem] leading-tight tracking-tight">
+                    <h3 className="font-heading font-medium text-[1.2rem] leading-tight tracking-tight">
                       {g.department}
                     </h3>
                     {g.department_name && (
@@ -66,7 +66,7 @@ export function VisaSlot({
                       </p>
                     )}
                   </div>
-                  <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+                  <span className="shrink-0 text-[12px] text-muted-foreground">
                     <span className="text-foreground tabular-nums">
                       {g.codes.length}
                     </span>{" "}

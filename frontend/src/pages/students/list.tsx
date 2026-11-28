@@ -187,7 +187,7 @@ export default function StudentsListPage() {
               return (
                 <TableRow key={s.id}>
                   <TableCell>
-                    <span className="grid size-7 place-items-center rounded-full bg-[color:var(--muted)] font-mono text-[10px] font-medium text-foreground">
+                    <span className="grid size-7 place-items-center bg-[color:var(--muted)] font-mono text-[10px] font-medium text-foreground">
                       {avatar || EMPTY}
                     </span>
                   </TableCell>
@@ -196,7 +196,7 @@ export default function StudentsListPage() {
                       {orEmpty(s.matric_no)}
                     </span>
                   </TableCell>
-                  <TableCell className="font-serif text-[1rem] tracking-[-0.005em]">
+                  <TableCell className="font-heading font-medium text-[1rem] tracking-[-0.005em]">
                     <div className="flex items-center gap-2">
                       {formatName(s.first_name, s.last_name)}
                       <FromPortalBadge record={s} />

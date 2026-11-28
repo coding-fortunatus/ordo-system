@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { FileUploadCard } from "@/components/file-upload-card";
+import { FileUploadCard, StepMarker } from "@/components/file-upload-card";
 import {
   useUploadCourses,
   useUploadDepartments,
@@ -15,7 +15,7 @@ import { toast } from "@/lib/use-toast";
 import { extractErrorEnvelope } from "@/lib/api";
 import { PageHeader } from "@/components/layout/page-header";
 import { isSuperAdmin, useAuth } from "@/lib/auth";
-import { ArrowRight, Lock } from "lucide-react";
+import { ArrowRight, Lock, LockOpen } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { UploadColumn } from "@/components/file-upload-card";
 
@@ -58,25 +58,21 @@ export default function UploadsPage() {
         title="Bulk uploads"
         description="Load your institution's departments, courses and exam halls from CSV files. Each card lists the columns it expects and has a template you can fill in."
         meta={
-          <span
-            className={
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] " +
-              (locked
-                ? "bg-[color:var(--accent-yellow)] text-[color:var(--accent-yellow-fg)]"
-                : "bg-[color:var(--accent-green)] text-[color:var(--accent-green-fg)]")
-            }
-          >
-            <Lock className="size-3" strokeWidth={2.25} />
-            {locked ? "Sealed · timetable exists" : "Open · accepting uploads"}
+          <span className="inline-flex items-center gap-2 text-[13px] text-muted-foreground">
+            {locked ? (
+              <Lock className="size-4" strokeWidth={1.5} aria-hidden />
+            ) : (
+              <LockOpen className="size-4" strokeWidth={1.5} aria-hidden />
+            )}
+            {locked ? "Locked because a timetable exists" : "Open for uploads"}
           </span>
         }
       />
 
       {locked && (
-        <Alert className="border-[color:var(--accent-yellow-fg)]/20 bg-[color:var(--accent-yellow)]/40">
-          <AlertTitle className="font-serif text-[1.125rem]">
-            Uploads are locked
-          </AlertTitle>
+        <Alert>
+          <Lock strokeWidth={1.5} />
+          <AlertTitle>Uploads are locked</AlertTitle>
           <AlertDescription className="flex items-center justify-between gap-3">
             <span>
               A timetable already exists for this session. If you turn uploads back on to add new data, the current timetable will no longer be valid.
@@ -194,15 +190,10 @@ export default function UploadsPage() {
       </div>
 
       <section className="flex flex-col gap-4 border border-dashed border-foreground/15 p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex gap-4">
-          <span
-            aria-hidden
-            className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-foreground/15 font-mono text-xs tabular-nums"
-          >
-            4
-          </span>
+        <div className="flex gap-3">
+          <StepMarker step={4} />
           <div>
-            <h2 className="text-base font-semibold uppercase tracking-wider">
+            <h2 className="font-heading text-[15px] font-medium leading-7">
               Students and class courses
             </h2>
             <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground">
@@ -248,7 +239,7 @@ function UploadGuide() {
       <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
         {tips.map((t) => (
           <div key={t.title} className="border-t border-foreground/10 pt-3">
-            <dt className="text-xs font-semibold uppercase tracking-wider">{t.title}</dt>
+            <dt className="text-[14px] font-medium">{t.title}</dt>
             <dd className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{t.body}</dd>
           </div>
         ))}

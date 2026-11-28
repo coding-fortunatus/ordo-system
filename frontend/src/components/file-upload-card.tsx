@@ -93,18 +93,11 @@ export function FileUploadCard({
   const hasGuide = mainColumns.length > 0 || (notes && notes.length > 0);
 
   return (
-    <Card className={cn(disabled && "opacity-80")}>
-      <CardHeader>
+    <Card className={cn("[--card-spacing:--spacing(6)]", disabled && "opacity-80")}>
+      <CardHeader className="border-b">
         <div className="flex items-center gap-3">
-          {step !== undefined && (
-            <span
-              aria-hidden
-              className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-foreground/15 font-mono text-xs tabular-nums"
-            >
-              {step}
-            </span>
-          )}
-          <CardTitle className="text-base">
+          {step !== undefined && <StepMarker step={step} />}
+          <CardTitle>
             {step !== undefined && <span className="sr-only">Step {step}: </span>}
             {title}
           </CardTitle>
@@ -135,8 +128,8 @@ export function FileUploadCard({
             {mainColumns.length > 0 && <ColumnTable columns={mainColumns} />}
             {advancedColumns.length > 0 && (
               <details className="group/adv">
-                <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
-                  <ChevronRight className="size-3.5 transition-transform group-open/adv:rotate-90" />
+                <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
+                  <ChevronRight className="size-4 transition-transform group-open/adv:rotate-90" strokeWidth={1.5} />
                   Optional layout columns ({advancedColumns.length})
                 </summary>
                 <div className="mt-3">
@@ -148,7 +141,7 @@ export function FileUploadCard({
               <ul className="space-y-1.5 text-[13px] leading-relaxed text-muted-foreground">
                 {notes.map((n, i) => (
                   <li key={i} className="flex gap-2">
-                    <span aria-hidden className="mt-[0.6em] size-1 shrink-0 rounded-full bg-muted-foreground/60" />
+                    <span aria-hidden className="mt-[0.6em] size-1 shrink-0 bg-muted-foreground/60" />
                     <span>{n}</span>
                   </li>
                 ))}
@@ -198,22 +191,34 @@ export function FileUploadCard({
   );
 }
 
+/** The upload order as a square seat number, matching the Ordo mark. */
+export function StepMarker({ step }: { step: number }) {
+  return (
+    <span
+      aria-hidden
+      className="inline-flex size-7 shrink-0 items-center justify-center border border-foreground/15 font-mono text-[12px] tabular-nums"
+    >
+      {step}
+    </span>
+  );
+}
+
 export function ColumnTable({ columns }: { columns: UploadColumn[] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-[13px]">
         <thead>
-          <tr className="border-b border-foreground/10 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
-            <th scope="col" className="py-2 pr-4 font-semibold">Column</th>
-            <th scope="col" className="py-2 pr-4 font-semibold">Required</th>
-            <th scope="col" className="py-2 font-semibold">Example / notes</th>
+          <tr className="border-b border-foreground/10 text-[12px] text-muted-foreground">
+            <th scope="col" className="py-2 pr-4 font-normal">Column</th>
+            <th scope="col" className="py-2 pr-4 font-normal">Required</th>
+            <th scope="col" className="py-2 font-normal">Example and notes</th>
           </tr>
         </thead>
         <tbody>
           {columns.map((c) => (
             <tr key={c.name} className="border-b border-foreground/5 align-top last:border-0">
-              <td className="py-2 pr-4 font-mono text-xs whitespace-nowrap">{c.name}</td>
-              <td className="py-2 pr-4 text-xs whitespace-nowrap">
+              <td className="py-2 pr-4 font-mono text-[12px] whitespace-nowrap">{c.name}</td>
+              <td className="py-2 pr-4 text-[12px] whitespace-nowrap">
                 {c.required === true ? (
                   <span className="font-medium">Yes</span>
                 ) : c.required === false ? (

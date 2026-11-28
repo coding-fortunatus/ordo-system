@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { formatDistanceToNowStrict } from "date-fns";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -62,18 +61,18 @@ import {
 } from "@/components/ui/table";
 import { extractErrorEnvelope } from "@/lib/api";
 import { toast } from "@/lib/use-toast";
+import { formatDate, formatDateTime, formatRelative, formatTimeSeconds } from "@/lib/format";
 
 /** Status is recomputed every 5 minutes; older than this means it's stuck. */
 const STALE_AFTER_MS = 15 * 60_000;
 const PAGE_SIZE = 15;
 
 export function timeAgo(iso: string | null): string {
-  if (!iso) return "Never";
-  return `${formatDistanceToNowStrict(new Date(iso))} ago`;
+  return formatRelative(iso, "Never");
 }
 
 export function fullTime(iso: string | null): string | undefined {
-  return iso ? new Date(iso).toLocaleString() : undefined;
+  return iso ? formatDateTime(iso) : undefined;
 }
 
 export function isStale(computedAt: string | null): boolean {
@@ -117,7 +116,7 @@ export const COUNT_LABELS: Array<[keyof HealthCounts, string]> = [
 
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">{children}</p>
+    <p className="text-[12px] text-muted-foreground">{children}</p>
   );
 }
 
@@ -135,7 +134,7 @@ export function HealthCard({ scope }: { scope: ErrorScope }) {
         <CardTitle>Health</CardTitle>
         {data && (
           <span
-            className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground"
+            className="text-[12px] text-muted-foreground"
             title={fullTime(data.computed_at)}
           >
             {data.computed_at ? `Computed ${timeAgo(data.computed_at)}` : "Not computed yet"}
@@ -290,7 +289,7 @@ export function ErrorGroupsCard({ scope }: { scope: ErrorScope }) {
         ) : rows.length === 0 ? (
           <div className="grid place-items-center px-6 py-12 text-center">
             <Eyebrow>No errors</Eyebrow>
-            <p className="mt-3 font-serif text-[1.15rem] italic text-muted-foreground">
+            <p className="text-[14px] mt-3 text-muted-foreground">
               {filtered ? "Nothing matches these filters." : "Nothing has gone wrong here yet."}
             </p>
           </div>
@@ -419,7 +418,7 @@ function ErrorGroupSheet({ id, onClose }: { id: number | null; onClose: () => vo
                 <Badge variant="outline">{SOURCE_LABELS[data.source]}</Badge>
                 {data.kind === "expected" && <Badge variant="outline">Expected</Badge>}
               </div>
-              <SheetTitle className="break-words font-serif text-[1.5rem] font-normal leading-tight tracking-[-0.01em]">
+              <SheetTitle className="break-words font-heading text-[1.5rem] font-normal leading-tight tracking-[-0.01em]">
                 {data.title}
               </SheetTitle>
               <SheetDescription className="break-all font-mono text-[12px]">
@@ -467,7 +466,7 @@ function ErrorGroupSheet({ id, onClose }: { id: number | null; onClose: () => vo
                 <div className="flex items-baseline justify-between gap-4">
                   <h3
                     id="error-events-heading"
-                    className="text-xs font-semibold uppercase tracking-wider"
+                    className="text-[12px] font-medium"
                   >
                     Stored occurrences
                   </h3>
@@ -547,9 +546,9 @@ function EventCard({ event }: { event: ErrorEvent }) {
       <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[color:var(--border)] px-4 py-3">
         <time
           dateTime={event.occurred_at}
-          className="font-mono text-[11.5px] uppercase tracking-[0.12em] text-muted-foreground"
+          className="text-[12px] text-muted-foreground"
         >
-          {new Date(event.occurred_at).toLocaleString()}
+          {`${formatDate(event.occurred_at)}, ${formatTimeSeconds(event.occurred_at)}`}
         </time>
         {event.release && (
           <span className="font-mono text-[11px] text-muted-foreground">Release {event.release}</span>
@@ -561,7 +560,7 @@ function EventCard({ event }: { event: ErrorEvent }) {
           <dl className="grid grid-cols-[110px_1fr] gap-x-4 gap-y-1.5 text-[12.5px]">
             {context.map(([key, label]) => (
               <div key={key} className="contents">
-                <dt className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted-foreground pt-0.5">
+                <dt className="text-[12px] text-muted-foreground pt-0.5">
                   {label}
                 </dt>
                 <dd className="min-w-0 break-all font-mono">
@@ -618,7 +617,7 @@ function StackTrace({ frames }: { frames: StackFrame[] }) {
   }
   return (
     <details open className="group">
-      <summary className="cursor-pointer font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground">
+      <summary className="cursor-pointer text-[12px] text-muted-foreground hover:text-foreground">
         Stack trace, {frames.length} {frames.length === 1 ? "frame" : "frames"}, most recent call last
       </summary>
       <ol className="mt-2 max-h-[420px] overflow-auto bg-[color:var(--muted)]/50 py-2 font-mono text-[12px]">

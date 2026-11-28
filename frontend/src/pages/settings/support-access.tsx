@@ -20,17 +20,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { extractErrorEnvelope } from "@/lib/api";
 import { useConfirm } from "@/lib/confirm";
 import { toast } from "@/lib/use-toast";
+import { formatDateTime } from "@/lib/format";
 
 const TEXTAREA =
   "flex min-h-[72px] w-full border border-transparent border-b-input bg-transparent px-0 py-2 text-base outline-none transition-[color,border-color] placeholder:text-muted-foreground focus-visible:border-b-ring aria-invalid:border-b-destructive md:text-sm";
 
 function formatTime(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatDateTime(iso);
 }
 
 /**

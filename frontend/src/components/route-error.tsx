@@ -22,10 +22,10 @@ export function RouteError({ error, reset }: ErrorComponentProps) {
   return (
     <div role="alert" className="flex min-h-[60vh] items-center justify-center px-6 py-16">
       <div className="max-w-md text-center">
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+        <p className="text-[12px] text-muted-foreground">
           Something went wrong
         </p>
-        <h1 className="mt-4 font-serif text-[2.25rem] leading-[1.05] tracking-[-0.02em] text-balance">
+        <h1 className="mt-4 font-heading font-medium text-[2.25rem] leading-[1.05] tracking-[-0.02em] text-balance">
           This page didn't load
         </h1>
         <p className="mt-4 text-[15px] leading-[1.7] text-muted-foreground">

@@ -8,6 +8,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { formatDateTime, formatShortDate, formatTime } from "@/lib/format";
 
 /** One line: ``[epoch seconds, value]`` pairs; null is missing (the line is
  * drawn straight across it, and the tooltip reads "no data" there). */
@@ -41,8 +42,8 @@ function Swatch({ stroke, dash }: { stroke: string; dash: string }) {
 function tickTime(seconds: number, span: number) {
   const date = new Date(seconds * 1000);
   return span > 2 * 86400
-    ? date.toLocaleDateString(undefined, { day: "numeric", month: "short" })
-    : date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+    ? formatShortDate(date)
+    : formatTime(date);
 }
 
 /**
@@ -138,7 +139,7 @@ export function TimeSeriesChart({
             cursor={{ stroke: "var(--muted-foreground)", strokeDasharray: "3 3" }}
             content={
               <ChartTooltipContent
-                labelFormatter={(_, payload) => new Date(Number(payload[0]?.payload?.t) * 1000).toLocaleString()}
+                labelFormatter={(_, payload) => formatDateTime(Number(payload[0]?.payload?.t) * 1000)}
                 formatter={(value, _, item) => {
                   const i = Number(String(item.dataKey).slice(1));
                   return (

@@ -84,7 +84,7 @@ export default function DepartmentsListPage() {
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+        <span className="text-[12px] text-muted-foreground">
           All departments
         </span>
         <div className="relative w-full sm:max-w-xs">
@@ -143,7 +143,7 @@ export default function DepartmentsListPage() {
                         {d.slug}
                       </kbd>
                     </TableCell>
-                    <TableCell className="font-serif text-[1.0625rem] tracking-[-0.005em]">
+                    <TableCell className="font-heading font-medium text-[1.0625rem] tracking-[-0.005em]">
                       <div className="flex items-center gap-2">
                         {d.name}
                         <FromPortalBadge record={d} />
@@ -155,12 +155,12 @@ export default function DepartmentsListPage() {
                           <kbd className="rounded-[4px] border border-[color:var(--border)] bg-[color:var(--muted)] px-2 py-0.5 font-mono text-[11px] tracking-wide">
                             {d.faculty_slug}
                           </kbd>
-                          <span className="font-serif text-[0.95rem] text-muted-foreground">
+                          <span className="font-heading font-medium text-[0.95rem] text-muted-foreground">
                             {d.faculty_name}
                           </span>
                         </div>
                       ) : (
-                        <span className="font-serif italic text-muted-foreground">
+                        <span className="text-[14px] text-muted-foreground">
                           Unassigned
                         </span>
                       )}
@@ -203,7 +203,7 @@ export default function DepartmentsListPage() {
                 <TableRow>
                   <TableCell
                     colSpan={isAdmin ? 6 : 5}
-                    className="py-12 text-center font-serif italic text-muted-foreground"
+                    className="text-[14px] py-12 text-center text-muted-foreground"
                   >
                     No departments found.
                   </TableCell>

@@ -237,7 +237,7 @@ export default function ClassesListPage() {
                     {c.department.slug}
                   </kbd>
                 </TableCell>
-                <TableCell className="font-serif text-[1.0625rem] tracking-[-0.005em]">
+                <TableCell className="font-heading font-medium text-[1.0625rem] tracking-[-0.005em]">
                   <div className="flex items-center gap-2">
                     {c.name}
                     <FromPortalBadge record={c} />

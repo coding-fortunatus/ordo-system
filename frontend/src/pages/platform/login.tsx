@@ -23,7 +23,7 @@ import { usePlatformAuth, type SignInStep } from "@/lib/platform-auth";
 import { ConsoleAuthFrame } from "./auth-frame";
 
 const LABEL =
-  "font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground";
+  "text-[12px] text-muted-foreground";
 
 const passwordSchema = z.object({
   email: z.string().email("Enter a valid email"),
@@ -100,7 +100,7 @@ function PasswordStep({
   return (
     <ConsoleAuthFrame
       eyebrow="Ordo team"
-      title="Sign in."
+      title="Sign in"
       description="The platform console is for the Ordo team. School staff sign in at their school's own address."
     >
       {(error ?? notice) && (
@@ -268,7 +268,7 @@ export function EnrolmentCode({ uri }: { uri: string }) {
   }, [uri]);
 
   return (
-    <div className="mb-6 flex flex-col items-center gap-4 rounded-[12px] border border-[color:var(--border)] bg-card p-5">
+    <div className="mb-6 flex flex-col items-center gap-4 border border-[color:var(--border)] bg-card p-5">
       <div className="grid size-[220px] place-items-center rounded-md bg-white p-0">
         {src ? (
           <img src={src} width={220} height={220} alt="QR code to add Ordo to your authenticator app" />

@@ -34,7 +34,8 @@ import { isSuperAdmin, useAuth } from "@/lib/auth";
 import { extractErrorEnvelope } from "@/lib/api";
 import { toast } from "@/lib/use-toast";
 import { useConfirm } from "@/lib/confirm";
-import { EMPTY } from "@/lib/format";
+import { EMPTY, formatExamDate } from "@/lib/format";
+import { Stat, StatGrid } from "@/components/stat";
 
 export default function DistributionPage() {
   const { user } = useAuth();
@@ -63,7 +64,7 @@ export default function DistributionPage() {
   const onClearSlot = async () => {
     if (!date) return;
     const ok = await confirm({
-      title: `Clear distribution for ${date} ${period}?`,
+      title: `Clear distribution for ${formatExamDate(date)} ${period}?`,
       description: "Its halls and any seats allocated from them are removed. Generate for all slots afterwards to distribute it again.",
       confirmLabel: "Clear slot",
       destructive: true,
@@ -118,7 +119,7 @@ export default function DistributionPage() {
       {isAdmin && <ReadinessPanel report={readiness.data} />}
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+        <span className="text-[12px] text-muted-foreground">
           Filter
         </span>
         <Select
@@ -132,7 +133,7 @@ export default function DistributionPage() {
           <SelectContent>
             {dates.data?.dates.map((d) => (
               <SelectItem key={d} value={d}>
-                {d}
+                {formatExamDate(d)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -162,23 +163,12 @@ export default function DistributionPage() {
       </div>
 
       {stats.data && (
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-[color:var(--border)] bg-[color:var(--border)] sm:grid-cols-4">
-          {[
-            { k: "Halls used", v: stats.data.halls_used },
-            { k: "Students seated", v: stats.data.students_seated },
-            { k: "Date", v: date ?? EMPTY },
-            { k: "Period", v: period },
-          ].map((m) => (
-            <div key={m.k} className="bg-card p-5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                {m.k}
-              </p>
-              <p className="mt-2 font-serif text-[1.75rem] tabular-nums leading-none">
-                {String(m.v)}
-              </p>
-            </div>
-          ))}
-        </div>
+        <StatGrid cols={4}>
+          <Stat label="Halls used" value={stats.data.halls_used} />
+          <Stat label="Students seated" value={stats.data.students_seated} />
+          <Stat label="Date" value={date ? formatExamDate(date) : EMPTY} />
+          <Stat label="Period" value={period} />
+        </StatGrid>
       )}
 
       <Card>
@@ -209,7 +199,7 @@ export default function DistributionPage() {
                   <TableRow>
                     <TableCell
                       colSpan={4}
-                      className="py-12 text-center font-serif italic text-muted-foreground"
+                      className="text-[14px] py-12 text-center text-muted-foreground"
                     >
                       No distribution for this slot.
                     </TableCell>
@@ -224,7 +214,7 @@ export default function DistributionPage() {
                       row.hall.capacity > 0 ? used / row.hall.capacity : 0;
                     return (
                       <TableRow key={row.id} className="align-top">
-                        <TableCell className="font-serif text-[1.0625rem] tracking-[-0.005em]">
+                        <TableCell className="font-heading font-medium text-[1.0625rem] tracking-[-0.005em]">
                           {row.hall.name}
                         </TableCell>
                         <TableCell className="text-right font-mono tabular-nums text-muted-foreground">
@@ -235,7 +225,7 @@ export default function DistributionPage() {
                             <span className="font-mono tabular-nums">
                               {used.toLocaleString()}
                             </span>
-                            <span className="relative h-1 w-20 overflow-hidden rounded-full bg-[color:var(--border)]">
+                            <span className="relative h-1 w-20 overflow-hidden bg-[color:var(--border)]">
                               <span
                                 className={
                                   "absolute inset-y-0 left-0 " +
@@ -262,7 +252,7 @@ export default function DistributionPage() {
                                 <kbd className="rounded-[4px] border border-[color:var(--border)] bg-[color:var(--muted)] px-1.5 py-0.5 font-mono text-[10px] tracking-wide">
                                   {item.schedule.department_slug}
                                 </kbd>
-                                <span className="font-serif text-[14px] tracking-[-0.005em]">
+                                <span className="font-heading font-medium text-[14px] tracking-[-0.005em]">
                                   {item.schedule.class_name}
                                 </span>
                                 <span className="font-mono text-[11px] text-muted-foreground">

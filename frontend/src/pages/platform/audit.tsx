@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/table";
 import { ListShell } from "@/components/data-table/list-shell";
 import { PaginationFooter } from "@/components/data-table/pagination";
-import { orEmpty } from "@/lib/format";
+import { formatDate, formatTimeSeconds, orEmpty } from "@/lib/format";
 
 /** Readable names for the actions the console records. */
 export const ACTION_LABELS: Record<string, string> = {
@@ -83,14 +83,7 @@ const SCHOOL_ACTIONS = new Set(["support_access_requested", "support_access_with
 function formatTimestamp(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
+  return `${formatDate(d)}, ${formatTimeSeconds(d)}`;
 }
 
 /** Who an entry is about, when it isn't the admin who acted. */

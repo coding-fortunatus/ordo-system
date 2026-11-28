@@ -126,7 +126,7 @@ function Grid({ children }: { children: ReactNode }) {
 }
 
 function Heading({ children }: { children: ReactNode }) {
-  return <h2 className="font-serif text-[1.35rem] leading-tight tracking-[-0.01em]">{children}</h2>;
+  return <h2 className="font-heading font-medium text-[1.35rem] leading-tight tracking-[-0.01em]">{children}</h2>;
 }
 
 function PanelsError({ error }: { error: unknown }) {

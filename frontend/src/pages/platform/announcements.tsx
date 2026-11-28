@@ -30,6 +30,7 @@ import { extractErrorEnvelope } from "@/lib/api";
 import { useConfirm } from "@/lib/confirm";
 import { isPlatformOwner, usePlatformAuth } from "@/lib/platform-auth";
 import { toast } from "@/lib/use-toast";
+import { formatDateTime } from "@/lib/format";
 
 const TEXTAREA =
   "flex min-h-[88px] w-full border border-transparent border-b-input bg-transparent px-0 py-2 text-base outline-none transition-[color,border-color] placeholder:text-muted-foreground focus-visible:border-b-ring aria-invalid:border-b-destructive md:text-sm";
@@ -51,13 +52,7 @@ type Values = z.infer<typeof schema>;
 const toIso = (local: string) => (local ? new Date(local).toISOString() : undefined);
 
 function formatWhen(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatDateTime(iso);
 }
 
 function NewAnnouncement() {

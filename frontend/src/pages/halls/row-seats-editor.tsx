@@ -75,7 +75,7 @@ export function RowSeatsEditor({
       </div>
 
       <div className="flex items-baseline justify-between">
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+        <p className="text-[12px] text-muted-foreground">
           {value.length} rows · {total} seats · front row first
         </p>
         {value.length > 0 && (

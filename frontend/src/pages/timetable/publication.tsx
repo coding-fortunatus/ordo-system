@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { extractErrorEnvelope } from "@/lib/api";
 import { useConfirm } from "@/lib/confirm";
-import { formatEmail } from "@/lib/format";
+import { formatDateTime, formatEmail } from "@/lib/format";
 import { toast } from "@/lib/use-toast";
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -81,9 +81,7 @@ export function PublicationPanel() {
           </p>
           <p className="text-[12.5px] text-muted-foreground">
             {data.published && data.published_at
-              ? `Department officers can see it. Published ${new Date(
-                  data.published_at,
-                ).toLocaleString()}${
+              ? `Department officers can see it. Published ${formatDateTime(data.published_at)}${
                   data.published_by ? ` by ${formatEmail(data.published_by)}` : ""
                 }.`
               : "Only the exam committee can see this timetable. Publish it to show it to department officers and notify them."}
@@ -229,7 +227,7 @@ function PublishDialog({
             <>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  <p className="text-[12px] text-muted-foreground">
                     Departments
                   </p>
                   <button
@@ -259,7 +257,7 @@ function PublishDialog({
                       <span className="font-mono text-[11px] tracking-wide text-muted-foreground">
                         {d.slug}
                       </span>
-                      <span className="min-w-0 flex-1 truncate font-serif text-[0.95rem]">
+                      <span className="min-w-0 flex-1 truncate font-heading font-medium text-[0.95rem]">
                         {d.name}
                       </span>
                       <span
@@ -274,14 +272,14 @@ function PublishDialog({
                     </label>
                   ))}
                 </div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                <p className="text-[12px] text-muted-foreground">
                   {selected.size} of {departments.length} selected · reaches{" "}
                   {plural(reach, "user")}
                 </p>
               </div>
 
               <div className="space-y-2">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                <p className="text-[12px] text-muted-foreground">
                   Also notify people
                 </p>
                 {users.length > 0 && (
@@ -289,13 +287,13 @@ function PublishDialog({
                     {users.map((u) => (
                       <span
                         key={u.id}
-                        className="inline-flex items-center gap-1 rounded-full border border-[color:var(--border)] bg-[color:var(--muted)]/40 py-0.5 pl-2.5 pr-1 text-[12px]"
+                        className="inline-flex items-center gap-1 border border-[color:var(--border)] bg-[color:var(--muted)]/40 py-0.5 pl-2.5 pr-1 text-[12px]"
                       >
                         {formatEmail(u.email)}
                         <button
                           type="button"
                           aria-label={`Remove ${u.email}`}
-                          className="grid size-4 place-items-center rounded-full text-muted-foreground hover:bg-[color:var(--muted)] hover:text-foreground"
+                          className="grid size-4 place-items-center text-muted-foreground hover:bg-[color:var(--muted)] hover:text-foreground"
                           onClick={() => setUsers((prev) => prev.filter((p) => p.id !== u.id))}
                         >
                           <X className="size-3" strokeWidth={2} />
@@ -327,7 +325,7 @@ function PublishDialog({
                           }}
                         >
                           <span className="truncate">{formatEmail(u.email)}</span>
-                          <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                          <span className="shrink-0 text-[12px] text-muted-foreground">
                             {u.department?.slug ?? u.role ?? ""}
                           </span>
                         </button>

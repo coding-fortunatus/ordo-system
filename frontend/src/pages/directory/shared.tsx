@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { DirectorySlot } from "@/api/directory";
+import { formatCount, formatExamDay } from "@/lib/format";
 
 /** Anchor id for a slot section, used by the jump rail. */
 export function slotId(slot: Pick<DirectorySlot, "date" | "period">) {
@@ -9,18 +10,13 @@ export function slotId(slot: Pick<DirectorySlot, "date" | "period">) {
 
 /** "Mon 12 May" for a YYYY-MM-DD string, read as a calendar date (no TZ shift). */
 export function shortDate(iso: string) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-  });
+  return formatExamDay(iso);
 }
 
-/** Small uppercase mono label used across the page. */
+/** Small muted label used across the page. */
 export function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+    <p className="text-[12px] text-muted-foreground">
       {children}
     </p>
   );
@@ -31,8 +27,8 @@ export function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
       <Eyebrow>{label}</Eyebrow>
-      <p className="mt-0.5 font-serif text-[1.5rem] leading-none tabular-nums">
-        {value}
+      <p className="mt-1 font-heading font-medium text-[1.5rem] leading-none tabular-nums">
+        {typeof value === "number" ? formatCount(value) : value}
       </p>
     </div>
   );
@@ -86,7 +82,7 @@ export function SlotHeader({
         <Eyebrow>
           {shortDate(slot.date)} · {slot.period}
         </Eyebrow>
-        <h2 className="mt-1.5 font-serif text-[1.35rem] leading-tight tracking-tight">
+        <h2 className="mt-1.5 font-heading font-medium text-[1.35rem] leading-tight tracking-tight">
           {slot.title}
         </h2>
       </div>

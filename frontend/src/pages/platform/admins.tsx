@@ -65,6 +65,7 @@ import {
   type PlatformRole,
 } from "@/lib/platform-auth";
 import { toast } from "@/lib/use-toast";
+import { formatDateTime } from "@/lib/format";
 
 function status(row: PlatformAdminRow): { label: string; tone: "secondary" | "outline" | "destructive" } {
   if (!row.is_active) return { label: "Deactivated", tone: "destructive" };
@@ -74,14 +75,7 @@ function status(row: PlatformAdminRow): { label: string; tone: "secondary" | "ou
 }
 
 function formatDate(iso: string | null): string {
-  if (!iso) return "Never";
-  return new Date(iso).toLocaleString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatDateTime(iso, "Never");
 }
 
 export default function ConsoleAdminsPage() {

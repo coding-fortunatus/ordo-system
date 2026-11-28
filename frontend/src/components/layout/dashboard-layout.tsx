@@ -55,13 +55,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Logo, Wordmark } from "@/components/logo";
+import { Logo, SeatMark, Wordmark } from "@/components/logo";
 import { InstitutionLogo } from "@/components/institution-logo";
 import { formatEmail, formatName, isBlank } from "@/lib/format";
 
 interface NavSection {
   label: string;
-  /** Token suffix on var(--accent-{tone}). Drives section dot + active stripe color. */
+  /** Legacy section tone; the sidebar no longer tints by section. */
   tone: "iris" | "amber" | "coral" | "teal" | "lime" | "plum";
   items: NavItem[];
 }
@@ -197,8 +197,8 @@ function SidebarContent({
       {/* Brand */}
       <div
         className={cn(
-          "flex h-16 shrink-0 items-center border-b border-[color:var(--sidebar-border)]",
-          collapsed ? "justify-center px-3" : "gap-2.5 px-6",
+          "flex h-14 shrink-0 items-center border-b border-[color:var(--sidebar-border)]",
+          collapsed ? "justify-center px-3" : "gap-2.5 px-5",
         )}
       >
         {collapsed ? (
@@ -218,102 +218,60 @@ function SidebarContent({
       {/* Nav */}
       <nav
         className={cn(
-          "flex-1 space-y-7 overflow-y-auto py-7",
-          collapsed ? "px-2" : "px-4",
+          "flex-1 space-y-6 overflow-y-auto py-4",
+          collapsed ? "px-2" : "px-3",
         )}
       >
-        {sections.map((section) => {
-          const tone = section.tone;
-          const accentBg = `var(--accent-${tone})`;
-          const accentFg = `var(--accent-${tone}-fg)`;
-          return (
-            <div key={section.label} className="space-y-1.5">
-              {!collapsed ? (
-                <div className="flex items-center gap-2 px-2">
-                  <span
-                    aria-hidden
-                    className="size-1.5 rounded-full"
-                    style={{ backgroundColor: accentFg }}
-                  />
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                    {section.label}
-                  </p>
-                </div>
-              ) : (
-                <div
-                  aria-hidden
-                  className="mx-auto h-px w-6 bg-[color:var(--sidebar-border)]"
-                />
-              )}
-              <div className="space-y-0.5">
-                {section.items.map(({ to, label, icon: Icon }) => (
-                  <Link
-                    key={to}
-                    to={to}
-                    activeOptions={{ exact: to === "/" }}
-                    onClick={onNavigate}
-                    title={collapsed ? label : undefined}
-                    style={
-                      {
-                        "--nav-bg": accentBg,
-                        "--nav-fg": accentFg,
-                      } as React.CSSProperties
-                    }
-                    className={cn(
-                      "group relative flex items-center rounded-md text-[13.5px] transition-all duration-200",
-                      collapsed ? "h-9 justify-center" : "gap-2.5 px-2.5 py-1.5",
-                    )}
-                    activeProps={{
-                      className:
-                        "bg-[color:var(--nav-bg)] text-[color:var(--nav-fg)] shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--nav-fg)_22%,transparent)]",
-                    }}
-                    inactiveProps={{
-                      className:
-                        "text-muted-foreground hover:bg-[color:var(--nav-bg)]/60 hover:text-[color:var(--nav-fg)]",
-                    }}
-                  >
-                    {({ isActive }) => (
-                      <>
-                        {!collapsed && (
-                          <span
-                            aria-hidden
-                            className="h-4 w-px shrink-0 rounded-full transition-all"
-                            style={{
-                              backgroundColor: isActive
-                                ? accentFg
-                                : "transparent",
-                            }}
-                          />
-                        )}
-                        {collapsed && isActive && (
-                          <span
-                            aria-hidden
-                            className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-r"
-                            style={{ backgroundColor: accentFg }}
-                          />
-                        )}
-                        <Icon
-                          className="size-3.5 shrink-0"
-                          strokeWidth={isActive ? 2.25 : 2}
+        {sections.map((section) => (
+          <div key={section.label}>
+            {!collapsed ? (
+              <p className="mb-2 px-2.5 text-[12px] text-muted-foreground">{section.label}</p>
+            ) : (
+              <div aria-hidden className="mx-auto mb-2 h-px w-6 bg-[color:var(--sidebar-border)]" />
+            )}
+            <div className="space-y-0.5">
+              {section.items.map(({ to, label, icon: Icon }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  activeOptions={{ exact: to === "/" }}
+                  onClick={onNavigate}
+                  title={collapsed ? label : undefined}
+                  className={cn(
+                    "relative flex h-8 items-center text-[14px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/40",
+                    collapsed ? "justify-center" : "gap-2.5 px-2.5",
+                  )}
+                  activeProps={{
+                    className: "bg-[color:var(--sidebar-accent)] font-medium text-foreground",
+                  }}
+                  inactiveProps={{
+                    className:
+                      "text-muted-foreground hover:bg-[color:var(--sidebar-accent)]/60 hover:text-foreground",
+                  }}
+                >
+                  {({ isActive }) => (
+                    <>
+                      <Icon className="size-4 shrink-0" strokeWidth={1.5} />
+                      {!collapsed && <span className="truncate">{label}</span>}
+                      {isActive && (
+                        <SeatMark
+                          className={collapsed ? "absolute top-1.5 right-1.5" : "ml-auto"}
                         />
-                        {!collapsed && (
-                          <span className="font-medium">{label}</span>
-                        )}
-                      </>
-                    )}
-                  </Link>
-                ))}
-              </div>
+                      )}
+                    </>
+                  )}
+                </Link>
+              ))}
             </div>
-          );
-        })}
+          </div>
+        ))}
       </nav>
 
       {/* Notifications */}
       <div
         className={cn(
           "shrink-0 border-t border-[color:var(--sidebar-border)] py-2",
-          collapsed ? "flex justify-center px-2" : "px-4",
+          collapsed ? "flex justify-center px-2" : "px-3",
         )}
       >
         <NotificationBell label={!collapsed} side="right" />
@@ -324,7 +282,7 @@ function SidebarContent({
         <div
           className={cn(
             "shrink-0 border-t border-[color:var(--sidebar-border)] py-2",
-            collapsed ? "px-2" : "px-4",
+            collapsed ? "px-2" : "px-3",
           )}
         >
           <Button
@@ -340,10 +298,10 @@ function SidebarContent({
             )}
           >
             {collapsed ? (
-              <ChevronsRight strokeWidth={2} />
+              <ChevronsRight strokeWidth={1.5} />
             ) : (
               <>
-                <ChevronsLeft data-icon="inline-start" strokeWidth={2} />
+                <ChevronsLeft data-icon="inline-start" strokeWidth={1.5} />
                 Collapse
               </>
             )}
@@ -361,20 +319,12 @@ function SidebarContent({
         <DropdownMenu>
           <DropdownMenuTrigger
             className={cn(
-              "flex w-full items-center rounded-md text-left transition-colors hover:bg-[color:var(--brand-soft)]/40 focus:outline-none focus:ring-1 focus:ring-[color:var(--brand)]/40",
+              "flex w-full items-center text-left transition-colors hover:bg-[color:var(--sidebar-accent)]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
               collapsed ? "justify-center p-1.5" : "gap-3 p-2",
             )}
             title={collapsed ? displayName : "Account menu"}
           >
-            <span
-              className="grid size-8 shrink-0 place-items-center rounded-full font-mono text-[11px] font-medium"
-              style={{
-                backgroundColor: "var(--brand)",
-                color: "var(--brand-foreground)",
-                boxShadow:
-                  "0 4px 14px -6px color-mix(in oklch, var(--brand) 60%, transparent)",
-              }}
-            >
+            <span className="grid size-8 shrink-0 place-items-center border border-[color:var(--sidebar-border)] bg-background font-mono text-[11px] text-foreground">
               {initials}
             </span>
             {!collapsed && (
@@ -382,7 +332,7 @@ function SidebarContent({
                 <span className="block truncate text-[13px] font-medium text-foreground">
                   {displayName}
                 </span>
-                <span className="block truncate font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                <span className="mt-0.5 block truncate text-[12px] text-muted-foreground">
                   {user?.role
                     ? ROLE_LABELS[user.role]
                     : user?.department?.slug ?? "Department Officer"}
@@ -403,9 +353,9 @@ function SidebarContent({
               }}
             >
               {isDark ? (
-                <Sun className="mr-2 size-3.5" strokeWidth={2} />
+                <Sun className="mr-2 size-4" strokeWidth={1.5} />
               ) : (
-                <Moon className="mr-2 size-3.5" strokeWidth={2} />
+                <Moon className="mr-2 size-4" strokeWidth={1.5} />
               )}
               {isDark ? "Light mode" : "Dark mode"}
             </DropdownMenuItem>
@@ -415,7 +365,7 @@ function SidebarContent({
                 void logout();
               }}
             >
-              <LogOut className="mr-2 size-3.5" strokeWidth={2} />
+              <LogOut className="mr-2 size-4" strokeWidth={1.5} />
               Sign out
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -529,8 +479,10 @@ export function DashboardLayout() {
             </Button>
           </div>
         </header>
-        <main className="flex-1 overflow-y-auto px-6 py-10 lg:px-12 lg:py-14">
-          <Outlet />
+        <main className="flex-1 overflow-y-auto px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+          <div className="mx-auto w-full max-w-[1440px]">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

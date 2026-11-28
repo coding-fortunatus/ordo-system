@@ -32,6 +32,7 @@ import { toast } from "@/lib/use-toast";
 import { cn } from "@/lib/utils";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { formatDateTime } from "@/lib/format";
 
 const WEEKDAYS = [
   { value: 0, label: "Mon" },
@@ -212,7 +213,7 @@ export default function ConstraintsPage() {
 
   const initialized = !!constraints.data?.configured;
   const configuredAt = constraints.data?.configured_at
-    ? new Date(constraints.data.configured_at).toLocaleString()
+    ? formatDateTime(constraints.data.configured_at)
     : null;
 
   return (
@@ -438,7 +439,7 @@ export default function ConstraintsPage() {
                     <kbd className="rounded-[4px] border border-[color:var(--border)] bg-[color:var(--muted)] px-2 py-0.5 font-mono text-[11px] tracking-wide">
                       {f.slug}
                     </kbd>
-                    <span className="flex-1 font-serif text-[0.95rem]">
+                    <span className="flex-1 font-heading font-medium text-[0.95rem]">
                       {f.name}
                     </span>
                     <div className="flex flex-wrap justify-end gap-1">
@@ -469,7 +470,7 @@ export default function ConstraintsPage() {
           {(facultiesQ.data?.results ?? []).some(
             (f) => !facultyGroups[f.slug],
           ) && (
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--accent-red-fg)]">
+            <p className="text-[12px] text-[color:var(--accent-red-fg)]">
               {
                 (facultiesQ.data?.results ?? []).filter(
                   (f) => !facultyGroups[f.slug],
@@ -509,7 +510,7 @@ export default function ConstraintsPage() {
                     key={name}
                     className="flex items-center gap-4 px-4 py-2.5"
                   >
-                    <span className="flex-1 font-serif text-[0.95rem]">
+                    <span className="flex-1 font-heading font-medium text-[0.95rem]">
                       {name}
                     </span>
                     <div className="flex gap-1">

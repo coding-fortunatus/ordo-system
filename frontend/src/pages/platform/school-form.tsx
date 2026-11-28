@@ -308,7 +308,7 @@ export function SchoolForm({
         <Link
           to="/console/schools/$id"
           params={{ id: String(school.id) }}
-          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
+          className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="size-3.5" aria-hidden />
           {school.name}
@@ -316,7 +316,7 @@ export function SchoolForm({
       ) : (
         <Link
           to="/console/schools"
-          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
+          className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="size-3.5" aria-hidden />
           Schools
@@ -729,29 +729,29 @@ export function SchoolForm({
 
           {school ? (
             <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-              <div className="rounded-[12px] border border-[color:var(--border)] bg-card p-5">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              <div className="border border-[color:var(--border)] bg-card p-5">
+                <p className="text-[12px] text-muted-foreground">
                   Lives at
                 </p>
                 <p className="mt-2 break-all font-mono text-[14px]">{school.domain ?? school.slug}</p>
               </div>
-              <p className="rounded-[12px] border border-[color:var(--border)] p-5 text-[13px] leading-[1.55] text-muted-foreground">
+              <p className="border border-[color:var(--border)] p-5 text-[13px] leading-[1.55] text-muted-foreground">
                 Lowering a limit below what the school already uses is allowed. Its data stays; only
                 new students or staff accounts are refused until it's back under the limit.
               </p>
             </aside>
           ) : (
             <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-              <div className="rounded-[12px] border border-[color:var(--border)] bg-card p-5">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              <div className="border border-[color:var(--border)] bg-card p-5">
+                <p className="text-[12px] text-muted-foreground">
                   Will live at
                 </p>
                 <p className="mt-2 break-all font-mono text-[14px]">
                   {slug || "your-school"}.{base}
                 </p>
               </div>
-              <ol className="space-y-4 rounded-[12px] border border-[color:var(--border)] p-5">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              <ol className="space-y-4 border border-[color:var(--border)] p-5">
+                <p className="text-[12px] text-muted-foreground">
                   What happens next
                 </p>
                 <Step icon={<Database className="size-4" />} title="Its own database">
@@ -828,7 +828,7 @@ function Step({ icon, title, children }: { icon: ReactNode; title: string; child
   return (
     <li className="flex gap-3">
       <span
-        className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full"
+        className="mt-0.5 grid size-7 shrink-0 place-items-center"
         style={{ backgroundColor: "var(--brand-soft)", color: "var(--brand-strong)" }}
         aria-hidden
       >

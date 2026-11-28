@@ -26,6 +26,7 @@ import { useConfirm } from "@/lib/confirm";
 import { PLATFORM_ROLE_LABELS, usePlatformAuth } from "@/lib/platform-auth";
 import { toast } from "@/lib/use-toast";
 import { EnrolmentCode } from "./login";
+import { formatDateTime } from "@/lib/format";
 
 /** Put the API's field errors on the form; returns the detail when none matched. */
 function applyErrors<T extends string>(
@@ -317,12 +318,7 @@ export function describeAgent(ua: string): string {
 
 function when(iso: string | null) {
   if (!iso) return "never";
-  return new Date(iso).toLocaleString(undefined, {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatDateTime(iso);
 }
 
 function SessionRow({ session }: { session: PlatformSession }) {

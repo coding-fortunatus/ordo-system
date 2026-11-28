@@ -24,6 +24,7 @@ import { downloadAuthenticatedFile } from "@/lib/download";
 import { extractErrorEnvelope } from "@/lib/api";
 import { toast } from "@/lib/use-toast";
 import { PageHeader } from "@/components/layout/page-header";
+import { formatExamDate } from "@/lib/format";
 
 export default function ExportsPage() {
   const { user } = useAuth();
@@ -70,7 +71,7 @@ export default function ExportsPage() {
       {isAdmin && (
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Slot</CardTitle>
+          <CardTitle>Slot</CardTitle>
           <CardDescription>
             Pick the exam date and period for the distribution, arrangement and attendance sheet downloads.
           </CardDescription>
@@ -87,7 +88,7 @@ export default function ExportsPage() {
             <SelectContent>
               {dates.data?.dates.map((d) => (
                 <SelectItem key={d} value={d}>
-                  {d}
+                  {formatExamDate(d)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -232,7 +233,7 @@ function ExportCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardFooter className="flex items-center justify-between gap-3">
@@ -240,7 +241,7 @@ function ExportCard({
           <Download data-icon="inline-start" /> Download
         </Button>
         {disabled && disabledHint && (
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+          <span className="text-[12px] text-muted-foreground">
             {disabledHint}
           </span>
         )}

@@ -227,7 +227,7 @@ export function FacultyFormDialog({ open, onOpenChange, initial }: Props) {
                               <span className="font-mono text-[11px] tracking-wide text-muted-foreground">
                                 {d.slug}
                               </span>
-                              <span className="font-serif text-[0.95rem]">
+                              <span className="font-heading font-medium text-[0.95rem]">
                                 {d.name}
                               </span>
                             </label>
@@ -236,7 +236,7 @@ export function FacultyFormDialog({ open, onOpenChange, initial }: Props) {
                       )}
                     </div>
                   </FormControl>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  <p className="text-[12px] text-muted-foreground">
                     {field.value.length} selected
                   </p>
                   <FormMessage />

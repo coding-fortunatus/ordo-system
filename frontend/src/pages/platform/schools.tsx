@@ -43,6 +43,7 @@ import { downloadAuthenticatedFile } from "@/lib/download";
 import { useConfirm } from "@/lib/confirm";
 import { isPlatformOwner, usePlatformAuth } from "@/lib/platform-auth";
 import { toast } from "@/lib/use-toast";
+import { formatDate } from "@/lib/format";
 
 const STATUS_TONES: Record<SchoolStatus, "default" | "secondary" | "destructive" | "warning"> = {
   provisioning: "warning",
@@ -63,12 +64,7 @@ export function SchoolStatusBadge({ status }: { status: SchoolStatus }) {
 }
 
 export function formatDay(iso: string | null): string {
-  if (!iso) return "Not set";
-  return new Date(iso).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-  });
+  return formatDate(iso, "Not set");
 }
 
 const ALL = "all";

@@ -46,6 +46,8 @@ import { extractErrorEnvelope } from "@/lib/api";
 import { useConfirm } from "@/lib/confirm";
 import { toast } from "@/lib/use-toast";
 import { cn } from "@/lib/utils";
+import { formatDateTime } from "@/lib/format";
+import { Stat, StatGrid } from "@/components/stat";
 
 const PAGE_SIZE = 15;
 
@@ -126,12 +128,7 @@ export function RunStatusBadge({ status }: { status: RunStatus }) {
 
 function when(iso: string | null) {
   if (!iso) return "—";
-  return new Date(iso).toLocaleString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatDateTime(iso);
 }
 
 function totals(run: SyncRun) {
@@ -167,7 +164,7 @@ export function RunHistory({ selected, onSelect }: ListProps) {
         ) : runs.isLoading ? (
           <Skeleton className="h-40 w-full" />
         ) : !runs.data?.results.length ? (
-          <div className="flex flex-col items-center gap-3 rounded-[12px] border border-dashed border-[color:var(--border)] px-6 py-10 text-center">
+          <div className="flex flex-col items-center gap-3 border border-dashed border-[color:var(--border)] px-6 py-10 text-center">
             <History className="size-6 text-muted-foreground" strokeWidth={1.75} aria-hidden />
             <p className="text-[13.5px] text-muted-foreground">
               No syncs yet. Once the endpoint is mapped, press{" "}
@@ -306,7 +303,7 @@ export function RunDetail({ runId, connectionId, locked, onStarted }: DetailProp
         {r.status === "awaiting_approval" && (
           <Alert className="border-[color:var(--accent-iris-fg)]/20 bg-[color:var(--accent-iris)]/40">
             <Eye />
-            <AlertTitle className="font-serif text-[1.125rem]">
+            <AlertTitle className="font-heading font-medium text-[1.125rem]">
               Preview: nothing was applied
             </AlertTitle>
             <AlertDescription className="space-y-4">
@@ -372,7 +369,7 @@ export function RunDetail({ runId, connectionId, locked, onStarted }: DetailProp
         {types.map(([type, c]) => (
           <section key={type} aria-label={DATA_TYPE_LABELS[type]} className="space-y-3">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <h3 className="text-[12px] font-medium text-muted-foreground">
                 {DATA_TYPE_LABELS[type]}
               </h3>
               <Badge variant={c.type_status === "held" ? "warning" : "secondary"}>
@@ -385,18 +382,11 @@ export function RunDetail({ runId, connectionId, locked, onStarted }: DetailProp
                     : "Applied"}
               </Badge>
             </div>
-            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-[color:var(--border)] bg-[color:var(--border)] sm:grid-cols-3 lg:grid-cols-6">
+            <StatGrid cols={6}>
               {BUCKETS.map(([k, label]) => (
-                <div key={k} className="bg-card p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                    {label}
-                  </p>
-                  <p className="mt-2 font-serif text-[1.75rem] tabular-nums leading-none">
-                    {c[k].toLocaleString()}
-                  </p>
-                </div>
+                <Stat key={k} label={label} value={c[k]} />
               ))}
-            </div>
+            </StatGrid>
             <Examples examples={c.examples} />
           </section>
         ))}
@@ -405,7 +395,7 @@ export function RunDetail({ runId, connectionId, locked, onStarted }: DetailProp
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3
               id="run-issues"
-              className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground"
+              className="text-[12px] font-medium text-muted-foreground"
             >
               Issues
             </h3>
@@ -436,7 +426,7 @@ export function RunDetail({ runId, connectionId, locked, onStarted }: DetailProp
               <AlertDescription>{extractErrorEnvelope(issues.error).detail}</AlertDescription>
             </Alert>
           ) : !issues.data?.results.length ? (
-            <p className="rounded-[12px] border border-dashed border-[color:var(--border)] px-5 py-6 text-[13.5px] text-muted-foreground">
+            <p className="border border-dashed border-[color:var(--border)] px-5 py-6 text-[13.5px] text-muted-foreground">
               {kind === "__all__"
                 ? "No issues. Every row was usable."
                 : "No issues of this kind."}
@@ -499,12 +489,12 @@ function Examples({ examples }: { examples?: Partial<Record<CountBucket, string[
   });
   if (!groups.length) return null;
   return (
-    <details className="rounded-[12px] border border-[color:var(--border)] px-4 py-3">
+    <details className="border border-border px-4 py-3">
       <summary className="cursor-pointer text-[13px] font-medium">Examples</summary>
       <dl className="mt-3 space-y-3">
         {groups.map(([b, refs]) => (
           <div key={b}>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+            <dt className="text-[12px] text-muted-foreground">
               {BUCKET_LABELS[b]} · first {refs.length}
             </dt>
             <dd className="mt-1 break-words font-mono text-[12.5px] leading-[1.7]">
@@ -556,7 +546,7 @@ function MassDeleteHeld({
   return (
     <Alert className="border-[color:var(--accent-amber-fg)]/20 bg-[color:var(--accent-amber)]/40">
       <ShieldAlert />
-      <AlertTitle className="font-serif text-[1.125rem]">
+      <AlertTitle className="font-heading font-medium text-[1.125rem]">
         {run.is_preview ? "Large deletes would be held" : "Large deletes were held"}
       </AlertTitle>
       <AlertDescription className="space-y-4">

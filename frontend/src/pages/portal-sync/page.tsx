@@ -123,7 +123,7 @@ export default function PortalSyncPage() {
       {locked && (
         <Alert className="border-[color:var(--accent-yellow-fg)]/20 bg-[color:var(--accent-yellow)]/40">
           <Lock />
-          <AlertTitle className="font-serif text-[1.125rem]">Sync is locked</AlertTitle>
+          <AlertTitle className="font-heading font-medium text-[1.125rem]">Sync is locked</AlertTitle>
           <AlertDescription>
             A timetable exists for this session, so student lists can't change under
             it. Reset the timetable in Settings to sync again.
@@ -158,7 +158,7 @@ export default function PortalSyncPage() {
                 />
               ))
             ) : (
-              <div className="rounded-[14px] border border-dashed border-[color:var(--border)] px-6 py-10 text-center text-[13.5px] text-muted-foreground">
+              <div className="border border-dashed border-[color:var(--border)] px-6 py-10 text-center text-[13.5px] text-muted-foreground">
                 Connect your portal above. Then add the addresses that return your data.
               </div>
             )}
@@ -219,7 +219,7 @@ function StatusChip({
   return (
     <span
       className={
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] " +
+        "inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px]" +
         (quiet
           ? "bg-[color:var(--accent-yellow)] text-[color:var(--accent-yellow-fg)]"
           : "bg-[color:var(--accent-green)] text-[color:var(--accent-green-fg)]")
@@ -233,14 +233,14 @@ function StatusChip({
 
 function HowItWorks() {
   return (
-    <div className="rounded-[14px] border border-[color:var(--border)] bg-card p-6 shadow-sm ring-1 ring-foreground/5">
-      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+    <div className="border border-[color:var(--border)] bg-card p-6 shadow-sm ring-1 ring-foreground/5">
+      <p className="text-[12px] text-muted-foreground">
         How it works
       </p>
       <ol className="mt-5 space-y-5">
         {STEPS.map((s, i) => (
           <li key={s.title} className="flex gap-3.5">
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[color:var(--accent-iris)] font-mono text-[11px] text-[color:var(--accent-iris-fg)]">
+            <span className="grid size-6 shrink-0 place-items-center bg-[color:var(--accent-iris)] font-mono text-[11px] text-[color:var(--accent-iris-fg)]">
               {i + 1}
             </span>
             <div>

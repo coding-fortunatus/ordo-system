@@ -23,21 +23,14 @@ import { PaginationFooter } from "@/components/data-table/pagination";
 import { extractErrorEnvelope } from "@/lib/api";
 import { downloadAuthenticatedFile } from "@/lib/download";
 import { toast } from "@/lib/use-toast";
-import { orEmpty } from "@/lib/format";
+import { formatDate, formatTimeSeconds, orEmpty } from "@/lib/format";
 
 const STATUS_ALL = "all";
 
 function formatTimestamp(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  });
+  return `${formatDate(d)}, ${formatTimeSeconds(d)}`;
 }
 
 export default function AuditLogListPage() {

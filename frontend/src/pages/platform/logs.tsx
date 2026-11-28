@@ -181,8 +181,8 @@ export default function ConsoleLogsPage({ filters }: { filters: LogFilters }) {
           </div>
         ) : rows.length === 0 ? (
           <div className="grid place-items-center px-6 py-14 text-center">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">No logs</p>
-            <p className="mt-3 font-serif text-[1.15rem] italic text-muted-foreground">
+            <p className="text-[12px] text-muted-foreground">No logs</p>
+            <p className="text-[14px] mt-3 text-muted-foreground">
               {filtered ? "Nothing matches these filters in this range." : "No log lines in this range. Try a wider range."}
             </p>
           </div>

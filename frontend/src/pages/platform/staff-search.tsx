@@ -13,6 +13,7 @@ import { extractErrorEnvelope } from "@/lib/api";
 import { ROLE_LABELS } from "@/lib/auth";
 import { toast } from "@/lib/use-toast";
 import { SchoolStatusBadge, formatDay } from "./schools";
+import { formatDateTime } from "@/lib/format";
 
 /** Which school a staff email belongs to, from the nightly index. */
 export default function ConsoleStaffSearchPage() {
@@ -127,7 +128,7 @@ export default function ConsoleStaffSearchPage() {
 
       {search.data?.indexed_at && (
         <p className="font-mono text-[11px] text-muted-foreground">
-          Index built {new Date(search.data.indexed_at).toLocaleString()}
+          Index built {formatDateTime(search.data.indexed_at)}
         </p>
       )}
     </div>

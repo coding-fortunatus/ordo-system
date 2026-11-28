@@ -95,8 +95,8 @@ function Section({ id, eyebrow, title, children }: { id: SectionId; eyebrow: str
   return (
     <section id={id} className="scroll-mt-6 space-y-4" aria-labelledby={`${id}-title`}>
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{eyebrow}</p>
-        <h2 id={`${id}-title`} className="mt-1 font-serif text-[1.35rem] leading-tight tracking-[-0.01em]">
+        <p className="text-[12px] font-medium text-muted-foreground">{eyebrow}</p>
+        <h2 id={`${id}-title`} className="mt-1 font-heading font-medium text-[1.35rem] leading-tight tracking-[-0.01em]">
           {title}
         </h2>
       </div>
@@ -168,7 +168,7 @@ export default function ConsoleObservabilityGuidePage() {
           <a
             key={id}
             href={`#${id}`}
-            className="rounded-full border border-border px-3 py-1 text-[13px] text-muted-foreground transition-colors hover:border-brand hover:text-foreground"
+            className="border border-border px-3 py-1 text-[13px] text-muted-foreground transition-colors hover:border-brand hover:text-foreground"
           >
             {label}
           </a>
@@ -237,7 +237,7 @@ export default function ConsoleObservabilityGuidePage() {
           <li><strong>Slowest routes</strong>: p95 latency and request count for each API route. Click a route to open its traces.</li>
           <li><strong>Busiest schools</strong>: the schools with the most requests in the range.</li>
         </ul>
-        <Note title="Shaded minutes.">
+        <Note title="Shaded minutes">
           A shaded band on a chart means some telemetry was dropped during those minutes, usually because the telemetry
           Redis was down or full. Treat the numbers there as incomplete.
         </Note>
@@ -299,7 +299,7 @@ export default function ConsoleObservabilityGuidePage() {
           <li><strong>Filters</strong>: school, range, level, logger prefix (such as <Code>ems.tasks</Code>), and message search (part of a word or an id). Trace, request id and user id filters are set when you follow a link.</li>
           <li><strong>Columns</strong>: time, level, school, logger, message, and a link to the trace when one was stored.</li>
         </ul>
-        <Note title="Live.">
+        <Note title="Live">
           Checks for new lines every 5 seconds and adds them at the top. Up to 1000 lines stay on screen, and checking
           pauses while the browser tab is hidden.
         </Note>
@@ -317,7 +317,7 @@ export default function ConsoleObservabilityGuidePage() {
           Ranges up to 48 hours use minute data, kept 7 days. Longer ranges use hourly data, kept 90 days. Percentiles
           are accurate to within one histogram bucket.
         </p>
-        <Note title="Gaps and zeros.">
+        <Note title="Gaps and zeros">
           A zero means nothing happened in that minute. A gap means there's no data: the minute isn't stored yet, or
           telemetry was dropped.
         </Note>

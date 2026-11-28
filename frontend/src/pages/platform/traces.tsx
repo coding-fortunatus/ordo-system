@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/table";
 import { extractErrorEnvelope } from "@/lib/api";
 import { fullTime } from "./errors";
+import { formatShortDate, formatTime, formatTimeSeconds } from "@/lib/format";
 
 const ANY = "any";
 const PLATFORM = "platform";
@@ -50,9 +51,7 @@ export function formatMs(ms: number): string {
 export function shortTime(iso: string): string {
   const at = new Date(iso);
   const sameDay = at.toDateString() === new Date().toDateString();
-  return sameDay
-    ? at.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-    : at.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  return sameDay ? formatTimeSeconds(at) : `${formatShortDate(at)}, ${formatTime(at)}`;
 }
 
 /** Error and slow, by label and icon as the design system asks. */
@@ -221,8 +220,8 @@ export default function ConsoleTracesPage({ filters }: { filters: TraceFilters }
           </div>
         ) : rows.length === 0 ? (
           <div className="grid place-items-center px-6 py-14 text-center">
-            <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">No traces</p>
-            <p className="mt-3 font-serif text-[1.15rem] italic text-muted-foreground">
+            <p className="text-[12px] text-muted-foreground">No traces</p>
+            <p className="text-[14px] mt-3 text-muted-foreground">
               {filters.trace
                 ? "No kept trace starts with that id. It may not have been sampled, or it has expired."
                 : filtered

@@ -88,29 +88,14 @@ export default function LoginPage() {
           </div>
 
           <div className="max-w-xl">
-            <span
-              className="animate-fade-up inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em]"
-              style={{
-                backgroundColor: "var(--brand)",
-                color: "var(--brand-foreground)",
-                ["--anim-delay" as string]: "60ms",
-              }}
-            >
-              <span
-                aria-hidden
-                className="size-1 rounded-full animate-pulse-soft"
-                style={{ backgroundColor: "var(--brand-foreground)" }}
-              />
-              Sign in
-            </span>
             <h2
-              className="animate-fade-up mt-5 font-serif text-[2.75rem] leading-[1.02] tracking-[-0.02em] text-foreground text-balance xl:text-[3.5rem]"
+              className="animate-fade-up font-heading font-medium text-[2.75rem] leading-[1.02] tracking-[-0.02em] text-foreground text-balance xl:text-[3.5rem]"
               style={{ ["--anim-delay" as string]: "140ms" }}
             >
               Run the exam session
               <br />
-              <span className="italic" style={{ color: "var(--brand-strong)" }}>
-                from one quiet room.
+              <span style={{ color: "var(--brand-strong)" }}>
+                from one quiet room
               </span>
             </h2>
             <p
@@ -134,7 +119,7 @@ export default function LoginPage() {
                   }}
                 >
                   <span
-                    className="mt-0.5 inline-flex size-4 items-center justify-center rounded-full"
+                    className="mt-0.5 inline-flex size-4 items-center justify-center"
                     style={{
                       backgroundColor: "var(--brand)",
                       color: "var(--brand-foreground)",
@@ -148,7 +133,7 @@ export default function LoginPage() {
             </ul>
           </div>
 
-          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+          <div className="flex items-center justify-between text-[12px] text-muted-foreground">
             <span>&copy; {new Date().getFullYear()} Ordo</span>
           </div>
         </div>
@@ -178,25 +163,11 @@ export default function LoginPage() {
               size={88}
               className="animate-fade-up mb-8 flex"
             />
-            <span
-              className="animate-fade-up inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em]"
-              style={{
-                backgroundColor: "var(--brand-soft)",
-                color: "var(--brand-strong)",
-              }}
-            >
-              <span
-                aria-hidden
-                className="size-1 rounded-full animate-pulse-soft"
-                style={{ backgroundColor: "var(--brand-strong)" }}
-              />
-              Authenticate
-            </span>
             <h1
-              className="animate-fade-up mt-4 font-serif text-[2.5rem] leading-[1.02] tracking-[-0.02em]"
+              className="animate-fade-up font-heading font-medium text-[2.5rem] leading-[1.02] tracking-[-0.02em]"
               style={{ ["--anim-delay" as string]: "80ms" }}
             >
-              Sign in.
+              Sign in
             </h1>
             <p
               className="animate-fade-up mt-3 text-[14px] leading-[1.65] text-muted-foreground"
@@ -223,7 +194,7 @@ export default function LoginPage() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                      <FormLabel className="text-[12px] text-muted-foreground">
                         Email
                       </FormLabel>
                       <FormControl>
@@ -245,7 +216,7 @@ export default function LoginPage() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                      <FormLabel className="text-[12px] text-muted-foreground">
                         Password
                       </FormLabel>
                       <FormControl>

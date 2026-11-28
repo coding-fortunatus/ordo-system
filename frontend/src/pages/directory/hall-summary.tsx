@@ -101,11 +101,11 @@ export function HallSummarySlot({
     <section id={slotId(slot)} className="scroll-mt-6 space-y-5">
       <SlotHeader slot={slot} stats={stats} />
       {allRows.length === 0 ? (
-        <p className="py-8 text-center font-serif italic text-muted-foreground">
+        <p className="text-[14px] py-8 text-center text-muted-foreground">
           No seat allocation generated for this slot.
         </p>
       ) : rows.length === 0 ? (
-        <p className="py-8 text-center font-serif italic text-muted-foreground">
+        <p className="text-[14px] py-8 text-center text-muted-foreground">
           {isMatricQuery(query)
             ? `No hall in this slot holds ${query.trim()}.`
             : "Nothing in this slot matches your search."}
@@ -132,10 +132,10 @@ function ByHall({ rows, highlight }: { rows: HallRow[]; highlight: boolean }) {
         >
           <CardContent className="space-y-3 pt-5">
             <div className="flex items-baseline justify-between gap-3">
-              <h3 className="font-serif text-[1.2rem] leading-tight tracking-tight">
+              <h3 className="font-heading font-medium text-[1.2rem] leading-tight tracking-tight">
                 {hall}
               </h3>
-              <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+              <span className="shrink-0 text-[12px] text-muted-foreground">
                 <span className="text-foreground tabular-nums">
                   {total(list)}
                 </span>{" "}

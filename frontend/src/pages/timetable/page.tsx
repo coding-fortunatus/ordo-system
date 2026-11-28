@@ -73,7 +73,7 @@ import { isSuperAdmin, useAuth } from "@/lib/auth";
 import { extractErrorEnvelope } from "@/lib/api";
 import { toast } from "@/lib/use-toast";
 import { cn } from "@/lib/utils";
-import { formatTitle } from "@/lib/format";
+import { formatExamDate, formatTitle } from "@/lib/format";
 
 const todayIso = () => {
   const d = new Date();
@@ -220,7 +220,7 @@ export default function TimetablePage() {
       {awaitingPublication ? (
         <Card>
           <CardContent className="py-14 text-center">
-            <p className="font-serif text-[1.35rem] tracking-tight">
+            <p className="font-heading font-medium text-[1.35rem] tracking-tight">
               Not published yet
             </p>
             <p className="mx-auto mt-2 max-w-md text-[13.5px] text-muted-foreground">
@@ -232,7 +232,7 @@ export default function TimetablePage() {
       ) : view === "list" ? (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+            <span className="text-[12px] text-muted-foreground">
               Filter
             </span>
             <Select
@@ -246,7 +246,7 @@ export default function TimetablePage() {
               <SelectContent>
                 {dates.data?.dates.map((d) => (
                   <SelectItem key={d} value={d}>
-                    {d}
+                    {formatExamDate(d)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -269,7 +269,7 @@ export default function TimetablePage() {
               const days = ds.length;
               const weeks = Math.round((days / 7) * 10) / 10;
               return (
-                <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                <span className="ml-auto text-[12px] text-muted-foreground">
                   {days} day{days === 1 ? "" : "s"} · {weeks} week
                   {weeks === 1 ? "" : "s"} available
                 </span>
@@ -279,10 +279,10 @@ export default function TimetablePage() {
 
           <Card>
             <CardHeader className="border-b border-[color:var(--border)]">
-              <CardTitle className="font-serif text-[1.5rem] tracking-tight">
-                {date ? `${date} · ${period}` : "Pick a date"}
+              <CardTitle>
+                {date ? `${formatExamDate(date)} · ${period}` : "Pick a date"}
               </CardTitle>
-              <CardDescription className="font-mono text-[10px] uppercase tracking-[0.14em]">
+              <CardDescription className="text-[12px]">
                 {list.data?.results.length ?? 0} exams scheduled
               </CardDescription>
             </CardHeader>
@@ -311,7 +311,7 @@ export default function TimetablePage() {
                       <TableRow>
                         <TableCell
                           colSpan={4}
-                          className="py-12 text-center font-serif italic text-muted-foreground"
+                          className="text-[14px] py-12 text-center text-muted-foreground"
                         >
                           No exams for this slot.
                         </TableCell>
@@ -324,7 +324,7 @@ export default function TimetablePage() {
                               {row.class.department.slug}
                             </kbd>
                           </TableCell>
-                          <TableCell className="font-serif text-[1rem] tracking-[-0.005em]">
+                          <TableCell className="font-heading font-medium text-[1rem] tracking-[-0.005em]">
                             {row.class.name}
                           </TableCell>
                           <TableCell>
@@ -488,10 +488,10 @@ function GenerateTimetableDialog({
               <div className="space-y-3">
                 {estimate.data && estimate.data.class_count > 0 && (
                   <div className="rounded-md border border-[color:var(--border)] bg-[color:var(--muted)]/40 p-4 text-[13px]">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                    <p className="text-[12px] text-muted-foreground">
                       Recommended window
                     </p>
-                    <p className="mt-1 font-serif text-[1.0625rem] leading-snug tracking-[-0.005em]">
+                    <p className="mt-1 font-heading font-medium text-[1.0625rem] leading-snug tracking-[-0.005em]">
                       {estimate.data.recommended_exam_days} exam day
                       {estimate.data.recommended_exam_days === 1 ? "" : "s"}
                       {" · "}
@@ -610,7 +610,7 @@ function GenerateTimetableDialog({
                   )}
                 />
                 {spanLabel && (
-                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                  <p className="text-[12px] text-muted-foreground">
                     Window: {spanLabel}
                   </p>
                 )}
@@ -748,10 +748,10 @@ function TimetableCalendar({
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-[color:var(--border)]">
           <div>
-            <CardTitle className="font-serif text-[1.5rem] tracking-tight">
+            <CardTitle>
               {MONTHS[month]} {year}
             </CardTitle>
-            <CardDescription className="font-mono text-[10px] uppercase tracking-[0.14em]">
+            <CardDescription className="text-[12px]">
               {examDaysThisMonth} exam day{examDaysThisMonth === 1 ? "" : "s"}{" "}
               this month
             </CardDescription>
@@ -799,7 +799,7 @@ function TimetableCalendar({
             {WEEKDAYS.map((w) => (
               <div
                 key={w}
-                className="pb-2 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground"
+                className="pb-2 text-center text-[12px] text-muted-foreground"
               >
                 {w}
               </div>
@@ -834,7 +834,7 @@ function TimetableCalendar({
                   {isExam && (
                     <span
                       className={cn(
-                        "rounded-full px-1.5 font-mono text-[10px] leading-tight",
+                        "px-1.5 font-mono text-[10px] leading-tight",
                         isSelected
                           ? "bg-background/20 text-background"
                           : "bg-foreground/10 text-foreground",
@@ -852,16 +852,16 @@ function TimetableCalendar({
 
       <Card>
         <CardHeader className="border-b border-[color:var(--border)]">
-          <CardTitle className="font-serif text-[1.25rem] tracking-tight">
+          <CardTitle>
             {selected ?? "Pick a day"}
           </CardTitle>
-          <CardDescription className="font-mono text-[10px] uppercase tracking-[0.14em]">
+          <CardDescription className="text-[12px]">
             {selectedExams.length} exam{selectedExams.length === 1 ? "" : "s"}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5 pt-5">
           {selectedExams.length === 0 ? (
-            <p className="py-8 text-center font-serif italic text-muted-foreground">
+            <p className="text-[14px] py-8 text-center text-muted-foreground">
               No exams on this day.
             </p>
           ) : (
@@ -870,7 +870,7 @@ function TimetableCalendar({
               if (items.length === 0) return null;
               return (
                 <div key={label} className="space-y-2">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  <p className="text-[12px] text-muted-foreground">
                     {label} · {items.length}
                   </p>
                   <ul className="space-y-1.5">
@@ -892,7 +892,7 @@ function TimetableCalendar({
                         >
                           {formatTitle(e.course.name)}
                         </span>
-                        <span className="font-serif text-[0.9rem]">
+                        <span className="font-heading font-medium text-[0.9rem]">
                           {e.class.name}
                         </span>
                       </li>

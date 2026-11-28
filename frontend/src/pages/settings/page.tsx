@@ -251,7 +251,7 @@ export default function SettingsPage() {
                         className="size-full object-contain"
                       />
                     ) : (
-                      <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                      <span className="text-[12px] text-muted-foreground">
                         No logo
                       </span>
                     )}
@@ -570,10 +570,10 @@ export default function SettingsPage() {
 
       <Card className="border-[color:var(--accent-red-fg)]/30 bg-[color:var(--accent-red)]/30">
         <CardHeader>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[color:var(--accent-red-fg)]">
+          <p className="text-[12px] text-[color:var(--accent-red-fg)]">
             Danger zone
           </p>
-          <CardTitle className="font-serif text-[1.5rem] tracking-tight text-[color:var(--accent-red-fg)]">
+          <CardTitle className="text-[color:var(--accent-red-fg)]">
             Reset everything
           </CardTitle>
           <CardDescription className="text-[color:var(--accent-red-fg)]/70">

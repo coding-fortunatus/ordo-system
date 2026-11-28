@@ -1,24 +1,11 @@
-import { useId } from "react";
 import { Area, AreaChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from "recharts";
 
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { formatDate, formatDateTime, formatShortDate } from "@/lib/format";
 
-function shortDate(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-}
-
-function longDate(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" });
-}
-
-function hourStamp(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+const shortDate = (iso: string) => formatShortDate(iso);
+const longDate = (iso: string) => formatDate(iso);
+const hourStamp = (iso: string) => formatDateTime(iso);
 
 export interface TrendPoint {
   date: string;
@@ -38,7 +25,7 @@ export function TrendChart({
   label,
   limit,
   unit = "day",
-  empty = "The trend fills in as nightly usage snapshots are taken.",
+  empty = "The trend fills in as nightly usage snapshots are taken",
 }: {
   points: TrendPoint[];
   label: string;
@@ -47,7 +34,6 @@ export function TrendChart({
   unit?: "day" | "hour";
   empty?: string;
 }) {
-  const fillId = `trend-fill-${useId().replace(/:/g, "")}`;
   if (points.length < 2) {
     return <p className="px-5 py-8 text-center text-[13px] text-muted-foreground">{empty}</p>;
   }
@@ -64,17 +50,11 @@ export function TrendChart({
     <div className="px-5 pt-4 pb-3">
       <ChartContainer
         config={config}
-        className="aspect-auto h-[204px] w-full [&_.recharts-cartesian-axis-tick_text]:font-mono [&_.recharts-cartesian-axis-tick_text]:text-[10px]"
+        className="aspect-auto h-[240px] w-full [&_.recharts-cartesian-axis-tick_text]:font-mono [&_.recharts-cartesian-axis-tick_text]:text-[11px]"
         role="img"
         aria-label={`${label}, ${shortDate(points[0].date)} to ${shortDate(points[last].date)}`}
       >
         <AreaChart data={points} margin={{ top: 4, right: 16, bottom: 0, left: 0 }}>
-          <defs>
-            <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--brand-soft)" stopOpacity={0.9} />
-              <stop offset="100%" stopColor="var(--brand-soft)" stopOpacity={0.3} />
-            </linearGradient>
-          </defs>
           <CartesianGrid vertical={false} stroke="var(--border)" />
           <XAxis
             dataKey="date"
@@ -102,7 +82,7 @@ export function TrendChart({
                 value: `Limit ${limit.toLocaleString()}`,
                 position: "insideTopRight",
                 fill: "var(--destructive)",
-                fontSize: 10,
+                fontSize: 11,
                 className: "font-mono",
               }}
             />
@@ -112,7 +92,7 @@ export function TrendChart({
             content={
               <ChartTooltipContent
                 className="min-w-[150px]"
-                labelClassName="font-mono text-[10px] font-normal uppercase tracking-[0.12em] text-muted-foreground"
+                labelClassName="font-mono text-[11px] font-normal text-muted-foreground"
                 labelFormatter={(_, payload) => stamp(String(payload[0]?.payload?.date))}
                 formatter={(_, __, item) => {
                   const point = item.payload as TrendPoint;
@@ -135,7 +115,8 @@ export function TrendChart({
           <Area
             dataKey="value"
             type="linear"
-            fill={`url(#${fillId})`}
+            fill="var(--color-value)"
+            fillOpacity={0.08}
             stroke="var(--color-value)"
             strokeWidth={2}
             activeDot={{ r: 4, fill: "var(--color-value)", stroke: "var(--card)", strokeWidth: 2 }}

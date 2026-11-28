@@ -56,6 +56,7 @@ import {
   seatNumberGrid,
 } from "@/lib/hall-layout";
 import { RowSeatsEditor } from "./row-seats-editor";
+import { Stat, StatGrid } from "@/components/stat";
 
 /** The letters a hall's name starts with, as the server fills a blank
  * group ("BE 3" → BE). Mirrors ems/halls.py group_from_name. */
@@ -627,7 +628,7 @@ function HallPreview({
   if (!preview) {
     return (
       <div className="flex h-full min-h-[300px] items-center justify-center border border-dashed border-border">
-        <p className="font-serif italic text-muted-foreground">
+        <p className="text-[14px] text-muted-foreground">
           Describe the hall's shape to see its seat plan.
         </p>
       </div>
@@ -642,24 +643,11 @@ function HallPreview({
 
   return (
     <div className="flex h-full flex-col gap-5">
-      <div className="flex flex-wrap gap-x-10 gap-y-3">
-        {(
-          [
-            ["Seats", seats],
-            ["Grid", `${rows} × ${columns}`],
-            ["No seat", rows * columns - seats],
-          ] as const
-        ).map(([label, value]) => (
-          <div key={label}>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-              {label}
-            </p>
-            <p className="mt-1 font-serif text-[1.75rem] leading-none tabular-nums">
-              {value}
-            </p>
-          </div>
-        ))}
-      </div>
+      <StatGrid cols={3}>
+        <Stat label="Seats" value={seats} />
+        <Stat label="Grid" value={`${rows} rows × ${columns} columns`} />
+        <Stat label="Gaps with no seat" value={rows * columns - seats} />
+      </StatGrid>
       {cells.length > PREVIEW_MAX_CELLS ? (
         <p className="text-muted-foreground">
           Too many cells to draw ({cells.length}). The counts above are exact.
@@ -670,7 +658,7 @@ function HallPreview({
             className="mx-auto"
             style={{ maxWidth: `${columns * 44 + 64}px` }}
           >
-            <p className="mb-3 border-b border-dashed border-border pb-2 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+            <p className="mb-3 border-b border-dashed border-border pb-2 text-center text-[12px] text-muted-foreground">
               Front of hall · Invigilator
             </p>
             <div

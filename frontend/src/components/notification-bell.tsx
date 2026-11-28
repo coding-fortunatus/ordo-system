@@ -15,17 +15,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { formatRelative } from "@/lib/format";
 
 function timeAgo(iso: string): string {
-  const seconds = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-  if (seconds < 60) return "just now";
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.round(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(iso).toLocaleDateString();
+  return formatRelative(iso);
 }
 
 /** Inbox bell: unread badge and the latest notifications. ``label`` shows
@@ -92,7 +85,7 @@ export function NotificationBell({
         className="w-[min(360px,calc(100vw-32px))] p-0"
       >
         <div className="flex items-center justify-between border-b border-[color:var(--border)] px-3 py-2.5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+          <p className="text-[12px] text-muted-foreground">
             Notifications
           </p>
           <button
@@ -111,7 +104,7 @@ export function NotificationBell({
               Loading…
             </p>
           ) : items.length === 0 ? (
-            <p className="px-3 py-8 text-center font-serif italic text-muted-foreground">
+            <p className="text-[14px] px-3 py-8 text-center text-muted-foreground">
               Nothing new.
             </p>
           ) : (
@@ -142,7 +135,7 @@ export function NotificationBell({
                       {n.body}
                     </span>
                   )}
-                  <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground/80">
+                  <span className="mt-1 block text-[12px] text-muted-foreground/80">
                     {timeAgo(n.created_at)}
                   </span>
                 </span>

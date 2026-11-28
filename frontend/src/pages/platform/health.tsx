@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/table";
 import { extractErrorEnvelope } from "@/lib/api";
 import { ErrorGroupsCard, HealthBadge, HealthCard, fullTime, isStale, timeAgo } from "./errors";
+import { Stat, StatGrid } from "@/components/stat";
 
 const PAGE_SIZE = 15;
 
@@ -43,7 +44,7 @@ export default function ConsoleHealthPage() {
         meta={
           newest && (
             <span
-              className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground"
+              className="text-[12px] text-muted-foreground"
               title={fullTime(newest)}
             >
               Last computed {timeAgo(newest)}
@@ -109,7 +110,7 @@ export default function ConsoleHealthPage() {
 
       <section id="platform" aria-labelledby="platform-heading" className="scroll-mt-24 space-y-6">
         <div>
-          <h2 id="platform-heading" className="font-serif text-[1.75rem] leading-tight tracking-[-0.01em]">
+          <h2 id="platform-heading" className="font-heading font-medium text-[1.75rem] leading-tight tracking-[-0.01em]">
             Platform
           </h2>
           <p className="mt-2 max-w-2xl text-[14px] leading-[1.65] text-muted-foreground">
@@ -184,30 +185,19 @@ function Summary({ rows, total, loading }: { rows: HealthRow[]; total?: number; 
   const partial = total !== undefined && total > rows.length;
   return (
     <div>
-      <dl className="grid grid-cols-2 border border-[color:var(--border)] bg-card sm:grid-cols-4">
-        {ORDER.map((status, i) => {
+      <StatGrid cols={4}>
+        {ORDER.map((status) => {
           const n = tally(status);
           return (
-            <div
+            <Stat
               key={status ?? "unknown"}
-              className={`px-5 py-4 ${i > 0 ? "border-l border-[color:var(--border)]" : ""} ${i === 2 ? "max-sm:border-l-0 max-sm:border-t" : ""} ${i === 3 ? "max-sm:border-t" : ""}`}
-            >
-              <dt className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
-                {status ? HEALTH_LABELS[status] : "Not computed"}
-              </dt>
-              <dd
-                className={
-                  status === "failing" && n > 0
-                    ? "mt-1 font-serif text-[2rem] leading-none text-destructive"
-                    : "mt-1 font-serif text-[2rem] leading-none"
-                }
-              >
-                {n}
-              </dd>
-            </div>
+              label={status ? HEALTH_LABELS[status] : "Not computed"}
+              value={n}
+              tone={status === "failing" && n > 0 ? "negative" : "default"}
+            />
           );
         })}
-      </dl>
+      </StatGrid>
       {partial && (
         <p className="mt-2 text-[12px] text-muted-foreground">Counts cover the schools on this page.</p>
       )}

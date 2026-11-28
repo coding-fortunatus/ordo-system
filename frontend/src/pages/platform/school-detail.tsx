@@ -29,7 +29,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { extractErrorEnvelope } from "@/lib/api";
-import { orEmpty } from "@/lib/format";
+import { formatCount, orEmpty } from "@/lib/format";
 import { isPlatformOwner, usePlatformAuth } from "@/lib/platform-auth";
 import { DeleteSchoolDialog, SuspendSchoolDialog } from "./school-closure";
 import { StartSupportDialog, SupportSessionsCard, formatSupportTime } from "./school-support";
@@ -37,12 +37,13 @@ import { AuditTable } from "./audit";
 import { ErrorGroupsCard, HealthCard } from "./errors";
 import { SchoolObservability } from "./observability";
 import { SchoolStatusBadge, formatDay, useSchoolActions } from "./schools";
+import { DataList, DataRow } from "@/components/stat";
 
 function BackToSchools() {
   return (
     <Link
       to="/console/schools"
-      className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
+      className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground hover:text-foreground"
     >
       <ArrowLeft className="size-3.5" aria-hidden />
       Schools
@@ -301,10 +302,18 @@ function SchoolView({ school, search }: { school: SchoolDetail; search: SchoolSe
             <Section title="Plan">
               <Row label="Plan">{school.plan.name}</Row>
               <Row label="Student limit">
-                {school.max_students_override ?? <span className="text-muted-foreground">Plan's limit</span>}
+                {school.max_students_override != null ? (
+                  formatCount(school.max_students_override)
+                ) : (
+                  <span className="text-muted-foreground">Plan's limit</span>
+                )}
               </Row>
               <Row label="Staff limit">
-                {school.max_staff_users_override ?? <span className="text-muted-foreground">Plan's limit</span>}
+                {school.max_staff_users_override != null ? (
+                  formatCount(school.max_staff_users_override)
+                ) : (
+                  <span className="text-muted-foreground">Plan's limit</span>
+                )}
               </Row>
               <Row label="Features">
                 {features === null ? (
@@ -319,7 +328,7 @@ function SchoolView({ school, search }: { school: SchoolDetail; search: SchoolSe
               <Row label="Renews">{formatDay(school.renews_on)}</Row>
               <Row label="Timetable engine">
                 {school.timetable_engine === "cpsat"
-                  ? `CP-SAT solver (${school.cpsat_spread_seconds}s spreading)`
+                  ? `CP-SAT solver, ${school.cpsat_spread_seconds} s spreading`
                   : "Greedy"}
               </Row>
             </Section>
@@ -327,7 +336,7 @@ function SchoolView({ school, search }: { school: SchoolDetail; search: SchoolSe
             <Section title="School">
               <Row label="Address">
                 {school.domains.map((d) => (
-                  <span key={d.domain} className="block font-mono text-[12.5px]">
+                  <span key={d.domain} className="block font-mono text-[13px]">
                     {d.domain}
                   </span>
                 ))}
@@ -357,7 +366,7 @@ function SchoolView({ school, search }: { school: SchoolDetail; search: SchoolSe
 
           {school.status !== "provisioning" && school.status !== "failed" && (
             <section id="errors" aria-labelledby="errors-heading" className="scroll-mt-24 space-y-6">
-              <h2 id="errors-heading" className="font-serif text-[1.75rem] leading-tight tracking-[-0.01em]">
+              <h2 id="errors-heading" className="font-heading font-medium text-[1.75rem] leading-tight tracking-[-0.01em]">
                 Errors
               </h2>
               <HealthCard scope={school.id} />
@@ -420,7 +429,7 @@ function UsageCard({ schoolId }: { schoolId: number }) {
               <UsageMeter label="Students" value={latest?.students} limit={limits?.max_students} />
               <UsageMeter label="Staff users" value={latest?.staff_users} limit={limits?.max_staff_users} />
               <div>
-                <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
+                <p className="text-[12px] text-muted-foreground">
                   Last active
                 </p>
                 <p className="mt-1 text-[14px]">
@@ -452,7 +461,7 @@ function UsageMeter({ label, value, limit }: { label: string; value?: number; li
   const over = value != null && limit != null && value > limit;
   return (
     <div>
-      <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
+      <p className="text-[12px] text-muted-foreground">{label}</p>
       <p className={over ? "mt-1 text-[14px] text-destructive" : "mt-1 text-[14px]"}>
         {value == null ? "No data yet" : value.toLocaleString()}
         <span className="text-muted-foreground"> of {limit == null ? "unlimited" : limit.toLocaleString()}</span>
@@ -482,7 +491,7 @@ function ActivityCard({ schoolId }: { schoolId: number }) {
         <Link
           to="/console/audit"
           search={{ school: schoolId }}
-          className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
+          className="text-[12px] text-muted-foreground hover:text-foreground"
         >
           View all
         </Link>
@@ -507,19 +516,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
         <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <dl className="divide-y divide-[color:var(--border)]">{children}</dl>
+        <DataList>{children}</DataList>
       </CardContent>
     </Card>
   );
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="grid grid-cols-[120px_1fr] gap-4 py-2.5 text-[14px]">
-      <dt className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground pt-0.5">
-        {label}
-      </dt>
-      <dd className="min-w-0 break-words">{children}</dd>
-    </div>
-  );
+  return <DataRow label={label}>{children}</DataRow>;
 }

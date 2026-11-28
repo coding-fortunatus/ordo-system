@@ -54,13 +54,10 @@ import { extractErrorEnvelope } from "@/lib/api";
 import { ROLE_LABELS, type UserRole } from "@/lib/auth";
 import { useConfirm } from "@/lib/confirm";
 import { toast } from "@/lib/use-toast";
+import { formatDate } from "@/lib/format";
 
 function formatDay(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "2-digit",
-  });
+  return formatDate(iso);
 }
 
 /** Open invites: who's been asked to join and hasn't yet. */

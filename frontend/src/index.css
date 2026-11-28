@@ -4,15 +4,17 @@
 /* In the stylesheet, not a JS import, so the face applies from the first
    server-rendered paint rather than after the client bundle runs. */
 @import "@fontsource-variable/outfit";
+@import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-sans: 'Outfit Variable', sans-serif;
   --font-heading: var(--font-sans);
-  /* Legacy font-serif / font-mono classes follow the preset's Outfit face. */
+  /* Legacy font-serif follows the preset's Outfit face. Mono is a real mono
+     for codes, counts and timestamps. */
   --font-serif: var(--font-sans);
-  --font-mono: var(--font-sans);
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -92,28 +94,31 @@
   --ring: oklch(0.711 0.019 323.02);
   --radius: 0.625rem;
 
-  /* All semantic accent slots resolve to the same Signal-green pair. Status
-     differentiation is carried by labels and icons, not hue. */
-  --accent-iris: var(--brand-soft);
-  --accent-iris-fg: var(--brand-strong);
-  --accent-amber: var(--brand-soft);
-  --accent-amber-fg: var(--brand-strong);
-  --accent-coral: var(--brand-soft);
-  --accent-coral-fg: var(--brand-strong);
-  --accent-teal: var(--brand-soft);
-  --accent-teal-fg: var(--brand-strong);
+  /* Semantic slots, three meanings only. Green (lime, green) means done or
+     healthy. Amber (amber, yellow) means look at this. Everything else
+     (iris, blue, teal, plum, coral) is neutral information, so the brand
+     green never doubles as a warning. */
+  --warning: #b45309;
+  --accent-iris: var(--muted);
+  --accent-iris-fg: var(--foreground);
+  --accent-amber: color-mix(in oklch, var(--warning) 10%, var(--background));
+  --accent-amber-fg: var(--warning);
+  --accent-coral: var(--muted);
+  --accent-coral-fg: var(--foreground);
+  --accent-teal: var(--muted);
+  --accent-teal-fg: var(--foreground);
   --accent-lime: var(--brand-soft);
   --accent-lime-fg: var(--brand-strong);
-  --accent-plum: var(--brand-soft);
-  --accent-plum-fg: var(--brand-strong);
+  --accent-plum: var(--muted);
+  --accent-plum-fg: var(--foreground);
 
   /* Legacy aliases — keep existing call sites working without churn. */
   --accent-green: var(--brand-soft);
   --accent-green-fg: var(--brand-strong);
-  --accent-blue: var(--brand-soft);
-  --accent-blue-fg: var(--brand-strong);
-  --accent-yellow: var(--brand-soft);
-  --accent-yellow-fg: var(--brand-strong);
+  --accent-blue: var(--muted);
+  --accent-blue-fg: var(--foreground);
+  --accent-yellow: var(--accent-amber);
+  --accent-yellow-fg: var(--accent-amber-fg);
   /* Red is for errors only, so it's the destructive colour, not brand. */
   --accent-red: color-mix(in srgb, var(--destructive) 12%, var(--background));
   --accent-red-fg: var(--destructive);
@@ -163,25 +168,26 @@
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.542 0.034 322.5);
 
-  --accent-iris: var(--brand-soft);
-  --accent-iris-fg: var(--brand-strong);
-  --accent-amber: var(--brand-soft);
-  --accent-amber-fg: var(--brand-strong);
-  --accent-coral: var(--brand-soft);
-  --accent-coral-fg: var(--brand-strong);
-  --accent-teal: var(--brand-soft);
-  --accent-teal-fg: var(--brand-strong);
+  --warning: #f0b45a;
+  --accent-iris: var(--muted);
+  --accent-iris-fg: var(--foreground);
+  --accent-amber: color-mix(in oklch, var(--warning) 14%, var(--background));
+  --accent-amber-fg: var(--warning);
+  --accent-coral: var(--muted);
+  --accent-coral-fg: var(--foreground);
+  --accent-teal: var(--muted);
+  --accent-teal-fg: var(--foreground);
   --accent-lime: var(--brand-soft);
   --accent-lime-fg: var(--brand-strong);
-  --accent-plum: var(--brand-soft);
-  --accent-plum-fg: var(--brand-strong);
+  --accent-plum: var(--muted);
+  --accent-plum-fg: var(--foreground);
 
   --accent-green: var(--brand-soft);
   --accent-green-fg: var(--brand-strong);
-  --accent-blue: var(--brand-soft);
-  --accent-blue-fg: var(--brand-strong);
-  --accent-yellow: var(--brand-soft);
-  --accent-yellow-fg: var(--brand-strong);
+  --accent-blue: var(--muted);
+  --accent-blue-fg: var(--foreground);
+  --accent-yellow: var(--accent-amber);
+  --accent-yellow-fg: var(--accent-amber-fg);
   /* Red is for errors only, so it's the destructive colour, not brand. */
   --accent-red: color-mix(in srgb, var(--destructive) 12%, var(--background));
   --accent-red-fg: var(--destructive);

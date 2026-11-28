@@ -28,10 +28,10 @@ export default function NotFoundPage() {
 
       <div className="flex flex-1 items-center justify-center px-6 pb-24">
         <div className="max-w-md text-center">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+          <p className="text-[12px] text-muted-foreground">
             404
           </p>
-          <h1 className="mt-4 font-serif text-[2.25rem] leading-[1.05] tracking-[-0.02em] text-foreground text-balance">
+          <h1 className="mt-4 font-heading font-medium text-[2.25rem] leading-[1.05] tracking-[-0.02em] text-foreground text-balance">
             School not found
           </h1>
           <p className="mt-4 text-[15px] leading-[1.7] text-muted-foreground">

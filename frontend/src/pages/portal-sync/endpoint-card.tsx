@@ -382,7 +382,7 @@ export function EndpointCard({ kind, endpoint, fields }: Props) {
             ) : sample ? (
               <SamplePreview sample={sample} what={copy.what} />
             ) : (
-              <p className="rounded-[12px] border border-dashed border-[color:var(--border)] px-5 py-6 text-[13.5px] text-muted-foreground">
+              <p className="border border-dashed border-[color:var(--border)] px-5 py-6 text-[13.5px] text-muted-foreground">
                 Press <strong className="font-semibold text-foreground">Test</strong> to fetch the
                 first page. Ordo shows up to 20 rows here and stores none of them.
               </p>
@@ -487,9 +487,9 @@ export function EndpointCard({ kind, endpoint, fields }: Props) {
 }
 
 const STEP_LABEL =
-  "flex items-center gap-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground";
+  "flex items-center gap-2.5 text-[12px] font-medium text-muted-foreground";
 const STEP_NUMBER =
-  "grid size-5 place-items-center rounded-full bg-[color:var(--accent-iris)] text-[10px] text-[color:var(--accent-iris-fg)]";
+  "grid size-5 place-items-center bg-[color:var(--accent-iris)] text-[10px] text-[color:var(--accent-iris-fg)]";
 
 function clean(mapping: Record<string, string>) {
   return Object.fromEntries(
@@ -512,7 +512,7 @@ function SamplePreview({ sample, what }: { sample: EndpointTestResult; what: str
           ` Showing the first ${PREVIEW_ROWS}.`}
       </p>
       {rows.length > 0 ? (
-        <div className="overflow-x-auto rounded-[12px] border border-[color:var(--border)]">
+        <div className="overflow-x-auto border border-[color:var(--border)]">
           <Table>
             <TableHeader>
               <TableRow>

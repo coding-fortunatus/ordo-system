@@ -26,7 +26,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { extractErrorEnvelope } from "@/lib/api";
 import { ROLE_LABELS, useAuth } from "@/lib/auth";
 
-const LABEL = "font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground";
+const LABEL = "text-[12px] text-muted-foreground";
 
 const schema = z
   .object({
@@ -94,24 +94,19 @@ export default function InvitePage({ token }: { token: string }) {
           <Wordmark size="lg" />
           {invite.data ? (
             <div className="max-w-xl">
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em]"
-                style={{ backgroundColor: "var(--brand)", color: "var(--brand-foreground)" }}
-              >
-                You're invited
-              </span>
-              <h2 className="mt-5 font-serif text-[2.75rem] leading-[1.02] tracking-[-0.02em] text-balance xl:text-[3.5rem]">
+              <p className="text-[14px] text-muted-foreground">You're invited</p>
+              <h2 className="mt-3 font-heading font-medium text-[2.75rem] leading-[1.02] tracking-[-0.02em] text-balance xl:text-[3.5rem]">
                 Join {invite.data.school_name}
                 <br />
-                <span className="italic" style={{ color: "var(--brand-strong)" }}>
-                  as {roleName(invite.data)}.
+                <span style={{ color: "var(--brand-strong)" }}>
+                  as {roleName(invite.data)}
                 </span>
               </h2>
               <ul className="mt-10 space-y-3.5">
                 {rolePoints(invite.data).map((text) => (
                   <li key={text} className="flex items-start gap-3 text-[14px]">
                     <span
-                      className="mt-0.5 inline-flex size-4 items-center justify-center rounded-full"
+                      className="mt-0.5 inline-flex size-4 items-center justify-center"
                       style={{ backgroundColor: "var(--brand)", color: "var(--brand-foreground)" }}
                     >
                       <Check className="size-2.5" strokeWidth={3} />
@@ -123,16 +118,16 @@ export default function InvitePage({ token }: { token: string }) {
             </div>
           ) : (
             <div className="max-w-xl">
-              <h2 className="font-serif text-[2.75rem] leading-[1.02] tracking-[-0.02em] xl:text-[3.5rem]">
+              <h2 className="font-heading font-medium text-[2.75rem] leading-[1.02] tracking-[-0.02em] xl:text-[3.5rem]">
                 Exam scheduling,
                 <br />
-                <span className="italic" style={{ color: "var(--brand-strong)" }}>
-                  done together.
+                <span style={{ color: "var(--brand-strong)" }}>
+                  done together
                 </span>
               </h2>
             </div>
           )}
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+          <span className="text-[12px] text-muted-foreground">
             &copy; {new Date().getFullYear()} Ordo
           </span>
         </div>
@@ -158,7 +153,7 @@ export default function InvitePage({ token }: { token: string }) {
             ) : gone ? (
               <Message
                 eyebrow="Invite"
-                title="This link no longer works."
+                title="This link no longer works"
                 text="Invite links work once and expire after 7 days. Ask your administrator to send you a new one."
               >
                 <Link to="/login" className={buttonVariants({ variant: "outline", className: "w-full" })}>
@@ -170,7 +165,7 @@ export default function InvitePage({ token }: { token: string }) {
             ) : (
               <Message
                 eyebrow="Invite"
-                title="We couldn't open this invite."
+                title="We couldn't open this invite"
                 text={extractErrorEnvelope(invite.error).detail}
               >
                 <Button variant="outline" className="w-full" onClick={() => void invite.refetch()}>
@@ -199,7 +194,7 @@ function Message({
   return (
     <>
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h1 className="mt-4 font-serif text-[2.25rem] leading-[1.05] tracking-[-0.02em]">{title}</h1>
+      <h1 className="mt-1 font-heading font-medium text-[2.25rem] leading-[1.05] tracking-[-0.02em]">{title}</h1>
       <p className="mt-3 text-[14.5px] leading-[1.65] text-muted-foreground">{text}</p>
       <div className="mt-8">{children}</div>
     </>
@@ -208,12 +203,7 @@ function Message({
 
 function Eyebrow({ children }: { children: ReactNode }) {
   return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em]"
-      style={{ backgroundColor: "var(--brand-soft)", color: "var(--brand-strong)" }}
-    >
-      {children}
-    </span>
+    <p className="text-[13px] text-muted-foreground">{children}</p>
   );
 }
 
@@ -251,7 +241,7 @@ function AcceptForm({ token, invite }: { token: string; invite: InviteDetails })
     return (
       <Message
         eyebrow="Invite"
-        title="This link no longer works."
+        title="This link no longer works"
         text="It was used or replaced a moment ago. Ask your administrator to send you a new one."
       >
         <Link to="/login" className={buttonVariants({ variant: "outline", className: "w-full" })}>
@@ -264,7 +254,7 @@ function AcceptForm({ token, invite }: { token: string; invite: InviteDetails })
   return (
     <>
       <Eyebrow>{invite.school_name}</Eyebrow>
-      <h1 className="mt-4 font-serif text-[2.5rem] leading-[1.02] tracking-[-0.02em]">Set up your account.</h1>
+      <h1 className="mt-1 font-heading font-medium text-[2.5rem] leading-[1.02] tracking-[-0.02em]">Set up your account</h1>
       <p className="mt-3 text-[14px] leading-[1.65] text-muted-foreground">
         You'll sign in as <span className="font-medium text-foreground">{invite.email}</span>
         <span className="lg:hidden"> ({roleName(invite)})</span>.

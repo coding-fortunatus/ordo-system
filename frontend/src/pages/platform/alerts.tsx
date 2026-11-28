@@ -48,6 +48,7 @@ import { toast } from "@/lib/use-toast";
 import { LabelFilters, toChartSeries } from "./metrics";
 import { formatFor } from "./observability";
 import { FilterSelect, entries, shortTime } from "./traces";
+import { formatTime } from "@/lib/format";
 
 const STATE_LABELS: Record<AlertState, string> = { firing: "Firing", no_data: "No data", ok: "OK" };
 const STATE_ICONS = { firing: BellRing, no_data: CircleHelp, ok: CheckCircle2 };
@@ -152,7 +153,7 @@ export default function ConsoleAlertsPage() {
       />
 
       <section className="space-y-4" aria-label="Rules">
-        <h2 className="font-serif text-[1.35rem] leading-tight tracking-[-0.01em]">Rules</h2>
+        <h2 className="font-heading font-medium text-[1.35rem] leading-tight tracking-[-0.01em]">Rules</h2>
         {rules.error ? (
           <Alert variant="destructive">
             <AlertDescription>{extractErrorEnvelope(rules.error).detail}</AlertDescription>
@@ -237,7 +238,7 @@ function IncidentsSection() {
 
   return (
     <section className="space-y-4" aria-label="Incidents">
-      <h2 className="font-serif text-[1.35rem] leading-tight tracking-[-0.01em]">Incidents</h2>
+      <h2 className="font-heading font-medium text-[1.35rem] leading-tight tracking-[-0.01em]">Incidents</h2>
       {incidents.error ? (
         <Alert variant="destructive">
           <AlertDescription>{extractErrorEnvelope(incidents.error).detail}</AlertDescription>
@@ -620,7 +621,7 @@ function RulePreview({
                 : `It would have fired ${data.fired.length} time${data.fired.length === 1 ? "" : "s"}: ` +
                   data.fired
                     .slice(0, 5)
-                    .map((f) => `${name(f.school)} at ${new Date(f.minute * 1000).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}`)
+                    .map((f) => `${name(f.school)} at ${formatTime(f.minute * 1000)}`)
                     .join(", ") +
                   (data.fired.length > 5 ? `, and ${data.fired.length - 5} more` : "") +
                   "."}

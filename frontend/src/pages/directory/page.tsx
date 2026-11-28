@@ -30,6 +30,7 @@ import { toast } from "@/lib/use-toast";
 import { HallSummarySlot, isMatricQuery, type HallView } from "./hall-summary";
 import { VisaSlot, type VisaView } from "./visa-view";
 import { Eyebrow, Segmented, shortDate, slotId } from "./shared";
+import { formatExamDate } from "@/lib/format";
 
 const SCOPES: { value: DirectoryScope; label: string }[] = [
   { value: "slot", label: "Slot" },
@@ -134,7 +135,7 @@ export default function DirectoryPage() {
                 <SelectContent>
                   {dates.data?.dates.map((d) => (
                     <SelectItem key={d} value={d}>
-                      {shortDate(d)} {d.slice(0, 4)}
+                      {formatExamDate(d)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -216,7 +217,7 @@ export default function DirectoryPage() {
                   <a
                     key={slotId(s)}
                     href={`#${slotId(s)}`}
-                    className="shrink-0 border border-border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    className="shrink-0 border border-border px-2.5 py-1 text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   >
                     {shortDate(s.date)} · {s.period}
                   </a>

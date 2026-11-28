@@ -32,6 +32,7 @@ import { extractErrorEnvelope } from "@/lib/api";
 import { toast } from "@/lib/use-toast";
 import { JobProgressDialog } from "@/components/job-progress-dialog";
 import { ACTIONS_HEAD_CLASS, RowActions } from "@/components/data-table/row-actions";
+import { formatDateTime } from "@/lib/format";
 
 export default function JobsListPage() {
   const { user } = useAuth();
@@ -157,7 +158,7 @@ export default function JobsListPage() {
                 <TableRow key={job.job_id}>
                   <TableCell>
                     <span
-                      className="grid size-6 place-items-center rounded-full"
+                      className="grid size-6 place-items-center"
                       style={{ backgroundColor: tone.bg }}
                     >
                       {job.status === "running" ? (
@@ -180,16 +181,16 @@ export default function JobsListPage() {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <p className="font-serif text-[1rem] tracking-[-0.005em]">
+                    <p className="font-heading font-medium text-[1rem] tracking-[-0.005em]">
                       {job.job_type_display}
                     </p>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                    <p className="text-[12px] text-muted-foreground">
                       {job.job_id.slice(0, 12)}…
                     </p>
                   </TableCell>
                   <TableCell>
                     <span
-                      className="rounded-full px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em]"
+                      className="px-2.5 py-0.5 text-[12px]"
                       style={{ backgroundColor: tone.bg, color: tone.fg }}
                     >
                       {warned ? "warnings" : job.status}
@@ -197,7 +198,7 @@ export default function JobsListPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <span className="relative h-1 w-24 overflow-hidden rounded-full bg-[color:var(--border)]">
+                      <span className="relative h-1 w-24 overflow-hidden bg-[color:var(--border)]">
                         <span
                           className="absolute inset-y-0 left-0 transition-[width]"
                           style={{
@@ -213,10 +214,7 @@ export default function JobsListPage() {
                   </TableCell>
                   <TableCell>
                     <span className="font-mono text-[12px] tabular-nums text-muted-foreground">
-                      {new Date(job.started_at).toLocaleString("en-GB", {
-                        dateStyle: "short",
-                        timeStyle: "short",
-                      })}
+                      {formatDateTime(job.started_at)}
                     </span>
                   </TableCell>
                   <TableCell>

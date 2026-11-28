@@ -32,6 +32,7 @@ import {
 import { extractErrorEnvelope } from "@/lib/api";
 import { isPlatformOwner, usePlatformAuth } from "@/lib/platform-auth";
 import { toast } from "@/lib/use-toast";
+import { formatDateTime } from "@/lib/format";
 
 const TEXTAREA =
   "flex min-h-[72px] w-full border border-transparent border-b-input bg-transparent px-0 py-2 text-base outline-none transition-[color,border-color] placeholder:text-muted-foreground focus-visible:border-b-ring aria-invalid:border-b-destructive md:text-sm";
@@ -181,12 +182,7 @@ const STATE_BADGES: Record<
 
 export function formatSupportTime(iso: string | null): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleString(undefined, {
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatDateTime(iso);
 }
 
 /** This school's support sessions, newest first; open ones can be ended. */

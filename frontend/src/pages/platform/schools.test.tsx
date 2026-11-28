@@ -7,6 +7,7 @@ import { ConfirmProvider } from "@/lib/confirm";
 import { usePlatformAuth } from "@/lib/platform-auth";
 import { ok, renderWithQuery } from "@/test/render";
 import ConsoleSchoolsPage from "./schools";
+import { formatDate } from "@/lib/format";
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: ReactNode }) => <a href="#">{children}</a>,
@@ -71,11 +72,7 @@ describe("ConsoleSchoolsPage usage", () => {
     expect(within(row).getByText("1,240 students · 6 staff")).toBeInTheDocument();
     expect(within(row).getByText("1 job in 24h")).toBeInTheDocument();
     expect(
-      within(row).getByText(new Date("2026-10-10T15:30:00Z").toLocaleDateString(undefined, {
-        year: "numeric",
-        month: "short",
-        day: "2-digit",
-      })),
+      within(row).getByText(formatDate("2026-10-10T15:30:00Z")),
     ).toBeInTheDocument();
   });
 

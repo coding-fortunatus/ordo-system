@@ -60,7 +60,7 @@ export function JobProgressDialog({
             </Badge>
             <span className="text-sm text-muted-foreground">{progress}%</span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+          <div className="h-2 w-full overflow-hidden bg-muted">
             <div
               className="h-full bg-primary transition-all duration-300"
               style={{ width: `${progress}%` }}

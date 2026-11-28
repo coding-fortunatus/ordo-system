@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { Download, MailPlus, Plus, Sparkles } from "lucide-react";
+import { Download, MailPlus, Plus, UsersRound } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -171,7 +171,7 @@ function UsersTable({ tabs, onInvite }: { tabs: ReactNode; onInvite: () => void 
               {exporting ? "Exporting…" : "Export CSV"}
             </Button>
             <Button variant="outline" onClick={() => setSeedOpen(true)}>
-              <Sparkles data-icon="inline-start" /> Seed dept users
+              <UsersRound data-icon="inline-start" /> Seed department users
             </Button>
             <Button variant="outline" onClick={() => { setEditing(null); setEditOpen(true); }}>
               <Plus data-icon="inline-start" /> New user

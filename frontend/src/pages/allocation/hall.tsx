@@ -28,9 +28,10 @@ import {
 } from "@/components/ui/table";
 import { extractErrorEnvelope } from "@/lib/api";
 import { toast } from "@/lib/use-toast";
-import { EMPTY, formatName, initials, orEmpty } from "@/lib/format";
+import { EMPTY, formatExamDate, formatName, initials, orEmpty } from "@/lib/format";
 import { seatNumberGrid } from "@/lib/hall-layout";
 import { useQueryClient } from "@tanstack/react-query";
+import { Stat, StatGrid } from "@/components/stat";
 
 export default function HallAllocationPage() {
   const search = useSearch({ from: "/_app/allocation/hall" });
@@ -135,7 +136,7 @@ export default function HallAllocationPage() {
       <Link
         to="/allocation"
         search={date ? { date, period } : {}}
-        className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-3" strokeWidth={2.25} />
         Back to allocation
@@ -163,8 +164,8 @@ export default function HallAllocationPage() {
             title={data.data.hall.name}
             meta={
               <>
-                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                  {data.data.date} · {data.data.period} · {data.data.hall.rows} ×{" "}
+                <p className="text-[12px] text-muted-foreground">
+                  {formatExamDate(data.data.date)} · {data.data.period} · {data.data.hall.rows} ×{" "}
                   {data.data.hall.columns} grid · {data.data.hall.seat_count} seats · cap{" "}
                   {data.data.hall.capacity}
                 </p>
@@ -182,24 +183,14 @@ export default function HallAllocationPage() {
               </>
             }
             actions={
-              <div className="grid grid-cols-2 gap-6 self-start sm:self-end">
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                    Placed
-                  </p>
-                  <p className="mt-1 font-serif text-[2rem] tabular-nums text-[color:var(--accent-green-fg)]">
-                    {data.data.placed.length}
-                  </p>
-                </div>
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
-                    Unplaced
-                  </p>
-                  <p className="mt-1 font-serif text-[2rem] tabular-nums text-[color:var(--accent-red-fg)]">
-                    {data.data.unplaced.length}
-                  </p>
-                </div>
-              </div>
+              <StatGrid cols={2} className="min-w-64 self-start sm:self-end">
+                <Stat label="Placed" value={data.data.placed.length} />
+                <Stat
+                  label="Unplaced"
+                  value={data.data.unplaced.length}
+                  tone={data.data.unplaced.length > 0 ? "negative" : "default"}
+                />
+              </StatGrid>
             }
           />
 
@@ -214,7 +205,7 @@ export default function HallAllocationPage() {
             </TabsList>
             <TabsContent value="placed">
               <div className="mb-4 flex items-center justify-between gap-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                <p className="text-[12px] text-muted-foreground">
                   {placedView === "list"
                     ? "Sorted by seat number"
                     : `${data.data.hall.rows} × ${data.data.hall.columns} seat plan · color-coded by course`}
@@ -246,13 +237,13 @@ export default function HallAllocationPage() {
                 <Card className="overflow-visible">
                   <CardContent className="pt-6">
                     {data.data.placed.length === 0 ? (
-                      <p className="py-12 text-center font-serif italic text-muted-foreground">
+                      <p className="text-[14px] py-12 text-center text-muted-foreground">
                         Nobody seated yet.
                       </p>
                     ) : (
                       <div className="space-y-8">
                         <div className="sticky top-0 z-20 -mx-(--card-spacing) -mt-6 flex flex-wrap items-center gap-2 border-b border-[color:var(--border)] bg-card/95 px-(--card-spacing) py-3 backdrop-blur-sm">
-                          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                          <span className="text-[12px] text-muted-foreground">
                             Legend
                           </span>
                           {Object.entries(courseColors).map(([code, palette]) => (
@@ -276,13 +267,13 @@ export default function HallAllocationPage() {
                           ))}
                         </div>
                         <div className="flex items-center justify-center gap-3 border-b border-dashed border-[color:var(--border)] pb-4">
-                          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                          <span className="text-[12px] text-muted-foreground">
                             ←
                           </span>
-                          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                          <span className="text-[12px] text-muted-foreground">
                             Front of hall · Invigilator
                           </span>
-                          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                          <span className="text-[12px] text-muted-foreground">
                             →
                           </span>
                         </div>
@@ -326,10 +317,10 @@ export default function HallAllocationPage() {
                                   }}
                                   title={`Seat #${seatNumber} · ${placed.course.code} · ${orEmpty(placed.student?.matric_no)} · ${formatName(placed.student?.first_name, placed.student?.last_name)}`}
                                 >
-                                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.1em] opacity-90">
+                                  <span className="text-[12px] font-medium opacity-90">
                                     #{seatNumber}
                                   </span>
-                                  <span className="mt-0.5 font-serif text-[15px] font-extrabold leading-none tracking-[-0.01em]">
+                                  <span className="mt-0.5 font-heading text-[15px] font-extrabold leading-none tracking-[-0.01em]">
                                     {seatInitials || EMPTY}
                                   </span>
                                   <span className="mt-0.5 font-mono text-[10px] font-bold tabular-nums">
@@ -362,7 +353,7 @@ export default function HallAllocationPage() {
                         <TableRow>
                           <TableCell
                             colSpan={5}
-                            className="py-12 text-center font-serif italic text-muted-foreground"
+                            className="text-[14px] py-12 text-center text-muted-foreground"
                           >
                             Nobody seated yet.
                           </TableCell>
@@ -385,7 +376,7 @@ export default function HallAllocationPage() {
                                   {orEmpty(row.student?.matric_no)}
                                 </span>
                               </TableCell>
-                              <TableCell className="font-serif text-[1rem] tracking-[-0.005em]">
+                              <TableCell className="font-heading font-medium text-[1rem] tracking-[-0.005em]">
                                 {formatName(row.student?.first_name, row.student?.last_name)}
                               </TableCell>
                               <TableCell>
@@ -408,7 +399,7 @@ export default function HallAllocationPage() {
             <TabsContent value="unplaced">
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-base">Unplaced students</CardTitle>
+                  <CardTitle>Unplaced students</CardTitle>
                   <CardDescription>
                     {isAdmin
                       ? "Type a seat number and click Assign to place a student manually."
@@ -433,7 +424,7 @@ export default function HallAllocationPage() {
                         <TableRow>
                           <TableCell
                             colSpan={isAdmin ? 5 : 4}
-                            className="py-12 text-center font-serif italic text-[color:var(--accent-green-fg)]"
+                            className="text-[14px] py-12 text-center text-[color:var(--accent-green-fg)]"
                           >
                             Everyone is seated.
                           </TableCell>
@@ -446,7 +437,7 @@ export default function HallAllocationPage() {
                                 {orEmpty(row.student?.matric_no)}
                               </span>
                             </TableCell>
-                            <TableCell className="font-serif text-[1rem] tracking-[-0.005em]">
+                            <TableCell className="font-heading font-medium text-[1rem] tracking-[-0.005em]">
                               {formatName(row.student?.first_name, row.student?.last_name)}
                             </TableCell>
                             <TableCell>

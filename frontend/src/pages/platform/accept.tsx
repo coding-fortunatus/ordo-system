@@ -21,7 +21,7 @@ import { extractErrorEnvelope } from "@/lib/api";
 import { ConsoleAuthFrame } from "./auth-frame";
 
 const LABEL =
-  "font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground";
+  "text-[12px] text-muted-foreground";
 
 const schema = z
   .object({
@@ -69,7 +69,7 @@ export default function AcceptAdminInvitePage() {
     return (
       <ConsoleAuthFrame
         eyebrow="Invite accepted"
-        title="Your password is set."
+        title="Your password is set"
         description="Sign in now. You'll be asked to set up an authenticator app the first time."
       >
         <Link to="/console/login" className={buttonVariants({ variant: "brand", size: "lg", className: "w-full" })}>
@@ -84,7 +84,7 @@ export default function AcceptAdminInvitePage() {
     return (
       <ConsoleAuthFrame
         eyebrow="Invite"
-        title="This link no longer works."
+        title="This link no longer works"
         description="Invite links work once and expire after 48 hours. Ask an Owner to resend your invite."
       >
         <Link to="/console/login" className={buttonVariants({ variant: "outline", className: "w-full" })}>
@@ -97,7 +97,7 @@ export default function AcceptAdminInvitePage() {
   return (
     <ConsoleAuthFrame
       eyebrow="You're invited"
-      title="Set your password."
+      title="Set your password"
       description="You've been invited to the Ordo platform console. Choose a password to finish setting up your account."
     >
       {error && (

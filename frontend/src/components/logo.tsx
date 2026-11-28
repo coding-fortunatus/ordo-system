@@ -32,6 +32,21 @@ export function Logo({
   );
 }
 
+/**
+ * The seat from the logo on its own: a small Signal-green square. It marks
+ * the one thing that is current, like the active nav row or the key figure
+ * on a dashboard, and appears nowhere else.
+ */
+export function SeatMark({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("inline-block size-1.5 shrink-0", className)}
+      style={{ backgroundColor: "var(--brand)" }}
+    />
+  );
+}
+
 const WORDMARK_SIZES = {
   sm: { mark: 16, text: "text-[1rem]" },
   md: { mark: 18, text: "text-[1.125rem]" },

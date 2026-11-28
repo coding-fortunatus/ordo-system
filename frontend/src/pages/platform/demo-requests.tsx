@@ -45,6 +45,7 @@ import {
 import { extractErrorEnvelope } from "@/lib/api";
 import { isPlatformOwner, usePlatformAuth } from "@/lib/platform-auth";
 import { toast } from "@/lib/use-toast";
+import { formatDateTime } from "@/lib/format";
 
 const TEXTAREA =
   "flex min-h-[120px] w-full border border-transparent border-b-input bg-transparent px-0 py-2 text-base outline-none transition-[color,border-color] placeholder:text-muted-foreground focus-visible:border-b-ring md:text-sm";
@@ -63,13 +64,7 @@ type StatusFilter = DemoRequestStatus | typeof ALL | typeof OPEN;
 const UNASSIGNED = "none";
 
 function formatWhen(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return formatDateTime(iso);
 }
 
 function StatusBadge({ status }: { status: DemoRequestStatus }) {
@@ -79,7 +74,7 @@ function StatusBadge({ status }: { status: DemoRequestStatus }) {
 function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-0.5">
-      <dt className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">{label}</dt>
+      <dt className="text-[12px] text-muted-foreground">{label}</dt>
       <dd className="text-[13.5px]">{children}</dd>
     </div>
   );

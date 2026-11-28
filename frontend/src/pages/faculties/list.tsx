@@ -79,7 +79,7 @@ export default function FacultiesListPage() {
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+        <span className="text-[12px] text-muted-foreground">
           All faculties
         </span>
         <div className="relative w-full sm:max-w-xs">
@@ -135,7 +135,7 @@ export default function FacultiesListPage() {
                         {f.slug}
                       </kbd>
                     </TableCell>
-                    <TableCell className="font-serif text-[1.0625rem] tracking-[-0.005em]">
+                    <TableCell className="font-heading font-medium text-[1.0625rem] tracking-[-0.005em]">
                       <div className="flex items-center gap-2">
                         {f.name}
                         <FromPortalBadge record={f} />
@@ -143,7 +143,7 @@ export default function FacultiesListPage() {
                     </TableCell>
                     <TableCell>
                       {f.departments.length === 0 ? (
-                        <span className="font-serif italic text-muted-foreground">
+                        <span className="text-[14px] text-muted-foreground">
                           {EMPTY}
                         </span>
                       ) : (
@@ -193,7 +193,7 @@ export default function FacultiesListPage() {
                 <TableRow>
                   <TableCell
                     colSpan={5}
-                    className="py-12 text-center font-serif italic text-muted-foreground"
+                    className="text-[14px] py-12 text-center text-muted-foreground"
                   >
                     No faculties found.
                   </TableCell>

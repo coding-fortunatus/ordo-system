@@ -75,7 +75,7 @@ const ToastTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <ToastPrimitives.Title
     ref={ref}
-    className={cn("text-xs font-semibold uppercase tracking-widest", className)}
+    className={cn("text-[13px] font-medium", className)}
     {...props}
   />
 ));
