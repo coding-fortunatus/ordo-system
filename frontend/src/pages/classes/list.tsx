@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Upload } from "lucide-react";
+import { Download, Plus, Upload } from "lucide-react";
+import {
+  ColumnTable,
+  FileDropzone,
+  UploadErrorAlert,
+  downloadTemplate,
+} from "@/components/file-upload-card";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -24,6 +30,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
   Form,
@@ -93,12 +100,8 @@ export default function ClassesListPage() {
         description: `Created ${r.created}, updated ${r.updated}`,
       });
       setUploadOpen(false);
-    } catch (err) {
-      toast({
-        title: "Upload failed",
-        description: extractErrorEnvelope(err).detail,
-        variant: "destructive",
-      });
+    } catch {
+      // Shown inside the dialog, row by row, through `error`.
     }
   };
 
@@ -318,9 +321,13 @@ export default function ClassesListPage() {
       {canUploadClasses && (
         <UploadClassesDialog
           open={uploadOpen}
-          onOpenChange={setUploadOpen}
+          onOpenChange={(o) => {
+            setUploadOpen(o);
+            if (!o) uploadClasses.reset();
+          }}
           onUpload={onUploadClasses}
           isPending={uploadClasses.isPending}
+          error={uploadClasses.error}
           locked={uploadsLocked}
           departments={isDataManager ? (departments.data?.results ?? []) : null}
           ownDeptSlug={user?.department?.slug ?? ""}
@@ -335,6 +342,7 @@ function UploadClassesDialog({
   onOpenChange,
   onUpload,
   isPending,
+  error,
   locked,
   departments,
   ownDeptSlug,
@@ -343,6 +351,7 @@ function UploadClassesDialog({
   onOpenChange: (o: boolean) => void;
   onUpload: (file: File, deptSlug: string) => Promise<void>;
   isPending: boolean;
+  error: unknown;
   locked: boolean;
   /** Departments to choose from; null locks the upload to `ownDeptSlug`. */
   departments: { id: number; name: string; slug: string }[] | null;
@@ -362,13 +371,12 @@ function UploadClassesDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Upload classes CSV</DialogTitle>
+          <DialogTitle>Upload classes</DialogTitle>
           <DialogDescription>
-            CSV column: Name. Existing classes are matched by name within the
-            department. A Size column is ignored: a class's size is the
-            number of students you upload for it.
+            Add a department's classes from a CSV, one class per row. After
+            that, open each class to upload its students and courses.
           </DialogDescription>
         </DialogHeader>
         {locked && (
@@ -379,31 +387,74 @@ function UploadClassesDialog({
             </AlertDescription>
           </Alert>
         )}
-        <div className="space-y-3">
+        <div className="space-y-5">
           {departments && (
-            <Select
-              value={deptSlug}
-              onValueChange={(v) => setDeptSlug(v ?? "")}
-              disabled={locked || isPending}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select department" />
-              </SelectTrigger>
-              <SelectContent>
-                {departments.map((d) => (
-                  <SelectItem key={d.id} value={d.slug}>
-                    {d.name} ({d.slug})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="space-y-1.5">
+              <Label>Department</Label>
+              <Select
+                value={deptSlug}
+                onValueChange={(v) => setDeptSlug(v ?? "")}
+                disabled={locked || isPending}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Choose the department these classes belong to" />
+                </SelectTrigger>
+                <SelectContent>
+                  {departments.map((d) => (
+                    <SelectItem key={d.id} value={d.slug}>
+                      {d.name} ({d.slug})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           )}
-          <Input
-            type="file"
-            accept=".csv,text/csv"
-            disabled={locked || isPending}
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          <div className="space-y-3">
+            <div className="flex items-end justify-between gap-3">
+              <Label>File format</Label>
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                onClick={() =>
+                  downloadTemplate({
+                    filename: "classes-template.csv",
+                    rows: [["Name"], ["CSC 100 Level"], ["CSC 200 Level"]],
+                  })
+                }
+              >
+                <Download data-icon="inline-start" />
+                Template
+              </Button>
+            </div>
+            <ColumnTable
+              columns={[
+                {
+                  name: "Name",
+                  required: true,
+                  example: "CSC 100 Level",
+                  note: "Unique within the department.",
+                },
+              ]}
+            />
+            <ul className="space-y-1 text-[13px] leading-relaxed text-muted-foreground">
+              <li>
+                A class that already exists in the department is matched by
+                name and left as it is, so re-uploading is safe.
+              </li>
+              <li>
+                An old Size column is ignored: a class's size is the number of
+                students you upload for it.
+              </li>
+            </ul>
+          </div>
+          <FileDropzone
+            file={file}
+            onFile={setFile}
+            disabled={locked}
+            busy={isPending}
           />
+          {error ? <UploadErrorAlert error={error} /> : null}
         </div>
         <DialogFooter>
           <Button

@@ -74,8 +74,11 @@ class Command(BaseCommand):
         # Where pool children spawn instead of fork (macOS), they start with
         # none of the worker's state and every task dies with "not enough
         # values to unpack (expected 3, got 0)". This tells Celery to set
-        # them up itself; children inherit it. Harmless where they fork.
-        os.environ.setdefault('FORKED_BY_MULTIPROCESSING', '1')
+        # them up itself; children inherit it. Not where they fork (Linux):
+        # there it sends pool children down Celery's execv path, and their
+        # output (task logs, console-backend emails) never reaches stdout.
+        if sys.platform in ('darwin', 'win32'):
+            os.environ.setdefault('FORKED_BY_MULTIPROCESSING', '1')
 
         self.stdout.write(self.style.SUCCESS(f"Starting Celery {mode}..."))
         if mode == 'all':

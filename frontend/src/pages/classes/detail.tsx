@@ -581,10 +581,18 @@ function ClassUploadGrid({ classId }: { classId: number }) {
   return (
     <div className="space-y-3">
       <PlanUsage kind="students" className="block text-right" />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="space-y-6">
         <FileUploadCard
           title="Upload class courses"
-          description="CSV with a single COURSE CODE column. Courses must already exist in the catalog."
+          description="The courses this class writes. Each code must already be in the course catalog (Uploads → Courses)."
+          columns={[
+            { name: "COURSE CODE", required: true, example: "CSC 101", note: "One course per row." },
+          ]}
+          notes={["Courses already linked to this class are left as they are."]}
+          template={{
+            filename: "class-courses-template.csv",
+            rows: [["COURSE CODE"], ["CSC 101"], ["GST 102"]],
+          }}
           disabled={locked}
           isPending={courseUpload.isPending}
           result={coursesResult}
@@ -600,7 +608,21 @@ function ClassUploadGrid({ classId }: { classId: number }) {
         />
         <FileUploadCard
           title="Upload class students"
-          description="CSV columns: MATRIC NUMBER, FIRSTNAME, LASTNAME, EMAIL, PHONE NUMBER"
+          description="The students in this class. Re-uploading a matric number updates that student's details."
+          columns={[
+            { name: "MATRIC NUMBER", required: true, example: "190805001", note: "Unique per student." },
+            { name: "FIRSTNAME", required: "Column needed, cells can be blank", example: "Ada" },
+            { name: "LASTNAME", required: "Column needed, cells can be blank", example: "Obi" },
+            { name: "EMAIL", required: "Column needed, cells can be blank", example: "ada@example.com" },
+            { name: "PHONE NUMBER", required: "Column needed, cells can be blank", example: "08012345678" },
+          ]}
+          template={{
+            filename: "class-students-template.csv",
+            rows: [
+              ["MATRIC NUMBER", "FIRSTNAME", "LASTNAME", "EMAIL", "PHONE NUMBER"],
+              ["190805001", "Ada", "Obi", "ada@example.com", "08012345678"],
+            ],
+          }}
           disabled={locked}
           isPending={studentUpload.isPending}
           result={studentsResult}

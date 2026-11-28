@@ -15,7 +15,9 @@ import { toast } from "@/lib/use-toast";
 import { extractErrorEnvelope } from "@/lib/api";
 import { PageHeader } from "@/components/layout/page-header";
 import { isSuperAdmin, useAuth } from "@/lib/auth";
-import { Lock } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import type { UploadColumn } from "@/components/file-upload-card";
 
 export default function UploadsPage() {
   const { user } = useAuth();
@@ -54,7 +56,7 @@ export default function UploadsPage() {
       <PageHeader
         section="Admin · Uploads"
         title="Bulk uploads"
-        description="Bring in departments, halls and courses from CSV files. To upload a class's students or courses, open that class."
+        description="Load your institution's departments, courses and exam halls from CSV files. Each card lists the columns it expects and has a template you can fill in."
         meta={
           <span
             className={
@@ -95,10 +97,25 @@ export default function UploadsPage() {
         </Alert>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <UploadGuide />
+
+      <div className="space-y-6">
         <FileUploadCard
+          step={1}
           title="Departments"
-          description="CSV columns: Name, Code"
+          description="The academic departments in your institution. Upload these first: classes are created inside a department."
+          columns={DEPARTMENT_COLUMNS}
+          notes={[
+            "Matched on Code. Uploading a code that already exists renames that department instead of adding a new one.",
+          ]}
+          template={{
+            filename: "departments-template.csv",
+            rows: [
+              ["Name", "Code"],
+              ["Computer Science", "CSC"],
+              ["Mechanical Engineering", "MEG"],
+            ],
+          }}
           disabled={locked}
           isPending={departments.isPending}
           result={departmentsResult}
@@ -113,31 +130,21 @@ export default function UploadsPage() {
           }}
         />
         <FileUploadCard
-          title="Halls"
-          description={
-            'CSV columns: EXAM VENUE, CAPACITY, ROWS, COLS. ' +
-            'For rows of different lengths, give ROW_SEATS instead of ROWS and COLS ' +
-            '(seats per row, front first, quoted: "10,12,12,8") and optionally ALIGN ' +
-            '(left, center or right). Optional GROUP (e.g. BE) says which halls stand ' +
-            'together; left blank it is taken from the name. Optional SEAT_ORDER: rows ' +
-            '(default), rows_rtl, snake, snake_rtl, columns or columns_snake.'
-          }
-          disabled={locked}
-          isPending={halls.isPending}
-          result={hallsResult}
-          error={halls.error}
-          onUpload={async (file) => {
-            const r = await halls.mutateAsync(file);
-            setHallsResult(r);
-            toast({
-              title: "Halls uploaded",
-              description: `Created ${r.created}, updated ${r.updated}`,
-            });
-          }}
-        />
-        <FileUploadCard
+          step={2}
           title="Courses"
-          description="CSV columns: COURSE CODE, COURSE TITLE, EXAM TYPE (PBE/CBE)"
+          description="The course catalog. A class can only be linked to courses that are already here, so upload this before class course lists."
+          columns={COURSE_COLUMNS}
+          notes={[
+            "Matched on COURSE CODE. Re-uploading a code updates its title and exam type.",
+          ]}
+          template={{
+            filename: "courses-template.csv",
+            rows: [
+              ["COURSE CODE", "COURSE TITLE", "EXAM TYPE"],
+              ["CSC 101", "Introduction to Computing", "PBE"],
+              ["GST 102", "Use of English", "CBE"],
+            ],
+          }}
           disabled={locked}
           isPending={courses.isPending}
           result={coursesResult}
@@ -151,7 +158,158 @@ export default function UploadsPage() {
             });
           }}
         />
+        <FileUploadCard
+          step={3}
+          title="Halls"
+          description="The exam venues and how their seats are laid out. The seating plan uses the layout to keep students from the same course apart."
+          columns={HALL_COLUMNS}
+          notes={[
+            "Matched on EXAM VENUE. Re-uploading a hall replaces its capacity and layout.",
+            <>
+              A rectangular hall needs <Mono>ROWS</Mono> and <Mono>COLS</Mono>. If its rows
+              have different lengths, give <Mono>ROW_SEATS</Mono> instead.
+            </>,
+          ]}
+          template={{
+            filename: "halls-template.csv",
+            rows: [
+              ["EXAM VENUE", "CAPACITY", "ROWS", "COLS", "ROW_SEATS", "ALIGN", "GROUP", "SEAT_ORDER"],
+              ["BE 101", "120", "10", "12", "", "", "", ""],
+              ["Main Auditorium", "42", "", "", "10,12,12,8", "center", "AUD", "snake"],
+            ],
+          }}
+          disabled={locked}
+          isPending={halls.isPending}
+          result={hallsResult}
+          error={halls.error}
+          onUpload={async (file) => {
+            const r = await halls.mutateAsync(file);
+            setHallsResult(r);
+            toast({
+              title: "Halls uploaded",
+              description: `Created ${r.created}, updated ${r.updated}`,
+            });
+          }}
+        />
       </div>
+
+      <section className="flex flex-col gap-4 border border-dashed border-foreground/15 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex gap-4">
+          <span
+            aria-hidden
+            className="inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-foreground/15 font-mono text-xs tabular-nums"
+          >
+            4
+          </span>
+          <div>
+            <h2 className="text-base font-semibold uppercase tracking-wider">
+              Students and class courses
+            </h2>
+            <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted-foreground">
+              Each class has its own uploads for its student list and the courses it writes.
+              Open a class to upload them.
+            </p>
+          </div>
+        </div>
+        <Button variant="outline" render={<Link to="/classes" />} nativeButton={false}>
+          Go to classes
+          <ArrowRight data-icon="inline-end" />
+        </Button>
+      </section>
     </div>
   );
 }
+
+function Mono({ children }: { children: React.ReactNode }) {
+  return <code className="font-mono text-[12px] text-foreground">{children}</code>;
+}
+
+function UploadGuide() {
+  const tips = [
+    {
+      title: "Go in order",
+      body: "Departments, then courses, then halls. Students and class courses come last, from each class's page.",
+    },
+    {
+      title: "Headers are forgiving",
+      body: "Column names ignore case and extra spaces, and the column order does not matter. Extra columns are ignored.",
+    },
+    {
+      title: "All or nothing",
+      body: "If any row has a problem, nothing is saved. You get a list of the rows to fix, then upload the same file again.",
+    },
+    {
+      title: "Safe to re-upload",
+      body: "Existing records are updated, not duplicated. Save from Excel as CSV UTF-8 or plain CSV.",
+    },
+  ];
+  return (
+    <section aria-label="Before you upload">
+      <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+        {tips.map((t) => (
+          <div key={t.title} className="border-t border-foreground/10 pt-3">
+            <dt className="text-xs font-semibold uppercase tracking-wider">{t.title}</dt>
+            <dd className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{t.body}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+const DEPARTMENT_COLUMNS: UploadColumn[] = [
+  { name: "Name", required: true, example: "Computer Science", note: "Full department name." },
+  { name: "Code", required: true, example: "CSC", note: "Short unique code. Saved in capitals." },
+];
+
+const COURSE_COLUMNS: UploadColumn[] = [
+  { name: "COURSE CODE", required: true, example: "CSC 101", note: "Unique per course." },
+  { name: "COURSE TITLE", required: true, example: "Introduction to Computing" },
+  {
+    name: "EXAM TYPE",
+    required: true,
+    example: "PBE",
+    note: "PBE for paper-based or CBE for computer-based.",
+  },
+];
+
+const HALL_COLUMNS: UploadColumn[] = [
+  { name: "EXAM VENUE", required: true, example: "BE 101", note: "Hall name, unique." },
+  { name: "CAPACITY", required: true, example: "120", note: "Whole number of seats." },
+  { name: "ROWS", required: "If no ROW_SEATS", example: "10", note: "Rows of seats, front to back." },
+  { name: "COLS", required: "If no ROW_SEATS", example: "12", note: "Seats in each row." },
+  {
+    name: "ROW_SEATS",
+    required: false,
+    advanced: true,
+    example: '"10,12,12,8"',
+    note: "Seats in each row, front row first, for halls with uneven rows. Quote it so the commas stay in one cell. Replaces ROWS and COLS.",
+  },
+  {
+    name: "ALIGN",
+    required: false,
+    advanced: true,
+    example: "center",
+    note: "Where shorter rows sit: left (default), center or right.",
+  },
+  {
+    name: "GROUP",
+    required: false,
+    advanced: true,
+    example: "BE",
+    note: "Halls that stand together share a group. Left blank, it is taken from the hall name.",
+  },
+  {
+    name: "SEAT_ORDER",
+    required: false,
+    advanced: true,
+    example: "snake",
+    note: (
+      <>
+        How seats are numbered: <Mono>rows</Mono> (default), <Mono>rows_rtl</Mono>,{" "}
+        <Mono>snake</Mono>, <Mono>snake_rtl</Mono>, <Mono>columns</Mono> or{" "}
+        <Mono>columns_snake</Mono>.
+      </>
+    ),
+  },
+];
