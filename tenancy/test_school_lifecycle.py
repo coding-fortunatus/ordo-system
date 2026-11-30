@@ -222,9 +222,15 @@ class SchoolListTests(SchoolConsoleTestCase):
         self.assertEqual(data["domains"], [{"domain": "unilag.localhost", "is_primary": True}])
 
     def test_plans_list_offered_plans_first(self):
-        codes = [p["code"] for p in self.owner.get("/api/platform/plans/").data]
-        self.assertEqual(codes[0], "starter")
-        self.assertIn("platform", codes)
+        plans = self.owner.get("/api/platform/plans/").data
+        offered = [p["is_active"] for p in plans]
+        # Every offered plan, then every archived one (the public schema's
+        # "platform" plan is archived but still listed).
+        self.assertEqual(offered, sorted(offered, reverse=True))
+        self.assertIn(True, offered)
+        self.assertIn(False, offered)
+        self.assertIn("starter", [p["code"] for p in plans])
+        self.assertIn("platform", [p["code"] for p in plans])
 
 
 class ResendFirstAdminInviteTests(SchoolConsoleTestCase):
