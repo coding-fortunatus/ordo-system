@@ -1,6 +1,7 @@
 from django.urls import include, path
 
 from tenancy.demo_requests import PublicDemoRequestView
+from tenancy.public_plans import PublicPlanListView
 from tenancy.observability.views import ingest_js_error, ingest_vitals
 
 # The public schema: console.<base> (platform console API) and api.<base>
@@ -12,6 +13,8 @@ urlpatterns = [
     path("api/telemetry/vitals/", ingest_vitals),
     # The marketing site's demo form, posted from its server.
     path("api/public/demo-requests/", PublicDemoRequestView.as_view()),
+    # The marketing site's pricing, fetched by its server.
+    path("api/public/plans/", PublicPlanListView.as_view()),
     path("api/public/", include("ems.api.public_urls")),
     path("api/platform/", include("tenancy.urls")),
 ]

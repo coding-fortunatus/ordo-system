@@ -15,11 +15,17 @@ def missing_requirement(keys):
     present = set(keys or ())
     for key, needed in sorted(REQUIRES.items()):
         if key in present and needed not in present:
-            return f"{_LABELS[key]} needs {_LABELS[needed]} switched on too."
+            return f"{LABELS[key]} needs {LABELS[needed]} switched on too."
     return None
 
 
-_LABELS = {
+# What people read for each key, on the console and the marketing site's
+# pricing. Keep in step with FEATURE_LABELS in frontend/src/api/school.ts.
+LABELS = {
     "distribution": "Distribution",
     "seat_allocation": "Seat allocation",
+    "exports": "Broadsheet and bulk attendance sheets",
+    "publication": "Timetable publication",
+    "branding": "Branding",
+    "portal_sync": "Portal sync",
 }
