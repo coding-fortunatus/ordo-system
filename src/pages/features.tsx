@@ -31,6 +31,12 @@ function PublicHeader() {
           >
             Modules
           </Link>
+          <Link
+            to="/pricing"
+            className="transition-colors hover:text-[color:var(--brand-strong)]"
+          >
+            Pricing
+          </Link>
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle iconOnly />

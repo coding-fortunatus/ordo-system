@@ -47,6 +47,38 @@ export const getFeature = createServerFn({ method: "GET" })
     return feature;
   });
 
+/* ---------------------------------------------------------------- pricing */
+
+export interface PlanFeature {
+  key: string;
+  label: string;
+}
+
+/** A plan on offer. Null limits are unlimited; a null price is by quotation. */
+export interface Plan {
+  code: string;
+  name: string;
+  max_students: number | null;
+  max_staff_users: number | null;
+  /** Whole naira per academic session. */
+  price: number | null;
+  features: PlanFeature[];
+}
+
+/*
+ * The plans the console offers, cheapest first. Null when Django can't be
+ * reached, so the pricing page can still render and point people to a demo
+ * instead of failing the whole page.
+ */
+export const getPlans = createServerFn({ method: "GET" }).handler(async (): Promise<Plan[] | null> => {
+  try {
+    const data = await getJson<{ results: Plan[] }>("/public/plans/");
+    return data?.results ?? [];
+  } catch {
+    return null;
+  }
+});
+
 /* ---------------------------------------------------------- demo requests */
 
 export type DemoKind = "demo" | "setup" | "question";

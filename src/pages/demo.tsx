@@ -104,6 +104,9 @@ function Header() {
           <Link to="/features" className="transition-colors hover:text-[color:var(--brand-strong)]">
             Modules
           </Link>
+          <Link to="/pricing" className="transition-colors hover:text-[color:var(--brand-strong)]">
+            Pricing
+          </Link>
         </nav>
         <ThemeToggle iconOnly />
       </div>

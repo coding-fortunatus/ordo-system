@@ -13,7 +13,7 @@ It's one of three services:
 | API       | `ems-ibr` (Django)      | `api.ordo.app` |
 
 The site only talks to Django from the server, through its public endpoints
-(`/api/public/features/`). The browser never calls
+(`/api/public/features/`, `/api/public/plans/`). The browser never calls
 the API, so the site doesn't need a CORS entry.
 
 ## Environment
@@ -57,3 +57,11 @@ system in one repo, copy the change to the other.
 `/api/public/demo-requests/` from this server, forwarding the visitor's IP.
 Requests show up in the console under **Requests**, and the platform Owners
 get an email for each one.
+
+## Pricing
+
+`/pricing` lists the plans the console offers (Plans page, **Offered** on),
+cheapest first, from Django's `/api/public/plans/`. Edit a plan's name,
+limits, price or features in the console and the page follows within a few
+minutes. A plan with no price shows as a custom quote. If Django can't be
+reached, the page falls back to a "book a demo" prompt instead of failing.

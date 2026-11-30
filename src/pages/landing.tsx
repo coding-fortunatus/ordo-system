@@ -418,6 +418,9 @@ export default function LandingPage() {
             <Link to="/features" className="hover:text-[color:var(--brand-strong)]">
               Modules
             </Link>
+            <Link to="/pricing" className="hover:text-[color:var(--brand-strong)]">
+              Pricing
+            </Link>
             <a href="#pipeline" className="hover:text-[color:var(--brand-strong)]">
               Pipeline
             </a>
