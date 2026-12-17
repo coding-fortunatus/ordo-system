@@ -15,6 +15,7 @@ export const Route = createFileRoute("/pricing")({
     ],
   }),
   component: function Pricing() {
-    return <PricingPage plans={Route.useLoaderData()} />;
+    const { plans, notes } = Route.useLoaderData();
+    return <PricingPage plans={plans} notes={notes} />;
   },
 });

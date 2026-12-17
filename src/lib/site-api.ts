@@ -54,28 +54,50 @@ export interface PlanFeature {
   label: string;
 }
 
-/** A plan on offer. Null limits are unlimited; a null price is by quotation. */
+/**
+ * A plan on offer. Null limits are unlimited; a null price or fee is by
+ * quotation. Optional fields are left out when the source doesn't state them.
+ */
 export interface Plan {
   code: string;
   name: string;
+  min_students?: number;
   max_students: number | null;
-  max_staff_users: number | null;
+  max_staff_users?: number | null;
   /** Whole naira per academic session. */
   price: number | null;
+  /** Whole naira per semester. */
+  semester_price?: number | null;
+  /** Whole naira per exam day. */
+  day_rate?: number | null;
+  /** Whole naira, paid once. */
+  onboarding_fee?: number | null;
   features: PlanFeature[];
 }
 
+export interface PlansData {
+  /** Null when Django can't be reached. */
+  plans: Plan[] | null;
+  /** Fine print shown under the plans. */
+  notes: string[];
+}
+
 /*
- * The plans the console offers, cheapest first. Null when Django can't be
- * reached, so the pricing page can still render and point people to a demo
- * instead of failing the whole page.
+ * The plans on offer, cheapest first. Without API_URL the site shows the
+ * built-in plans from the pricing proposal. With it, the console's plans;
+ * null when Django can't be reached, so the pricing page can still render
+ * and point people to a demo instead of failing the whole page.
  */
-export const getPlans = createServerFn({ method: "GET" }).handler(async (): Promise<Plan[] | null> => {
+export const getPlans = createServerFn({ method: "GET" }).handler(async (): Promise<PlansData> => {
+  if (!process.env.API_URL?.trim()) {
+    const { STATIC_PLANS, STATIC_PRICING_NOTES } = await import("@/lib/static-plans");
+    return { plans: STATIC_PLANS, notes: STATIC_PRICING_NOTES };
+  }
   try {
     const data = await getJson<{ results: Plan[] }>("/public/plans/");
-    return data?.results ?? [];
+    return { plans: data?.results ?? [], notes: [] };
   } catch {
-    return null;
+    return { plans: null, notes: [] };
   }
 });
 

@@ -8,8 +8,14 @@ import { useReveal } from "@/lib/use-reveal";
 import { ACCESS_HREF, QUESTION_HREF, RequestAccessButton } from "@/components/request-access";
 
 /** "₦450,000", or null for a plan priced by quotation. */
-function formatPrice(price: number | null): string | null {
-  return price === null ? null : `₦${price.toLocaleString("en-NG")}`;
+function formatPrice(price: number | null | undefined): string | null {
+  return price == null ? null : `₦${price.toLocaleString("en-NG")}`;
+}
+
+function formatStudents(min: number | undefined, max: number | null): string {
+  const n = (v: number) => v.toLocaleString("en-NG");
+  if (max === null) return min ? `Over ${n(min - 1)} students` : "Unlimited students";
+  return min ? `${n(min)} to ${n(max)} students` : `Up to ${n(max)} students`;
 }
 
 function formatLimit(value: number | null, noun: string): string {
@@ -66,6 +72,8 @@ function PublicFooter() {
 
 function PlanCard({ plan, index }: { plan: Plan; index: number }) {
   const price = formatPrice(plan.price);
+  const semesterPrice = formatPrice(plan.semester_price);
+  const dayRate = formatPrice(plan.day_rate);
   return (
     <article
       data-reveal
@@ -84,11 +92,24 @@ function PlanCard({ plan, index }: { plan: Plan; index: number }) {
             <span className="font-serif text-[2.25rem] leading-none">Custom quote</span>
           )}
         </p>
+        {semesterPrice && (
+          <p className="mt-2 text-[13px] text-muted-foreground">
+            or <span className="tabular-nums text-foreground">{semesterPrice}</span> per semester
+          </p>
+        )}
       </div>
 
       <ul className="space-y-1 text-[14px] text-muted-foreground">
-        <li>{formatLimit(plan.max_students, "students")}</li>
-        <li>{formatLimit(plan.max_staff_users, "staff accounts")}</li>
+        <li>{formatStudents(plan.min_students, plan.max_students)}</li>
+        {plan.max_staff_users !== undefined && <li>{formatLimit(plan.max_staff_users, "staff accounts")}</li>}
+        {dayRate && <li>{dayRate} per exam day, day by day</li>}
+        {plan.onboarding_fee !== undefined && (
+          <li>
+            {plan.onboarding_fee === null
+              ? "Onboarding by quotation"
+              : `${formatPrice(plan.onboarding_fee)} onboarding, once`}
+          </li>
+        )}
       </ul>
 
       <ul className="flex-1 space-y-2 border-t border-[color:var(--border)] pt-6 text-[14px]">
@@ -117,7 +138,7 @@ function PlanCard({ plan, index }: { plan: Plan; index: number }) {
 }
 
 /** ``plans`` is null when the API couldn't be reached. */
-export default function PricingPage({ plans }: { plans: Plan[] | null }) {
+export default function PricingPage({ plans, notes = [] }: { plans: Plan[] | null; notes?: string[] }) {
   useReveal();
   return (
     <div className="min-h-screen bg-background text-foreground antialiased">
@@ -146,11 +167,20 @@ export default function PricingPage({ plans }: { plans: Plan[] | null }) {
         <section style={{ backgroundColor: "var(--brand-soft)" }}>
           <div className="mx-auto max-w-7xl px-6 py-16 sm:px-8 lg:py-24">
             {plans && plans.length > 0 ? (
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-                {plans.map((plan, i) => (
-                  <PlanCard key={plan.code} plan={plan} index={i} />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                  {plans.map((plan, i) => (
+                    <PlanCard key={plan.code} plan={plan} index={i} />
+                  ))}
+                </div>
+                {notes.length > 0 && (
+                  <div data-reveal className="mt-8 max-w-2xl space-y-1 text-[13px] leading-[1.7] text-muted-foreground">
+                    {notes.map((note) => (
+                      <p key={note}>{note}</p>
+                    ))}
+                  </div>
+                )}
+              </>
             ) : (
               <div data-reveal className="max-w-xl">
                 <p className="text-[15px] leading-[1.7] text-muted-foreground">

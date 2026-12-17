@@ -20,7 +20,7 @@ the API, so the site doesn't need a CORS entry.
 
 | Var       | Required | What |
 | --------- | -------- | ---- |
-| `API_URL` | no       | Django as this server reaches it (can be an internal address). Default `http://api.localhost:8000` (Django picks the public schema by host) |
+| `API_URL` | no       | Django as this server reaches it (can be an internal address). Default `http://api.localhost:8000` (Django picks the public schema by host). When unset, `/pricing` shows the built-in plans from `src/lib/static-plans.ts` instead of the console's |
 | `PORT`    | no       | Default `3000` in the Docker image |
 
 ## Development
