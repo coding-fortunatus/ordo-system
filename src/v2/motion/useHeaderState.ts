@@ -1,14 +1,10 @@
 import { useEffect, useState } from "react";
+import { onScroll } from "./onScroll";
 
 /** True once the page has moved more than 24 pixels. */
 export function useScrolled(): boolean {
   const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 24);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
+  useEffect(() => onScroll(() => setScrolled(window.scrollY > 24)), []);
   return scrolled;
 }
 

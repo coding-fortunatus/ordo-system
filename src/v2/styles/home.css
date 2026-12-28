@@ -127,6 +127,207 @@
   }
 }
 
+.v2-hero-status,
+.v2-hero-seat {
+  display: none;
+}
+
+/* Pinned and driven by scrolling: motion/scenes.ts. Same condition as
+   SCENE_QUERIES.hero, plus scripts being available. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 600px) and (scripting: enabled) {
+  .v2-hero {
+    height: 560svh;
+  }
+
+  .v2-hero-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .v2-hero-copy {
+    position: absolute;
+    inset: 15svh 0 auto;
+    padding-top: 0;
+  }
+
+  .v2-hero-window {
+    position: absolute;
+    top: 62svh;
+    left: 0;
+    right: 0;
+    min-height: 0;
+    margin-block: 0;
+    transform: scale(0.94);
+    transform-origin: 50% 0;
+  }
+
+  .v2-hero [data-hero-progress] {
+    transform: scaleX(0);
+  }
+
+  .v2-hero-seat {
+    position: absolute;
+    display: block;
+    width: 0;
+    height: 0;
+    background: var(--signal);
+  }
+
+  .v2-hero-statement {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    visibility: hidden;
+  }
+
+  @media (max-width: 1023px) {
+    .v2-hero-window {
+      top: 56svh;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .v2-hero-copy {
+      top: 13svh;
+    }
+  }
+}
+
+/* The opening, about three seconds, once a visit. Without the attribute
+   everything above is already in its finished place. */
+[data-v2-intro="play"] .v2-hero-copy > div {
+  animation: v2-intro-rise 0.75s var(--e-out) 2.45s backwards;
+}
+
+[data-v2-intro="play"] .v2-hero-window > div {
+  animation: v2-intro-window 0.85s var(--e-out) 2.25s backwards;
+}
+
+[data-v2-intro="play"] .v2-hero-status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 300px;
+  transform: translate(-50%, -50%);
+  animation: v2-intro-status 2.25s linear both;
+}
+
+.v2-hero-status li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 36px;
+  font-size: 20px;
+  opacity: 0.2;
+  animation:
+    v2-intro-line-on 1ms linear calc(var(--order) * 0.65s) forwards,
+    v2-intro-line-off 1ms linear calc((var(--order) + 1) * 0.65s) forwards;
+}
+
+.v2-hero-status li:last-child {
+  animation: v2-intro-line-on 1ms linear calc(var(--order) * 0.65s) forwards;
+}
+
+.v2-hero-status li::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+}
+
+[data-v2-intro="play"] .v2-file {
+  animation:
+    v2-intro-fade 0.63s var(--e-out) calc(0.12s + var(--order) * 0.13s) backwards,
+    v2-intro-snap 2.25s var(--e-move) both;
+}
+
+/* Too narrow to keep the files beside the heading: they show, then go. */
+@media (max-width: 1099px) {
+  [data-v2-intro="play"] .v2-hero-file {
+    display: block;
+    animation: v2-intro-leave 0.35s linear 2.25s forwards;
+  }
+}
+
+@media (max-width: 767px) {
+  [data-v2-intro="play"] .v2-hero-file:nth-of-type(n + 3) {
+    display: none;
+  }
+
+  .v2-hero-file .v2-file {
+    width: 150px;
+  }
+
+  .v2-hero-file:nth-of-type(2) {
+    top: 60svh;
+  }
+}
+
+@keyframes v2-intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes v2-intro-window {
+  from {
+    transform: translateY(50svh);
+  }
+}
+
+@keyframes v2-intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes v2-intro-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes v2-intro-line-on {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes v2-intro-line-off {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@keyframes v2-intro-status {
+  0%,
+  4% {
+    opacity: 0;
+  }
+  13%,
+  91% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Off the grid until 1.75 s, then on it. */
+@keyframes v2-intro-snap {
+  0%,
+  77.8% {
+    transform: translate(var(--off-x), var(--off-y));
+  }
+  100% {
+    transform: none;
+  }
+}
+
 /* ------------------------------------------------------------------- why */
 
 .v2-clash {
@@ -193,6 +394,16 @@
 @media (max-width: 1023px) {
   .v2-sheets .v2-frame > div {
     padding: 32px 32px 0;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .v2-sheets > :not(:first-child) .v2-frame > div {
+    padding: 24px 20px 0;
+  }
+
+  .v2-sheets > :not(:first-child) .v2-paper {
+    padding: 20px 14px;
   }
 }
 
@@ -333,6 +544,48 @@
   }
 }
 
+/* Pinned: SCENE_QUERIES.hall. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 640px) and (scripting: enabled) {
+  .v2-hall {
+    height: 300svh;
+  }
+
+  .v2-hall-stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    height: 100svh;
+    padding-block: var(--header) 0;
+    overflow: hidden;
+  }
+
+  /* Clear of the hall's corner as it turns. */
+  .v2-hall-picture > .v2-small {
+    margin-top: 40px;
+  }
+
+  .v2-hallplan-floor {
+    transform: rotateX(var(--tip, 0deg)) rotateZ(var(--turn, 0deg)) scale(var(--size, 1));
+  }
+
+  @media (max-width: 1023px) {
+    .v2-hall-stage {
+      padding-block: calc(var(--header) + 32px) 20px;
+    }
+
+    .v2-hall-stage > .v2-wrap {
+      gap: 32px;
+    }
+
+    /* Leave room for the words above on a short screen. */
+    .v2-hall-picture {
+      width: min(560px, 100%, (100svh - 494px) * 1.4);
+    }
+  }
+}
+
 /* ----------------------------------------------------------------- quote */
 
 .v2-quote {
@@ -433,6 +686,25 @@
   stroke: none;
 }
 
+/* The lines draw themselves once, when the drawing arrives. */
+.v2-reveal[data-v2-reveal] .v2-drawing path {
+  stroke-dasharray: 1;
+}
+
+.v2-reveal[data-v2-reveal="waiting"] .v2-drawing path {
+  stroke-dashoffset: 1;
+}
+
+.v2-reveal[data-v2-reveal="waiting"] .v2-drawing .v2-drawing-seat {
+  opacity: 0;
+}
+
+.v2-reveal[data-v2-reveal="shown"] .v2-drawing path {
+  transition:
+    stroke-dashoffset 1.2s var(--e-move) calc(var(--order) * 70ms + 200ms),
+    opacity var(--d3) var(--e-out) calc(var(--order) * 70ms + 1.2s);
+}
+
 .v2-traits .v2-subtitle + p {
   margin-top: 8px;
 }
@@ -507,5 +779,33 @@
   .v2-step {
     flex: 0 0 280px;
     scroll-snap-align: start;
+  }
+}
+
+/* Pinned: SCENE_QUERIES.stepBack. The next section slides over the last
+   screen of this one. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 700px) and (scripting: enabled) {
+  .v2-golive {
+    height: 300svh;
+  }
+
+  .v2-golive-floor {
+    height: 100%;
+    background: var(--ink);
+  }
+
+  .v2-golive-stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    height: 100svh;
+    padding-block: var(--header) 0;
+    transform-origin: 50% 0;
+  }
+
+  .v2-over-golive {
+    margin-top: -100svh;
   }
 }

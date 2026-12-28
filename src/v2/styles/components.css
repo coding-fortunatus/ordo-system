@@ -806,3 +806,22 @@
     padding: 20px;
   }
 }
+
+.v2-pause {
+  flex: none;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid currentColor;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .v2-pause {
+    display: none;
+  }
+}

@@ -1,16 +1,42 @@
+import { useEffect, useState, type CSSProperties } from "react";
 import { LinkButton } from "../../components/Button";
 import { GridBackground } from "../../components/Section";
 import { HERO } from "../../content/home";
-import { ProductWindow } from "../../product/ProductWindow";
+import { useOpening } from "../../motion/opening";
+import { SCENE_QUERIES } from "../../motion/sceneQueries";
+import { useScene } from "../../motion/useScene";
+import { ProductWindow, STAGE_COUNT } from "../../product/ProductWindow";
+
+/** How far off the grid each file floats before it settles, in pixels. */
+const LOOSE = [
+  [-31, 19],
+  [23, -25],
+  [37, -21],
+  [-27, 29],
+];
 
 /** The opening, the five stages of the plan, then the statement. */
 export function Hero() {
+  const [stage, setStage] = useState(0);
+  const section = useScene<HTMLElement>("hero", setStage);
+  useOpening();
+
+  // Standing still, the window shows the finished plan.
+  useEffect(() => {
+    if (!window.matchMedia(SCENE_QUERIES.hero).matches) setStage(STAGE_COUNT - 1);
+  }, []);
+
   return (
-    <section className="v2-hero v2-tone-ink">
+    <section ref={section} className="v2-hero v2-tone-ink">
       <div className="v2-hero-stage">
         <GridBackground />
-        {HERO.files.map((name) => (
-          <div key={name} className="v2-hero-file" aria-hidden="true">
+        {HERO.files.map((name, i) => (
+          <div
+            key={name}
+            className="v2-hero-file"
+            aria-hidden="true"
+            style={{ "--order": i, "--off-x": `${LOOSE[i][0]}px`, "--off-y": `${LOOSE[i][1]}px` } as CSSProperties}
+          >
             <div className="v2-file">
               {name}
               <i />
@@ -19,6 +45,13 @@ export function Hero() {
             </div>
           </div>
         ))}
+        <ul className="v2-hero-status" aria-hidden="true">
+          {HERO.status.map((line, i) => (
+            <li key={line} style={{ "--order": i } as CSSProperties}>
+              {line}
+            </li>
+          ))}
+        </ul>
         <div className="v2-hero-copy">
           <div>
             <h1 className="v2-display">
@@ -33,9 +66,10 @@ export function Hero() {
         </div>
         <div className="v2-hero-window">
           <div>
-            <ProductWindow stage={0} />
+            <ProductWindow stage={stage} />
           </div>
         </div>
+        <i className="v2-hero-seat" aria-hidden="true" />
         <div className="v2-hero-statement v2-tone-bone">
           <h2>
             Many lists. <br />

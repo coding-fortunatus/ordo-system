@@ -1,14 +1,16 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
+import { useSeam } from "../motion/useSeam";
 import { cx } from "./cx";
 
 export type Tone = "bone" | "mist" | "ink" | "forest" | "signal";
 
 /** The square tab and loose square that announce a section, in its own colour. */
 export function Seam() {
+  const square = useSeam();
   return (
     <div className="v2-seam v2-wrap" aria-hidden="true">
       <i />
-      <i />
+      <i ref={square} />
     </div>
   );
 }

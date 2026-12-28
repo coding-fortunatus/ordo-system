@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { prefersStill } from "./onScroll";
 
 /**
  * Rises 16 and fades in, once. The server sends everything visible; only
@@ -13,7 +14,7 @@ export function useReveal<T extends HTMLElement>() {
   useEffect(() => {
     const el = ref.current;
     if (!el || !("IntersectionObserver" in window)) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersStill()) return;
     if (el.getBoundingClientRect().top < window.innerHeight) return;
 
     el.dataset.v2Reveal = "waiting";

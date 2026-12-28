@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { prefersStill } from "./onScroll";
 
 const LENGTH = 420;
 
@@ -10,7 +11,7 @@ export function useCountTo(target: number): number {
   useEffect(() => {
     const from = current.current;
     if (from === target) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = prefersStill();
     const start = performance.now();
     let frame = requestAnimationFrame(function step(now) {
       const t = still ? 1 : Math.min(1, Math.max(0, (now - start) / LENGTH));
