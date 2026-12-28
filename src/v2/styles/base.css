@@ -459,6 +459,7 @@
 .v2-header {
   --tone: var(--bone);
   --on-tone: var(--ink);
+  --eyebrow: var(--forest);
   position: fixed;
   z-index: 50;
   inset: 0 0 auto;
@@ -477,6 +478,11 @@
 .v2-header-on-forest {
   --tone: var(--ink);
   --on-tone: var(--bone);
+  --eyebrow: var(--signal);
+}
+
+.v2-header-on-forest {
+  --eyebrow: var(--bone);
 }
 
 .v2-header-solid {
@@ -517,7 +523,6 @@
     color var(--d1) var(--e-out);
 }
 
-.v2-header nav a:hover,
 .v2-header nav a[aria-current="page"] {
   background: var(--on-tone);
   color: var(--tone);
@@ -525,6 +530,54 @@
 
 [data-site="v2"] .v2-header nav a:focus-visible {
   outline-color: var(--on-tone);
+}
+
+/* Pointing at a link turns it into an eyebrow: the square slides in and the
+   word makes room. The link keeps its width, so its neighbours stay put. */
+.v2-nav-link {
+  --square: 8px;
+  --make-room: 8px;
+  position: relative;
+}
+
+.v2-nav-link > span {
+  display: inline-block;
+  transition: transform var(--d2) var(--e-out);
+}
+
+.v2-nav-link::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - var(--square) / 2);
+  left: 8px;
+  width: var(--square);
+  height: var(--square);
+  background: var(--eyebrow);
+  opacity: 0;
+  transform: translateX(-16px) scale(0);
+  transition:
+    opacity var(--d1) linear,
+    transform var(--d2) var(--e-out);
+}
+
+.v2-nav-link:not([aria-current="page"]):focus-visible > span {
+  transform: translateX(var(--make-room));
+}
+
+.v2-nav-link:not([aria-current="page"]):focus-visible::before {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .v2-nav-link:not([aria-current="page"]):hover > span {
+    transform: translateX(var(--make-room));
+  }
+
+  .v2-nav-link:not([aria-current="page"]):hover::before {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .v2-header-end {
@@ -638,6 +691,15 @@ html:has(.v2-menu[open]) {
 
 .v2-menu .v2-burger > b + b {
   transform: rotate(-45deg);
+}
+
+.v2-menu .v2-nav-link {
+  --square: 14px;
+  --make-room: 30px;
+}
+
+.v2-menu .v2-nav-link::before {
+  left: 0;
 }
 
 .v2-menu nav a {

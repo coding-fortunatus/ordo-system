@@ -12,11 +12,6 @@ const PAGES: Record<string, () => Promise<{ default: LegalPage }>> = {
   privacy: () => import("./pages/privacy"),
   terms: () => import("./pages/terms"),
   cookies: () => import("./pages/cookies"),
-  security: () => import("./pages/security"),
-  "acceptable-use": () => import("./pages/acceptable-use"),
-  "sub-processors": () => import("./pages/sub-processors"),
-  fees: () => import("./pages/fees"),
-  "data-retention": () => import("./pages/data-retention"),
 };
 
 /** The page, or undefined when there is none by that name. */

@@ -12,7 +12,6 @@ import { useCountTo } from "../motion/useCountTo";
 import { LinkButton } from "./Button";
 import { Reveal } from "./Reveal";
 import { Segmented } from "./Segmented";
-import { SiteLink } from "./SiteLink";
 import { Slider } from "./Slider";
 import { cx } from "./cx";
 
@@ -51,7 +50,7 @@ export function PlanPicker() {
         ))}
       </ul>
       <p className="v2-small v2-soft v2-small-print">
-        {PRICING_SMALL_PRINT} See our <SiteLink path="/legal/fees">Fees, Billing and Refund Policy</SiteLink>.
+        {PRICING_SMALL_PRINT}
       </p>
     </>
   );

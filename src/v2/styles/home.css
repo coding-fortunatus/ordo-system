@@ -195,7 +195,7 @@
   }
 }
 
-/* The opening, about three seconds, once a visit. Without the attribute
+/* The opening, about three seconds (one on phones), once a visit. Without the attribute
    everything above is already in its finished place. */
 [data-v2-intro="play"] .v2-hero-copy > div {
   animation: v2-intro-rise 0.75s var(--e-out) 2.45s backwards;
@@ -252,17 +252,19 @@
   }
 }
 
+/* Phones get a short opening, so the heading is there at once. */
 @media (max-width: 767px) {
-  [data-v2-intro="play"] .v2-hero-file:nth-of-type(n + 3) {
+  [data-v2-intro="play"] :is(.v2-hero-file, .v2-hero-status) {
     display: none;
   }
 
-  .v2-hero-file .v2-file {
-    width: 150px;
+  [data-v2-intro="play"] .v2-hero-copy > div {
+    animation-duration: 0.6s;
+    animation-delay: 0s;
   }
 
-  .v2-hero-file:nth-of-type(2) {
-    top: 60svh;
+  [data-v2-intro="play"] .v2-hero-window > div {
+    animation-delay: 0.1s;
   }
 }
 

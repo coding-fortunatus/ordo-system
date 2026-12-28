@@ -30,8 +30,8 @@ export function Header({ tone, signalAction }: HeaderProps) {
           </SiteLink>
           <nav aria-label="Main">
             {MAIN_LINKS.map((link) => (
-              <SiteLink key={link.path} path={link.path}>
-                {link.label}
+              <SiteLink key={link.path} path={link.path} className="v2-nav-link">
+                <span>{link.label}</span>
               </SiteLink>
             ))}
           </nav>

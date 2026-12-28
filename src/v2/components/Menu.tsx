@@ -36,8 +36,8 @@ export function Menu({ ref, onClose }: { ref: RefObject<HTMLDialogElement | null
         <ul>
           {MAIN_LINKS.map((link) => (
             <li key={link.path}>
-              <SiteLink path={link.path} onClick={close}>
-                {link.label}
+              <SiteLink path={link.path} className="v2-nav-link" onClick={close}>
+                <span>{link.label}</span>
               </SiteLink>
             </li>
           ))}

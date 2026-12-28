@@ -44,15 +44,11 @@ export const FOOTER_GROUPS: Array<{ label: string; links: PageLink[] }> = [
   },
 ];
 
+/** Only what a visitor to the site needs. Policies for schools go with their agreement. */
 export const LEGAL_LINKS: PageLink[] = [
   { label: "Privacy", path: "/legal/privacy" },
   { label: "Terms of use", path: "/legal/terms" },
   { label: "Cookies", path: "/legal/cookies" },
-  { label: "Security", path: "/legal/security" },
-  { label: "Acceptable use", path: "/legal/acceptable-use" },
-  { label: "Sub-processors", path: "/legal/sub-processors" },
-  { label: "Fees and refunds", path: "/legal/fees" },
-  { label: "Data retention", path: "/legal/data-retention" },
 ];
 
 export const FOOTER_LINE =
