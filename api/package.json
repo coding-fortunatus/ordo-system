@@ -5,6 +5,6 @@
   "scripts": {
     "dev": ".venv/bin/python manage.py runserver",
     "dev:celery": ".venv/bin/python manage.py celery all",
-    "test": ".venv/bin/python manage.py test ems tenancy"
+    "test": "ORDO_TESTING=1 .venv/bin/python manage.py test ems tenancy"
   }
 }
