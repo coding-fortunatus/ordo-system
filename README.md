@@ -4,6 +4,8 @@ The Ordo marketing site: landing page and module pages (`/`, `/features`,
 `/features/:slug`). TanStack Start on Node (Nitro), server-rendered so pages
 arrive complete and crawlable.
 
+The redesigned site lives under `/v2` (`src/routes/v2.*`, `src/v2/`).
+
 It's one of three services:
 
 | Service   | Repo      | Example host     |
