@@ -58,7 +58,8 @@ run `python manage.py ensure_public_domains`. Run it again after changing
 `PLATFORM_BASE_DOMAIN` or `PLATFORM_CONSOLE_SUBDOMAIN`, keeping frontend and
 backend host settings consistent.
 
-Run `pnpm install` in both `frontend/` and `website/`, then start Django, the
+Run `pnpm install` once at the repo root (`frontend/` and `website/` share one pnpm
+workspace and lockfile), then start Django, the
 background worker and scheduler, the dashboard and the website together with
 `./dev.sh`, or each in its own terminal:
 

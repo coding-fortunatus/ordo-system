@@ -1,15 +1,15 @@
 {
-  "name": "ems-ibr-frontend",
+  "name": "frontend",
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "packageManager": "pnpm@11.22.0",
   "scripts": {
     "dev": "vite dev",
     "build": "tsc -b && vite build",
     "start": "node .output/server/index.mjs",
     "preview": "vite preview",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "test": "vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",

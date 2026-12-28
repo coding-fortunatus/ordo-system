@@ -1,15 +1,21 @@
-name: Tests
+name: API tests
 
 on:
   push:
     branches: [main, develop]
+    paths:
+      - "api/**"
+      - ".github/workflows/api-tests.yml"
   pull_request:
     branches: [main, develop]
+    paths:
+      - "api/**"
+      - ".github/workflows/api-tests.yml"
   workflow_dispatch:
 
 # A newer push to the same ref supersedes an in-flight run.
 concurrency:
-  group: tests-${{ github.ref }}
+  group: api-tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -73,39 +79,3 @@ jobs:
 
       - name: Run tests
         run: python manage.py test ems tenancy --verbosity 2
-
-  # The dashboard and the marketing site.
-  node:
-    name: ${{ matrix.app }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [frontend, website]
-    defaults:
-      run:
-        working-directory: ${{ matrix.app }}
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      # Version comes from package.json's "packageManager".
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          package_json_file: ${{ matrix.app }}/package.json
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: pnpm
-          cache-dependency-path: ${{ matrix.app }}/pnpm-lock.yaml
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # tsc -b plus the Vite production build, same as the Dockerfile.
-      - name: Type check and build
-        run: pnpm run build

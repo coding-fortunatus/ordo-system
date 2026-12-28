@@ -8,7 +8,7 @@ import { djangoDevProxy } from "./django-dev-proxy";
 // Ordo dashboard: TanStack Start on Node (Nitro), rendered in the browser
 // (ssr: false). One build serves every school (<slug>.<base>) and the console
 // (console.<base>); Traefik sends /api, /ws and /media on the same host to
-// Django. The marketing site is a separate repo (SITE_URL). Server-side env
+// Django. The marketing site is website/ (SITE_URL). Server-side env
 // (API_URL, PLATFORM_BASE_DOMAIN, SITE_URL) comes from the process in
 // production; in dev, .env.development fills it in.
 //
