@@ -1,0 +1,26 @@
+/* The reset and page defaults under the site's own styles (src/v2/styles). */
+@layer theme, base;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+/* In the stylesheet, not a JS import, so the face applies from the first
+   server-rendered paint rather than after the client bundle runs. */
+@import "@fontsource-variable/outfit";
+
+@layer base {
+  * {
+    border-color: oklch(0.922 0.005 325.62);
+    outline-color: oklch(0.711 0.019 323.02);
+  }
+  html {
+    font-family: "Outfit Variable", sans-serif;
+  }
+  body {
+    background: #fff;
+    color: oklch(0.145 0.008 326); /* Ink */
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
