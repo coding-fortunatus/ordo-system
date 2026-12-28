@@ -1,5 +1,6 @@
 # JavaScript (frontend/ and website/ add their own)
 node_modules/
+.turbo/
 *.tsbuildinfo
 
 # Byte-compiled files
