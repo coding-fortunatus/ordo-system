@@ -5,7 +5,7 @@ import { Field } from "../../components/Field";
 import { SiteLink } from "../../components/SiteLink";
 import type { DemoChoice } from "../../content/demo";
 import { STUDENT_RANGES } from "../../content/plans";
-import { answersAsEmail, useDemoForm, type DemoField } from "./useDemoForm";
+import { answersAsEmail, goTo, useDemoForm, type DemoField } from "./useDemoForm";
 
 export function DemoForm({ choice }: { choice: DemoChoice }) {
   const { form, answers, errors, status, change, submit } = useDemoForm(choice.kind);
@@ -86,7 +86,9 @@ export function DemoForm({ choice }: { choice: DemoChoice }) {
 /** Takes the form's place, and the keyboard's, once a request is in. */
 function ThankYou({ email }: { email: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
+  useEffect(() => {
+    if (heading.current) goTo(heading.current);
+  }, []);
   return (
     <div className="v2-form v2-form-sent v2-tone-mist">
       <h2 ref={heading} tabIndex={-1} className="v2-title">

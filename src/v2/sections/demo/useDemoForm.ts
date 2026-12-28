@@ -81,6 +81,12 @@ export function answersAsEmail(answers: DemoAnswers, subject: string): string {
   return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\r\n"))}`;
 }
 
+/** Safari moves the keyboard but not the page, so the page is moved as well. */
+export function goTo(el: HTMLElement) {
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({ block: "center" });
+}
+
 export type DemoStatus = "typing" | "sending" | "failed" | "sent";
 
 export function useDemoForm(kind: DemoKind) {
@@ -100,7 +106,7 @@ export function useDemoForm(kind: DemoKind) {
     const first = [...(form.current?.elements ?? [])].find(
       (el) => el instanceof HTMLElement && found[el.getAttribute("name") as DemoField],
     );
-    if (first instanceof HTMLElement) first.focus();
+    if (first instanceof HTMLElement) goTo(first);
   };
 
   const submit = async (event: FormEvent) => {
