@@ -1,0 +1,36 @@
+---
+import Frame from "../../components/Frame.astro";
+import ScrollArea from "../../components/ScrollArea.astro";
+import { REGISTER_COLUMNS } from "../../content/modules";
+import { Picture } from "../../product/Picture";
+import SampleTable from "../../product/SampleTable.astro";
+import { SAMPLE_NOTE, SEATED } from "../../product/samples";
+
+/** An attendance sheet up close, with its columns numbered. */
+const rows = SEATED.slice(0, 4).map(([matric, seat], i) => [
+  i + 1,
+  matric,
+  `Sample Student ${"ABCD"[i]}`,
+  seat,
+  "",
+  "",
+  "",
+]);
+---
+
+<Frame class="v2-register">
+  <p class="v2-subtitle">Attendance sheet</p>
+  <p class="v2-small v2-soft">BIO 101, Lecture Hall 01, ND1 Biology, morning sitting. {SAMPLE_NOTE}.</p>
+  <ScrollArea label="Attendance sheet">
+    <Picture
+      label="Illustration: an attendance sheet with seven numbered columns, and blank rows for late registrations"
+    >
+      <SampleTable
+        numbered
+        head={REGISTER_COLUMNS.map(({ name }) => name)}
+        rows={rows}
+        foot="Blank rows for late registrations"
+      />
+    </Picture>
+  </ScrollArea>
+</Frame>

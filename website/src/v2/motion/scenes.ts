@@ -1,6 +1,6 @@
 /*
  * The three scroll scenes on Home. This file brings in GSAP, so it is only
- * ever loaded through useScene. Sections are pinned by CSS (position:
+ * ever loaded through scene.ts. Sections are pinned by CSS (position:
  * sticky); ScrollTrigger only reports how far through one the visitor is.
  * Positions and lengths below are shares of that distance, 0 to 1.
  */

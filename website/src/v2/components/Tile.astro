@@ -1,0 +1,21 @@
+---
+import { Reveal } from "./Reveal";
+import { cx } from "./cx";
+
+/** Heading and one line at the top, a picture at the bottom. */
+interface Props {
+  title: string;
+  text: string;
+  order: number;
+  wide?: boolean;
+  tone?: "mist" | "ink";
+}
+
+const { title, text, order, wide, tone = "mist" } = Astro.props;
+---
+
+<Reveal order={order} className={cx("v2-tile", `v2-tone-${tone}`, wide && "v2-tile-wide")}>
+  <h3 class="v2-subtitle">{title}</h3>
+  <p class="v2-soft">{text}</p>
+  <slot />
+</Reveal>

@@ -1,0 +1,61 @@
+---
+import { FOOTER_GROUPS, FOOTER_LINE, LEGAL_LINKS, legalLine } from "../content/site";
+import { EmailLink, SocialLinks } from "./ContactLinks";
+import { SiteLink } from "./SiteLink";
+import Wordmark from "./Wordmark.astro";
+import { currentPage } from "./currentPage";
+
+/** A Bone panel with a tab, framed by the closing section's Signal. */
+const here = Astro.url.pathname;
+---
+
+<footer class="v2-footer v2-tone-bone">
+  <div class="v2-wrap">
+    <i class="v2-footer-tab" aria-hidden="true"></i>
+    <div class="v2-footer-columns">
+      <p>{FOOTER_LINE}</p>
+      {
+        FOOTER_GROUPS.map((group) => (
+          <div>
+            <p class="v2-label v2-soft">{group.label}</p>
+            <ul>
+              {group.links.map((link) => (
+                <li>
+                  <SiteLink path={link.path} aria-current={currentPage(here, link.path)}>
+                    {link.label}
+                  </SiteLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+      <div class="v2-footer-contact">
+        <p class="v2-label v2-soft">Contact</p>
+        <EmailLink />
+      </div>
+      <div>
+        <p class="v2-label v2-soft">Follow</p>
+        <SocialLinks />
+      </div>
+    </div>
+    <Wordmark class="v2-footer-wordmark" />
+    <div class="v2-footer-legal v2-soft">
+      <span data-legal-line>{legalLine()}</span>
+      {
+        LEGAL_LINKS.map((link) => (
+          <SiteLink path={link.path} aria-current={currentPage(here, link.path)}>
+            {link.label}
+          </SiteLink>
+        ))
+      }
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { legalLine } from "../content/site";
+
+  // The page may have been built last year.
+  document.querySelector("[data-legal-line]")!.textContent = legalLine();
+</script>

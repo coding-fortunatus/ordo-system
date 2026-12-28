@@ -1,20 +1,18 @@
 import type { CSSProperties, ReactNode } from "react";
-import { useReveal } from "../motion/useReveal";
 import { cx } from "./cx";
 
-/** `order` staggers neighbours, 70 ms apart. */
-export function Reveal({
-  children,
-  className,
-  order = 0,
-}: {
-  children: ReactNode;
+interface RevealProps {
+  children?: ReactNode;
   className?: string;
+  /** Staggers neighbours, 70 ms apart. */
   order?: number;
-}) {
-  const ref = useReveal<HTMLDivElement>();
+}
+
+/** Rises into place when it is scrolled to. motion/reveal.ts does the moving. */
+export function Reveal({ children, className, order = 0 }: RevealProps) {
   return (
-    <div ref={ref} className={cx("v2-reveal", className)} style={{ "--order": order } as CSSProperties}>
+    // The script may mark it before React takes over.
+    <div className={cx("v2-reveal", className)} style={{ "--order": order } as CSSProperties} suppressHydrationWarning>
       {children}
     </div>
   );

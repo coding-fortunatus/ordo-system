@@ -1,0 +1,31 @@
+---
+import Hatch from "./Hatch.astro";
+import { WEEK, WEEK_DAYS } from "./samples";
+
+/** One week, two sittings a day. Phones show Monday to Thursday. */
+---
+
+<div class="v2-week">
+  <span></span>
+  {WEEK_DAYS.map((day) => <b>{day}</b>)}
+  {
+    WEEK.map(({ sitting, papers }) => (
+      <>
+        <b>{sitting}</b>
+        {papers.map((paper) => (
+          <div class="v2-week-cell">
+            {paper ? (
+              <span class:list={["v2-week-paper", paper.type === "CBE" && "v2-week-cbe"]} data-loop="paper">
+                {paper.course}
+                <br />
+                {paper.type}
+              </span>
+            ) : (
+              <Hatch />
+            )}
+          </div>
+        ))}
+      </>
+    ))
+  }
+</div>

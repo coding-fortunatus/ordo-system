@@ -1,0 +1,26 @@
+---
+import { Eyebrow } from "./Eyebrow";
+import { Reveal } from "./Reveal";
+
+/**
+ * Label and heading on the left. On the right, one supporting line and one
+ * action (slot "action").
+ */
+interface Props {
+  label: string;
+  title: string;
+}
+
+const { label, title } = Astro.props;
+---
+
+<Reveal className="v2-head">
+  <div>
+    <Eyebrow>{label}</Eyebrow>
+    <h2 class="v2-title">{title}</h2>
+  </div>
+  <div>
+    <p class="v2-lead v2-soft"><slot /></p>
+    <slot name="action" />
+  </div>
+</Reveal>

@@ -1,0 +1,37 @@
+---
+import Page from "@/v2/components/Page.astro";
+import PageTop from "@/v2/components/PageTop.astro";
+import { Reveal } from "@/v2/components/Reveal";
+import Section from "@/v2/components/Section.astro";
+import { TextLink } from "@/v2/components/TextLink";
+import { MODULES, MODULES_HEAD, MODULE_SLUGS } from "@/v2/content/modules";
+import { SEARCH } from "@/v2/content/search";
+import { SAMPLE_NOTE } from "@/v2/product/samples";
+import ModulePicture from "@/v2/sections/modules/ModulePicture.astro";
+---
+
+<Page {...SEARCH["/features"]}>
+  <PageTop {...MODULES_HEAD} />
+  <Section class="v2-pagebody">
+    <ol class="v2-wrap v2-module-rows">
+      {
+        MODULE_SLUGS.map((slug, i) => (
+          <li>
+            <Reveal className="v2-module-row v2-tone-mist">
+              <div>
+                <p class="v2-label">Stage {i + 1}</p>
+                <h2 class="v2-title">{MODULES[slug].name}</h2>
+                <p class="v2-lead v2-soft">{MODULES[slug].line}</p>
+                <TextLink path={`/features/${slug}`}>Open {MODULES[slug].name.toLowerCase()}</TextLink>
+              </div>
+              <div class="v2-tone-ink">
+                <ModulePicture slug={slug} />
+                <p class="v2-small v2-soft">{SAMPLE_NOTE}</p>
+              </div>
+            </Reveal>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+</Page>

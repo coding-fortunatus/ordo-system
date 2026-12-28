@@ -1,0 +1,49 @@
+---
+/** The plain table every printed sheet and list picture is drawn with. */
+interface Props {
+  head: readonly string[];
+  rows: ReadonlyArray<ReadonlyArray<string | number>>;
+  /** Columns left out on phones, counted from 0. */
+  wideOnly?: number[];
+  /** Puts a number before each heading. */
+  numbered?: boolean;
+  /** One last row, right across the sheet. */
+  foot?: string;
+}
+
+const { head, rows, wideOnly = [], numbered = false, foot } = Astro.props;
+const cell = (i: number) => (wideOnly.includes(i) ? "v2-wide-only" : undefined);
+---
+
+<table class="v2-table">
+  <thead>
+    <tr>
+      {
+        head.map((text, i) => (
+          <th class={cell(i)}>
+            {numbered && <span class="v2-column-number v2-tone-ink">{i + 1}</span>}
+            {text}
+          </th>
+        ))
+      }
+    </tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((row) => (
+        <tr>
+          {row.map((text, i) => (
+            <td class={cell(i)}>{text}</td>
+          ))}
+        </tr>
+      ))
+    }
+    {
+      foot && (
+        <tr class="v2-table-foot">
+          <td colspan={head.length}>{foot}</td>
+        </tr>
+      )
+    }
+  </tbody>
+</table>

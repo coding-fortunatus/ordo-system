@@ -1,0 +1,113 @@
+---
+import Figures from "@/v2/components/Figures.astro";
+import Page from "@/v2/components/Page.astro";
+import { Reveal } from "@/v2/components/Reveal";
+import Section from "@/v2/components/Section.astro";
+import SectionHead from "@/v2/components/SectionHead.astro";
+import { LEFT_OVER, PUBLICATION, RULES } from "@/v2/content/modules";
+import { SEARCH } from "@/v2/content/search";
+import Hatch from "@/v2/product/Hatch.astro";
+import TimetableRun from "@/v2/product/TimetableRun.astro";
+import { SAMPLE_NOTE } from "@/v2/product/samples";
+import NextStage from "@/v2/sections/modules/NextStage.astro";
+import StageLead from "@/v2/sections/modules/StageLead.astro";
+import StageStrip from "@/v2/sections/modules/StageStrip.astro";
+import StageTitle from "@/v2/sections/modules/StageTitle.astro";
+
+/* Ink. A plan that explains itself. */
+---
+
+<Page {...SEARCH["/features/timetable"]} tone="ink" signalAction>
+  <Section tone="ink" grid class="v2-stage-top">
+    <div class="v2-wrap">
+      <StageStrip current="timetable" />
+      <StageTitle slug="timetable" />
+      <StageLead slug="timetable" />
+      <div class="v2-stage-run">
+        <TimetableRun />
+      </div>
+    </div>
+  </Section>
+
+  <Section seam>
+    <div class="v2-wrap">
+      <SectionHead label="Your rules" title="It plans the way your office already thinks.">
+        Set the rules once. Every draft follows them.
+      </SectionHead>
+      <ol class="v2-rules">
+        {
+          RULES.map(({ title, text, marks }, i) => (
+            <li>
+              <Reveal className="v2-rule">
+                <span class="v2-label" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3 class="v2-title">{title}</h3>
+                <p class="v2-soft">{text}</p>
+                <div class="v2-rule-marks" aria-hidden="true">
+                  {marks.map((mark) => (
+                    <i data-mark={mark}>{mark === "off" && <Hatch size={6} />}</i>
+                  ))}
+                </div>
+              </Reveal>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </Section>
+
+  <Section tone="mist" seam>
+    <div class="v2-wrap">
+      <SectionHead label="What is left" title="Left out is never left unsaid.">
+        When the dates are too short or too few halls are open, each course is named with the reason and a way forward.
+      </SectionHead>
+      <Reveal className="v2-left-over">
+        <div class="v2-label v2-soft" aria-hidden="true">
+          <span>Course</span>
+          <span>Why</span>
+          <span>What you can do</span>
+        </div>
+        <ul>
+          {
+            LEFT_OVER.map(({ course, why, options }) => (
+              <li class="v2-tone-bone">
+                <h3 class="v2-subtitle">{course}</h3>
+                <p>{why}</p>
+                <ul aria-label="What you can do">
+                  {options.map((option) => (
+                    <li>{option}</li>
+                  ))}
+                </ul>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="v2-small v2-soft v2-sample-note">{SAMPLE_NOTE}</p>
+      </Reveal>
+    </div>
+  </Section>
+
+  <Section tone="ink" seam>
+    <div class="v2-wrap">
+      <SectionHead label="Publication" title="Nothing goes out until you say so.">
+        Three states, and a person moves the plan between them.
+      </SectionHead>
+      <ol class="v2-states">
+        {
+          PUBLICATION.map(({ state, text }, i) => (
+            <li>
+              <Reveal order={i} className={state === "Published" ? "v2-state v2-tone-signal" : "v2-state"}>
+                <h3 class="v2-subtitle">{state}</h3>
+                <p class="v2-soft">{text}</p>
+              </Reveal>
+            </li>
+          ))
+        }
+      </ol>
+      <Figures names={["courses", "time"]} class="v2-figures-pair" />
+    </div>
+  </Section>
+
+  <NextStage after="timetable" />
+</Page>

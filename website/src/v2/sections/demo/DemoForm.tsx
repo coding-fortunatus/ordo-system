@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { DEMO_REQUEST_PATH } from "@/lib/demo-request";
 import { Button, LinkButton } from "../../components/Button";
 import { EmailLink, SocialLinks } from "../../components/ContactLinks";
 import { Field } from "../../components/Field";
@@ -15,9 +16,16 @@ export function DemoForm({ choice }: { choice: DemoChoice }) {
   const bind = (name: DemoField) => ({ name, value: answers[name], error: errors[name], onChange: change });
 
   return (
-    // method="post" keeps answers out of the address if the form is sent
-    // before the page has finished loading.
-    <form ref={form} className="v2-form v2-tone-mist" method="post" noValidate onSubmit={submit}>
+    // method and action only matter if the form is sent before the page has
+    // finished loading. They keep the answers out of the address.
+    <form
+      ref={form}
+      className="v2-form v2-tone-mist"
+      method="post"
+      action={DEMO_REQUEST_PATH}
+      noValidate
+      onSubmit={submit}
+    >
       <div className="v2-fields">
         <Field label="Your name" {...bind("name")} input={{ autoComplete: "name" }} />
         <Field label="Work email" {...bind("email")} input={{ type: "email", autoComplete: "email" }} />

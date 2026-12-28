@@ -1,4 +1,4 @@
-import type { DemoKind } from "@/lib/site-api";
+import type { DemoKind } from "@/lib/demo-request";
 
 /* Words for the Demo page. */
 

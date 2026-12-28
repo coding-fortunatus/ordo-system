@@ -1,0 +1,96 @@
+---
+import { LinkButton } from "../../components/Button";
+import GridBackground from "../../components/GridBackground.astro";
+import { HERO } from "../../content/home";
+import ProductWindow from "../../product/ProductWindow.astro";
+
+/** The opening, the five stages of the plan, then the statement. */
+
+/** How far off the grid each file floats before it settles, in pixels. */
+const LOOSE = [
+  [-31, 19],
+  [23, -25],
+  [37, -21],
+  [-27, 29],
+];
+---
+
+<section class="v2-hero v2-tone-ink">
+  <div class="v2-hero-stage">
+    <GridBackground />
+    {
+      HERO.files.map((name, i) => (
+        <div
+          class="v2-hero-file"
+          aria-hidden="true"
+          style={{ "--order": i, "--off-x": `${LOOSE[i][0]}px`, "--off-y": `${LOOSE[i][1]}px` }}
+        >
+          <div class="v2-file">
+            {name}
+            <i />
+            <i />
+            <i />
+          </div>
+        </div>
+      ))
+    }
+    <ul class="v2-hero-status" aria-hidden="true">
+      {HERO.status.map((line, i) => <li style={{ "--order": i }}>{line}</li>)}
+    </ul>
+    <div class="v2-hero-copy">
+      <div>
+        <h1 class="v2-display">
+          {HERO.title[0]}{" "}
+          <br />
+          {HERO.title[1]}
+        </h1>
+        <p class="v2-lead v2-soft">{HERO.lead}</p>
+        <LinkButton path="/demo" look="signal">Book a demo</LinkButton>
+      </div>
+    </div>
+    <div class="v2-hero-window">
+      <div>
+        <ProductWindow />
+      </div>
+    </div>
+    <i class="v2-hero-seat" aria-hidden="true"></i>
+    <div class="v2-hero-statement v2-tone-bone">
+      <h2>
+        Many lists.{" "}
+        <br />
+        One{" "}
+        <br class="v2-phone-break" />
+        examination.
+      </h2>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { endOpening } from "../../motion/opening";
+  import { playScene } from "../../motion/scene";
+  import { SCENE_QUERIES } from "../../motion/sceneQueries";
+  import { STAGES, stageState } from "../../product/stages";
+
+  const hero = document.querySelector<HTMLElement>(".v2-hero")!;
+  const names = hero.querySelectorAll<HTMLElement>(".v2-window-stages li");
+  const screens = hero.querySelectorAll<HTMLElement>(".v2-window picture");
+
+  let showing = 0;
+  const showStage = (stage: number) => {
+    if (stage === showing) return;
+    showing = stage;
+    for (const parts of [names, screens]) {
+      parts.forEach((part, i) => {
+        const state = stageState(i, stage);
+        if (state) part.dataset.state = state;
+        else delete part.dataset.state;
+      });
+    }
+  };
+
+  endOpening();
+  playScene(hero, "hero", showStage);
+  // Standing still, the window shows the finished plan.
+  if (!window.matchMedia(SCENE_QUERIES.hero).matches) showStage(STAGES.length - 1);
+</script>

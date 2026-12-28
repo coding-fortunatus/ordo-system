@@ -1,0 +1,19 @@
+---
+import { Eyebrow } from "../../components/Eyebrow";
+import Figures from "../../components/Figures.astro";
+import { Reveal } from "../../components/Reveal";
+import Section from "../../components/Section.astro";
+import { SHOW_QUOTE } from "../../content/quote";
+import Quote from "./Quote.astro";
+---
+
+<Section tone="mist" seam>
+  <div class="v2-wrap">
+    <Reveal className="v2-statement-head">
+      <Eyebrow>Internal testing</Eyebrow>
+      <h2 class="v2-title">From a month to an afternoon.</h2>
+    </Reveal>
+    <Figures names={["students", "courses", "time"]} />
+    {SHOW_QUOTE && <Quote />}
+  </div>
+</Section>

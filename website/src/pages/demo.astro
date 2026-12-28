@@ -1,0 +1,17 @@
+---
+import Page from "@/v2/components/Page.astro";
+import PageTop from "@/v2/components/PageTop.astro";
+import Section from "@/v2/components/Section.astro";
+import { DEMO_HEAD } from "@/v2/content/demo";
+import { SEARCH } from "@/v2/content/search";
+import { DemoPanel } from "@/v2/sections/demo/DemoPanel";
+---
+
+<Page {...SEARCH["/demo"]}>
+  <PageTop {...DEMO_HEAD} />
+  <Section class="v2-pagebody">
+    <div class="v2-wrap">
+      <DemoPanel client:load />
+    </div>
+  </Section>
+</Page>

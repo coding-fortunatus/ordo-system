@@ -1,0 +1,21 @@
+---
+import { Eyebrow } from "../../components/Eyebrow";
+import { PlanPicker } from "../../components/PlanPicker";
+import { Reveal } from "../../components/Reveal";
+import Section from "../../components/Section.astro";
+import { TextLink } from "../../components/TextLink";
+import { PRICING_TITLE } from "../../content/plans";
+---
+
+<Section seam>
+  <div class="v2-wrap">
+    <Reveal className="v2-centred-head">
+      <Eyebrow>Pricing</Eyebrow>
+      <h2 class="v2-title">{PRICING_TITLE}</h2>
+    </Reveal>
+    <PlanPicker client:visible={{ rootMargin: "400px" }} />
+    <p class="v2-plans-more">
+      <TextLink path="/pricing">Compare every feature</TextLink>
+    </p>
+  </div>
+</Section>

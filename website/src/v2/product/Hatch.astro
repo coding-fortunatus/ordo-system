@@ -1,0 +1,18 @@
+---
+import { hatchId } from "./hatchId";
+
+/** Diagonal lines for a day or a hall that is left out. */
+interface Props {
+  size?: number;
+}
+
+const { size = 7 } = Astro.props;
+const id = hatchId();
+---
+
+<svg class="v2-hatch" aria-hidden="true" focusable="false">
+  <pattern id={id} width={size} height={size} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <path d={`M.5 0V${size}`} stroke="currentColor"></path>
+  </pattern>
+  <rect width="100%" height="100%" fill={`url(#${id})`}></rect>
+</svg>

@@ -1,0 +1,26 @@
+---
+/** The square tab and loose square that announce a section, in its own colour. */
+---
+
+<div class="v2-seam v2-wrap" aria-hidden="true"><i></i><i data-seam></i></div>
+
+<script>
+  import { onScroll, prefersStill } from "../motion/onScroll";
+
+  const TRAVEL = 220;
+
+  // The loose square slides in from the right and docks as the section
+  // climbs from 5% to 45% of the way up the screen.
+  const squares = [...document.querySelectorAll<HTMLElement>("[data-seam]")];
+  if (!prefersStill()) {
+    onScroll(() => {
+      const bottoms = squares.map((square) => square.parentElement!.getBoundingClientRect().bottom);
+      squares.forEach((square, i) => {
+        const climbed = 1 - bottoms[i] / window.innerHeight;
+        const t = Math.min(1, Math.max(0, (climbed - 0.05) / 0.4));
+        const eased = t === 1 ? 1 : 1 - 2 ** (-10 * t);
+        square.style.transform = eased === 1 ? "" : `translateX(${TRAVEL * (1 - eased)}px)`;
+      });
+    });
+  }
+</script>

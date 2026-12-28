@@ -1,0 +1,40 @@
+---
+import ScrollArea from "../components/ScrollArea.astro";
+import { FEATURES, PLAN_OFFERS } from "../content/plans";
+
+/** Every feature, and the plans that include it. */
+---
+
+<ScrollArea label="Features by plan">
+  <table class="v2-table v2-compare">
+    <caption class="v2-sr-only">What each plan includes</caption>
+    <thead>
+      <tr>
+        <th scope="col">Feature</th>
+        {PLAN_OFFERS.map((plan) => <th scope="col">{plan.name}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {
+        FEATURES.map((feature) => (
+          <tr>
+            <th scope="row">{feature.name}</th>
+            {PLAN_OFFERS.map((plan) => {
+              const included = feature.plans.includes(plan.code);
+              return (
+                <td>
+                  <i class="v2-mark" data-included={included ? "" : undefined} aria-hidden="true" />
+                  <span class="v2-sr-only">{included ? "Included" : "Not included"}</span>
+                </td>
+              );
+            })}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p class="v2-small v2-soft v2-compare-key" aria-hidden="true">
+    <span><i class="v2-mark" data-included></i> Included</span>
+    <span><i class="v2-mark"></i> Not included</span>
+  </p>
+</ScrollArea>

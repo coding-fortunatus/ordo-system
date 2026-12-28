@@ -1,0 +1,21 @@
+---
+import GridBackground from "./GridBackground.astro";
+import Seam from "./Seam.astro";
+import type { Tone } from "./tone";
+
+interface Props {
+  tone?: Tone;
+  /** Announce the section with a tab. Off for the first section of a page. */
+  seam?: boolean;
+  grid?: boolean;
+  class?: string;
+}
+
+const { tone = "bone", seam = false, grid = false, class: className } = Astro.props;
+---
+
+<section class:list={["v2-section", `v2-tone-${tone}`, className]}>
+  {seam && <Seam />}
+  {grid && <GridBackground />}
+  <slot />
+</section>

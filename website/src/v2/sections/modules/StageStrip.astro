@@ -1,0 +1,43 @@
+---
+import { SiteLink } from "../../components/SiteLink";
+import { MODULES, MODULE_SLUGS, type ModuleSlug } from "../../content/modules";
+
+/** Five small squares, one a stage, with the current one filled. */
+interface Props {
+  current: ModuleSlug;
+}
+
+const { current } = Astro.props;
+---
+
+<nav class="v2-strip" aria-label="Stages">
+  <ul>
+    {
+      MODULE_SLUGS.map((slug) => (
+        <li>
+          <SiteLink path={`/features/${slug}`} aria-current={slug === current ? "page" : undefined}>
+            <i aria-hidden="true" />
+            {MODULES[slug].name}
+          </SiteLink>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  // On phones the strip scrolls sideways: bring the current stage into view
+  // when it starts out of sight.
+  const list = document.querySelector(".v2-strip ul")!;
+  const now = list.querySelector("[aria-current]")!;
+  const show = () => {
+    const hidden = now.getBoundingClientRect().right - list.getBoundingClientRect().right;
+    if (hidden > 0) list.scrollLeft += hidden;
+  };
+  show();
+  // The names change width once the font is in.
+  void document.fonts.ready.then(() => {
+    list.scrollLeft = 0;
+    show();
+  });
+</script>

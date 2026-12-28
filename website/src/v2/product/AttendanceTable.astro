@@ -1,0 +1,25 @@
+---
+import SampleTable from "./SampleTable.astro";
+import { SEATED } from "./samples";
+
+/** With sign-in columns it is an attendance sheet, without them a seat list. */
+interface Props {
+  rows: number;
+  signing?: boolean;
+}
+
+const { rows, signing = true } = Astro.props;
+const seated = SEATED.slice(0, rows).map(([matric, seat], i) => [i + 1, matric, `Seat ${seat}`]);
+---
+
+{
+  signing ? (
+    <SampleTable
+      head={["S/No", "Matric no", "Seat no", "Script no", "Sign in", "Sign out"]}
+      rows={seated.map((row) => [...row, "", "", ""])}
+      wideOnly={[3, 5]}
+    />
+  ) : (
+    <SampleTable head={["S/No", "Matric no", "Seat no"]} rows={seated} />
+  )
+}

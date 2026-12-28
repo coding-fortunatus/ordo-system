@@ -1,0 +1,62 @@
+---
+import { MAIN_LINKS } from "../content/site";
+import { LinkButton } from "./Button";
+import { EmailLink, SocialLinks } from "./ContactLinks";
+import { SiteLink } from "./SiteLink";
+import Wordmark from "./Wordmark.astro";
+import { currentPage } from "./currentPage";
+
+/**
+ * Full-screen menu below 1,024 pixels, opened from the header. A modal
+ * <dialog>, so the browser keeps focus inside, closes it on Escape and gives
+ * focus back to the menu button.
+ */
+const here = Astro.url.pathname;
+---
+
+<dialog id="v2-menu" class="v2-menu v2-tone-ink" aria-label="Menu">
+  <div class="v2-menu-top">
+    <SiteLink path="/" aria-label="Ordo" aria-current={currentPage(here, "/")}>
+      <Wordmark />
+    </SiteLink>
+    <button type="button" class="v2-burger" aria-label="Close menu">
+      <b></b>
+      <b></b>
+    </button>
+  </div>
+  <nav aria-label="Main">
+    <ul>
+      {
+        MAIN_LINKS.map((link) => (
+          <li>
+            <SiteLink path={link.path} className="v2-nav-link" aria-current={currentPage(here, link.path)}>
+              <span>{link.label}</span>
+            </SiteLink>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="v2-menu-end">
+    <LinkButton path="/demo" look="signal">Book a demo</LinkButton>
+    <EmailLink />
+    <SocialLinks />
+  </div>
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>("#v2-menu")!;
+  const opener = document.querySelector<HTMLButtonElement>('[aria-controls="v2-menu"]')!;
+
+  opener.addEventListener("click", () => {
+    menu.showModal();
+    opener.setAttribute("aria-expanded", "true");
+  });
+  menu.addEventListener("close", () => opener.setAttribute("aria-expanded", "false"));
+  // Links to our own pages close it too, so it is gone if the visitor comes back.
+  menu.querySelectorAll('button, a[href^="/"]').forEach((el) => el.addEventListener("click", () => menu.close()));
+  // The menu button is gone on wide screens, so don't leave the menu behind.
+  window.matchMedia("(min-width: 1024px)").addEventListener("change", ({ matches }) => {
+    if (matches) menu.close();
+  });
+</script>

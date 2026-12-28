@@ -1,0 +1,107 @@
+---
+import { Eyebrow } from "@/v2/components/Eyebrow";
+import Page from "@/v2/components/Page.astro";
+import { Reveal } from "@/v2/components/Reveal";
+import Section from "@/v2/components/Section.astro";
+import SectionHead from "@/v2/components/SectionHead.astro";
+import { PORTAL_SYNC, RECORD_LISTS, UPLOAD_LOCK } from "@/v2/content/modules";
+import { SEARCH } from "@/v2/content/search";
+import { Picture } from "@/v2/product/Picture";
+import RecordGate from "@/v2/product/RecordGate.astro";
+import NextStage from "@/v2/sections/modules/NextStage.astro";
+import StageLead from "@/v2/sections/modules/StageLead.astro";
+import StageStrip from "@/v2/sections/modules/StageStrip.astro";
+import StageTitle from "@/v2/sections/modules/StageTitle.astro";
+
+/* Bone. The checking itself carries the page. */
+---
+
+<Page {...SEARCH["/features/records"]} signalAction>
+  <Section class="v2-stage-top">
+    <div class="v2-wrap">
+      <StageStrip current="records" />
+      <StageTitle slug="records" />
+      <StageLead slug="records" />
+      <RecordGate />
+    </div>
+  </Section>
+
+  <Section tone="ink" seam grid>
+    <div class="v2-wrap">
+      <SectionHead label="Six lists" title="Each list leans on the one before it.">
+        Every later stage reads from these six. Nobody types a class list twice.
+      </SectionHead>
+      <ol class="v2-stairs">
+        {
+          RECORD_LISTS.map(({ name, text }, i) => (
+            <li style={{ "--step": i }}>
+              <Reveal order={i} className="v2-stair v2-tone-bone">
+                <span class="v2-label" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3 class="v2-subtitle">{name}</h3>
+                <p class="v2-small v2-soft">{text}</p>
+              </Reveal>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </Section>
+
+  <Section seam>
+    <div class="v2-wrap v2-lock">
+      <Reveal>
+        <Picture
+          className="v2-lock-picture v2-tone-ink"
+          label="Illustration: a list of records held inside a closed frame"
+        >
+          <svg viewBox="0 0 48 48" shape-rendering="crispEdges" focusable="false">
+            <path d="M1 0v48M47 0v48" stroke="currentColor"></path>
+            <path
+              d="M0 0h48v3H0zM0 45h48v3H0zM8 10h32v4H8zM8 18h32v4H8zM8 26h32v4H8zM8 34h22v4H8z"
+              fill="currentColor"></path>
+            <path class="v2-seat-signal" d="M34 34h6v4h-6z"></path>
+          </svg>
+        </Picture>
+      </Reveal>
+      <Reveal order={1}>
+        <Eyebrow>Upload lock</Eyebrow>
+        <h2 class="v2-title">Fixed while it matters.</h2>
+        <ol class="v2-moments">
+          {
+            UPLOAD_LOCK.map(({ when, text }, i) => (
+              <li data-on={i === 1 ? "" : undefined}>
+                <h3>{when}</h3>
+                <p class="v2-soft">{text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </Reveal>
+    </div>
+  </Section>
+
+  <Section tone="mist" seam>
+    <div class="v2-wrap">
+      <SectionHead label="Portal sync" title="Bring records from your student portal, with a person in charge.">
+        Included in the Enterprise plan. Every sync is started by a person.
+      </SectionHead>
+      <ol class="v2-sync">
+        {
+          PORTAL_SYNC.map(({ step, title, text }, i) => (
+            <li>
+              <Reveal order={i}>
+                <p class="v2-label">{step}</p>
+                <h3 class="v2-subtitle">{title}</h3>
+                <p class="v2-soft">{text}</p>
+              </Reveal>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </Section>
+
+  <NextStage after="records" tone="bone" />
+</Page>

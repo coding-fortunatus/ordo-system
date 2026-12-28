@@ -1,0 +1,39 @@
+---
+import type { ModuleSlug } from "../../content/modules";
+import AttendanceTable from "../../product/AttendanceTable.astro";
+import HallBars from "../../product/HallBars.astro";
+import { Picture } from "../../product/Picture";
+import RecordsTable from "../../product/RecordsTable.astro";
+import SeatGrid from "../../product/SeatGrid.astro";
+import WeekGrid from "../../product/WeekGrid.astro";
+
+/** One picture a module, for the Modules page. */
+interface Props {
+  slug: ModuleSlug;
+}
+
+const LABELS: Record<ModuleSlug, string> = {
+  records: "Illustration: six lists checked, with three rows to fix in the courses",
+  timetable: "Illustration: a drafted week, with Saturday left clear",
+  halls: "Illustration: three halls filling up and one closed",
+  seats: "Illustration: a seat plan with one seat marked",
+  documents: "Illustration: an attendance sheet in matric order",
+};
+
+const { slug } = Astro.props;
+---
+
+<Picture label={LABELS[slug]}>
+  {
+    slug === "timetable" ? (
+      <WeekGrid />
+    ) : (
+      <div class="v2-paper v2-tone-bone">
+        {slug === "records" && <RecordsTable />}
+        {slug === "halls" && <HallBars />}
+        {slug === "seats" && <SeatGrid columns={16} rows={7} signal={[9, 3]} />}
+        {slug === "documents" && <AttendanceTable rows={4} />}
+      </div>
+    )
+  }
+</Picture>

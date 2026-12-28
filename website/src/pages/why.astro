@@ -1,0 +1,67 @@
+---
+import Page from "@/v2/components/Page.astro";
+import Section from "@/v2/components/Section.astro";
+import { SEARCH } from "@/v2/content/search";
+import { WHY_PAGE } from "@/v2/content/why";
+import { SAMPLE_NOTE } from "@/v2/product/samples";
+import ChapterPicture from "@/v2/sections/ChapterPicture.astro";
+
+/*
+ * The words scroll on the left while one picture holds still on the right.
+ * On phones each chapter carries its own picture.
+ */
+---
+
+<Page {...SEARCH["/why"]}>
+  <Section class="v2-story-section">
+    <div class="v2-wrap v2-story">
+      <div>
+        {
+          WHY_PAGE.chapters.map(({ title, text }, i) => {
+            const Heading = i === 0 ? "h1" : "h2";
+            return (
+              <article class="v2-chapter">
+                <Heading class="v2-title">{title}</Heading>
+                <p class="v2-lead v2-soft">{text}</p>
+                <figure class="v2-chapter-picture v2-tone-ink">
+                  <ChapterPicture index={i} />
+                  <figcaption class="v2-small v2-soft">{SAMPLE_NOTE}</figcaption>
+                </figure>
+              </article>
+            );
+          })
+        }
+      </div>
+      <div>
+        <figure class="v2-story-stage v2-tone-ink">
+          {
+            WHY_PAGE.chapters.map((_, i) => (
+              <div data-state={i === 0 ? "now" : undefined}>
+                <ChapterPicture index={i} />
+              </div>
+            ))
+          }
+          <figcaption class="v2-small v2-soft">{SAMPLE_NOTE}</figcaption>
+        </figure>
+      </div>
+    </div>
+  </Section>
+</Page>
+
+<script>
+  import { onScroll } from "@/v2/motion/onScroll";
+
+  const chapters = [...document.querySelectorAll(".v2-chapter")];
+  const pictures = document.querySelectorAll<HTMLElement>(".v2-story-stage > div");
+
+  // The picture belongs to the chapter the middle of the screen is on.
+  onScroll(() => {
+    const middle = window.innerHeight / 2;
+    const passed = chapters.filter((el) => el.getBoundingClientRect().top <= middle).length;
+    const current = Math.max(0, passed - 1);
+    pictures.forEach((picture, i) => {
+      if (i === current) picture.dataset.state = "now";
+      else delete picture.dataset.state;
+    });
+  });
+</script>

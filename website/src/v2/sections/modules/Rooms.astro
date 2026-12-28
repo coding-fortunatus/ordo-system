@@ -1,0 +1,75 @@
+---
+import RoomPlan from "../../product/RoomPlan.astro";
+import { SAMPLE_NOTE } from "../../product/samples";
+
+/** Three halls as they are really built, filling once with seats. */
+
+/* See RoomPlan for what each letter means. */
+const ROOMS = [
+  {
+    name: "Lecture Hall 01",
+    note: "Two aisles",
+    plan: [
+      "... .... ...",
+      "... .... ...",
+      "... .... ...",
+      "... ..*. ...",
+      "... .... ...",
+      "... .... ...",
+    ],
+  },
+  {
+    name: "Auditorium",
+    note: "Short rows at the front",
+    plan: [
+      "   ......   ",
+      "  ........  ",
+      " .......... ",
+      "............",
+      "............",
+      "....    ....",
+    ],
+  },
+  {
+    name: "Lecture Hall 02",
+    note: "Four pillars",
+    plan: ["..........", "..P....P..", "..........", "..........", "..P....P..", ".........."],
+  },
+];
+---
+
+<ul class="v2-rooms">
+  {
+    ROOMS.map(({ name, note, plan }, i) => (
+      <li>
+        <div class="v2-walls" aria-hidden="true">
+          <RoomPlan plan={plan} from={0.5 + 0.35 * i} />
+        </div>
+        <p>
+          <strong>{name}</strong>
+          <span class="v2-soft">{note}</span>
+        </p>
+      </li>
+    ))
+  }
+</ul>
+<p class="v2-small v2-soft v2-sample-note">{SAMPLE_NOTE}</p>
+
+<script>
+  // The seats fill once, by CSS, the first time they are seen. In view at
+  // load they simply play. Further down the page they are held empty until
+  // they arrive; without scripts they have already finished.
+  const rooms = document.querySelector(".v2-rooms")!;
+  if (rooms.getBoundingClientRect().top >= window.innerHeight) {
+    rooms.setAttribute("data-v2-held", "");
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        rooms.removeAttribute("data-v2-held");
+        observer.disconnect();
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(rooms);
+  }
+</script>
