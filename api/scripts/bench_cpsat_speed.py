@@ -1,5 +1,5 @@
 """How fast can CP-SAT go without losing quality? Runtime vs result for a few
-solver settings, on the real data in scripts/data/ordo.sql.
+solver settings, on the anonymised school data in scripts/data/ordo.sql.
 
     .venv/bin/python -u scripts/bench_cpsat_speed.py              # 14 days
     .venv/bin/python -u scripts/bench_cpsat_speed.py --days 12
