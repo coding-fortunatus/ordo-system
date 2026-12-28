@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as V2RouteImport } from './routes/v2'
 import { Route as FeaturesIndexRouteImport } from './routes/features.index'
 import { Route as FeaturesSlugRouteImport } from './routes/features.$slug'
+import { Route as V2IndexRouteImport } from './routes/v2.index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,6 +32,11 @@ const PricingRoute = PricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const V2Route = V2RouteImport.update({
+  id: '/v2',
+  path: '/v2',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeaturesIndexRoute = FeaturesIndexRouteImport.update({
   id: '/features/',
   path: '/features/',
@@ -40,13 +47,20 @@ const FeaturesSlugRoute = FeaturesSlugRouteImport.update({
   path: '/features/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const V2IndexRoute = V2IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => V2Route,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/demo': typeof DemoRoute
   '/pricing': typeof PricingRoute
+  '/v2': typeof V2RouteWithChildren
   '/features/$slug': typeof FeaturesSlugRoute
   '/features/': typeof FeaturesIndexRoute
+  '/v2/': typeof V2IndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,27 +68,46 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/features/$slug': typeof FeaturesSlugRoute
   '/features': typeof FeaturesIndexRoute
+  '/v2': typeof V2IndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/demo': typeof DemoRoute
   '/pricing': typeof PricingRoute
+  '/v2': typeof V2RouteWithChildren
   '/features/$slug': typeof FeaturesSlugRoute
   '/features/': typeof FeaturesIndexRoute
+  '/v2/': typeof V2IndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/demo' | '/pricing' | '/features/$slug' | '/features/'
+  fullPaths:
+    | '/'
+    | '/demo'
+    | '/pricing'
+    | '/v2'
+    | '/features/$slug'
+    | '/features/'
+    | '/v2/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/demo' | '/pricing' | '/features/$slug' | '/features'
-  id: '__root__' | '/' | '/demo' | '/pricing' | '/features/$slug' | '/features/'
+  to: '/' | '/demo' | '/pricing' | '/features/$slug' | '/features' | '/v2'
+  id:
+    | '__root__'
+    | '/'
+    | '/demo'
+    | '/pricing'
+    | '/v2'
+    | '/features/$slug'
+    | '/features/'
+    | '/v2/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DemoRoute: typeof DemoRoute
   PricingRoute: typeof PricingRoute
+  V2Route: typeof V2RouteWithChildren
   FeaturesSlugRoute: typeof FeaturesSlugRoute
   FeaturesIndexRoute: typeof FeaturesIndexRoute
 }
@@ -102,6 +135,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v2': {
+      id: '/v2'
+      path: '/v2'
+      fullPath: '/v2'
+      preLoaderRoute: typeof V2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/features/': {
       id: '/features/'
       path: '/features'
@@ -116,13 +156,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeaturesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v2/': {
+      id: '/v2/'
+      path: '/'
+      fullPath: '/v2/'
+      preLoaderRoute: typeof V2IndexRouteImport
+      parentRoute: typeof V2Route
+    }
   }
 }
+
+interface V2RouteChildren {
+  V2IndexRoute: typeof V2IndexRoute
+}
+
+const V2RouteChildren: V2RouteChildren = {
+  V2IndexRoute: V2IndexRoute,
+}
+
+const V2RouteWithChildren = V2Route._addFileChildren(V2RouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DemoRoute: DemoRoute,
   PricingRoute: PricingRoute,
+  V2Route: V2RouteWithChildren,
   FeaturesSlugRoute: FeaturesSlugRoute,
   FeaturesIndexRoute: FeaturesIndexRoute,
 }
