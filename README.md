@@ -15,15 +15,14 @@ It's one of three services:
 | Dashboard | `ems-ibr` (`frontend/`) | `ordo.app` |
 | API       | `ems-ibr` (Django)      | `api.ordo.app` |
 
-The site only talks to Django from the server, through its public endpoints
-(`/api/public/features/`, `/api/public/plans/`). The browser never calls
-the API, so the site doesn't need a CORS entry.
+The site only talks to Django from the server, to pass on demo requests
+(`/api/public/demo-requests/`). The browser never calls the API, so the site doesn't need a CORS entry.
 
 ## Environment
 
 | Var       | Required | What |
 | --------- | -------- | ---- |
-| `API_URL` | no       | Django as this server reaches it (can be an internal address). Default `http://api.localhost:8000` (Django picks the public schema by host). When unset, `/pricing` shows the built-in plans from `src/lib/static-plans.ts` instead of the console's |
+| `API_URL` | no       | Django as this server reaches it (can be an internal address). Default `http://api.localhost:8000` (Django picks the public schema by host). The demo form needs it |
 | `PORT`    | no       | Default `3000` in the Docker image |
 
 ## Development
@@ -49,10 +48,8 @@ to `main`.
 
 The site follows the Ordo design system (`design-system/` in the
 `ordo-system` repo): Outfit, Signal green, square uppercase controls and
-underlined fields. `src/index.css`, `src/components/ui/button.tsx`, `input.tsx`,
-`label.tsx`, `src/components/logo.tsx` (without `BrandLockup`) and
-`public/favicon.svg` are copies of the dashboard's. If you change the design
-system in one repo, copy the change to the other.
+underlined fields. Its own version of those styles is in `src/v2/styles/`.
+`public/favicon.svg` is a copy of the dashboard's; change both together.
 
 ## Demo requests
 
@@ -63,8 +60,5 @@ get an email for each one.
 
 ## Pricing
 
-`/pricing` lists the plans the console offers (Plans page, **Offered** on),
-cheapest first, from Django's `/api/public/plans/`. Edit a plan's name,
-limits, price or features in the console and the page follows within a few
-minutes. A plan with no price shows as a custom quote. If Django can't be
-reached, the page falls back to a "book a demo" prompt instead of failing.
+`/pricing` shows the plans in `src/lib/static-plans.ts`. What each plan includes
+is in `src/v2/content/plans.ts`. It does not read the console's plans.

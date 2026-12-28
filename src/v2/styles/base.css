@@ -1,6 +1,6 @@
 /*
  * Ordo site, version 2. Everything is scoped to [data-site="v2"], or uses the
- * v2- prefix, so the current site is untouched. Outfit is already loaded by
+ * v2- prefix. Outfit and the browser reset come from src/index.css, loaded by
  * the root route. Resets use :where() so component classes always win.
  */
 

@@ -69,7 +69,7 @@ export const PLAN_OFFERS: PlanOffer[] = STATIC_PLANS.map((plan) => {
     name: plan.name,
     students: studentBand(plan.min_students, plan.max_students),
     upTo: plan.max_students ?? Infinity,
-    prices: { session: plan.price, semester: plan.semester_price ?? null, day: plan.day_rate ?? null },
+    prices: { session: plan.price, semester: plan.semester_price, day: plan.day_rate },
     onboarding: plan.onboarding_fee
       ? `${formatNaira(plan.onboarding_fee)} onboarding, once`
       : "Onboarding by quotation",

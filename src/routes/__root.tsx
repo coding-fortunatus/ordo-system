@@ -4,12 +4,7 @@ import {
   Scripts,
   createRootRoute,
 } from "@tanstack/react-router";
-import { ThemeProvider } from "@/lib/theme";
 import styles from "@/index.css?url";
-
-// Apply the theme before paint to avoid a flash of the wrong palette. Runs
-// before any module loads, so it inlines lib/theme-cookie.ts — keep in sync.
-const THEME_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|;\\s*)ordo-theme=(light|dark)/);var s=m?m[1]:localStorage.getItem("ordo:theme");var t=s==="light"||s==="dark"?s:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";var r=document.documentElement;if(t==="dark")r.classList.add("dark");r.style.colorScheme=t}catch(_){}})()`;
 
 // Bump when the icons change: Chrome caches favicons per page URL and will
 // otherwise keep showing (or swap back to) the old one.
@@ -20,7 +15,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
-      { name: "color-scheme", content: "light dark" },
+      { name: "color-scheme", content: "light" },
       { title: "Ordo | Exam scheduling, hall distribution & seat allocation" },
       {
         name: "description",
@@ -40,16 +35,13 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   return (
-    // The theme script sets `class`/`style` before hydration.
+    // The opening script (v2/motion/opening.ts) marks <html> before hydration.
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <HeadContent />
       </head>
       <body>
-        <ThemeProvider>
-          <Outlet />
-        </ThemeProvider>
+        <Outlet />
         <Scripts />
       </body>
     </html>
