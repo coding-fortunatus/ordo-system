@@ -1,0 +1,27 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "tasks": {
+    "build": {
+      "env": ["API_URL", "VITE_RELEASE"],
+      "passThroughEnv": ["VERCEL", "VERCEL_*"],
+      "outputs": [".output/**", ".vercel/output/**"]
+    },
+    "typecheck": {},
+    "test": {},
+    // Needs Postgres, so a saved result says nothing about today's database.
+    "api#test": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["*"]
+    },
+    "dev:celery": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["*"]
+    }
+  }
+}

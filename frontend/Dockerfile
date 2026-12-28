@@ -12,6 +12,7 @@ FROM node:22-slim AS build
 WORKDIR /repo
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY api/package.json api/
 COPY frontend/package.json frontend/
 COPY website/package.json website/
 RUN pnpm install --frozen-lockfile --filter frontend

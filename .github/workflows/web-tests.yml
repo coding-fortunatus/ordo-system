@@ -9,6 +9,7 @@ on:
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
+      - "turbo.json"
       - ".github/workflows/web-tests.yml"
   pull_request:
     branches: [main, develop]
@@ -18,6 +19,7 @@ on:
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
+      - "turbo.json"
       - ".github/workflows/web-tests.yml"
   workflow_dispatch:
 
@@ -51,12 +53,8 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --filter ${{ matrix.app }}
+        run: pnpm install --frozen-lockfile --filter ordo --filter ${{ matrix.app }}
 
-      # Same as the dashboard's Dockerfile and the website on Vercel.
-      - name: Type check and build
-        run: pnpm --filter ${{ matrix.app }} run build
-
-      # Only the dashboard has tests so far.
-      - name: Run tests
-        run: pnpm --filter ${{ matrix.app }} run --if-present test
+      # The build checks types first. Only the dashboard has tests so far.
+      - name: Build and test
+        run: pnpm turbo run build test --filter ${{ matrix.app }}

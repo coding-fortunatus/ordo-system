@@ -57,17 +57,20 @@ run `python manage.py ensure_public_domains`. Run it again after changing
 `PLATFORM_BASE_DOMAIN` or `PLATFORM_CONSOLE_SUBDOMAIN`, keeping frontend and
 backend host settings consistent.
 
-Run `pnpm install` once at the repo root (`frontend/` and `website/` share one pnpm
-workspace and lockfile), then start Django, the
-background worker and scheduler, the dashboard and the website together with
-`./dev.sh`, or each in its own terminal:
+Run `pnpm install` once at the repo root. [Turborepo](https://turborepo.com) runs
+the three apps from there:
 
 ```sh
-cd api && python manage.py runserver
-cd api && python manage.py celery all
-cd frontend && pnpm dev
-cd website && pnpm dev
+pnpm dev         # Django, Celery, the dashboard and the website
+pnpm build       # the dashboard and the website
+pnpm typecheck
+pnpm test        # Django (needs Postgres) and the dashboard
 ```
+
+Add `--filter` for one app, such as `pnpm dev --filter website` or
+`pnpm test --filter frontend`. Builds, type checks and dashboard tests that have
+nothing new to check are answered from a cache in `.turbo/`. The Django commands
+use the environment in `api/.venv`.
 
 Open `http://console.localhost:3000` for platform administration
 and `http://localhost:3001` for the website. Platform admins
