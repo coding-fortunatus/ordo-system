@@ -210,6 +210,16 @@
   background: currentColor;
 }
 
+/* Read out, never shown. */
+.v2-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ---------------------------------------------------------------- layout */
 
 .v2-wrap {
@@ -356,6 +366,11 @@
 
 .v2-btn:active {
   transform: scale(0.98);
+}
+
+/* On Forest the label stays Ink, as on Ink. */
+.v2-tone-forest .v2-btn-solid {
+  color: var(--ink);
 }
 
 .v2-btn-signal {
@@ -823,29 +838,14 @@ html:has(.v2-menu[open]) {
   padding-top: calc(var(--header) + 72px);
 }
 
-.v2-message .v2-display,
-.v2-foundations-top .v2-display {
+.v2-message .v2-display {
   max-width: 900px;
   margin-top: 24px;
 }
 
-.v2-message .v2-lead,
-.v2-foundations-top .v2-lead {
+.v2-message .v2-lead {
   max-width: 600px;
   margin-block: 24px 32px;
-}
-
-/* -------------------------------------------- foundations page, temporary */
-
-.v2-foundations-top {
-  padding-top: 200px;
-}
-
-.v2-foundations-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 24px;
 }
 
 /* -------------------------------------------------------------- movement */

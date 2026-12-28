@@ -301,6 +301,15 @@
 }
 
 @media (max-width: 1023px) {
+  .v2-paper {
+    padding: 24px;
+  }
+
+  .v2-paper .v2-table :is(th, td) {
+    padding-inline: 4px;
+    white-space: nowrap;
+  }
+
   .v2-window > div {
     grid-template: 56px minmax(0, 1fr) auto / minmax(0, 1fr);
   }
@@ -326,6 +335,18 @@
 
   .v2-window-rail li {
     padding: 30px 0 0;
+  }
+}
+
+@media (max-width: 359px) {
+  .v2-paper .v2-table {
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .v2-paper .v2-table th {
+    font-size: 10px;
+    letter-spacing: 0;
   }
 }
 
