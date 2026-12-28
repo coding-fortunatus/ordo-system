@@ -54,8 +54,8 @@ export const LEGAL_LINKS: PageLink[] = [
 export const FOOTER_LINE =
   "Examination planning, from timetable to seat. One coordinated plan for institutions and their examination offices.";
 
-/** Bracketed items stay until the owner supplies them. */
-export const LEGAL_LINE = "© 2026 [Ordo legal entity name], RC [number], [registered address]";
+/** Add the legal entity name, RC number and registered address once the owner supplies them. */
+export const legalLine = () => `© ${new Date().getFullYear()} Ordo`;
 
 export const CLOSING = {
   label: "Next step",

@@ -1,4 +1,4 @@
-import { FOOTER_GROUPS, FOOTER_LINE, LEGAL_LINE, LEGAL_LINKS } from "../content/site";
+import { FOOTER_GROUPS, FOOTER_LINE, LEGAL_LINKS, legalLine } from "../content/site";
 import { EmailLink, SocialLinks } from "./ContactLinks";
 import { SiteLink } from "./SiteLink";
 import { Wordmark } from "./Wordmark";
@@ -34,7 +34,8 @@ export function Footer() {
         </div>
         <Wordmark className="v2-footer-wordmark" />
         <div className="v2-footer-legal v2-soft">
-          <span>{LEGAL_LINE}</span>
+          {/* Server and visitor can be in different years around New Year. */}
+          <span suppressHydrationWarning>{legalLine()}</span>
           {LEGAL_LINKS.map((link) => (
             <SiteLink key={link.path} path={link.path}>
               {link.label}
