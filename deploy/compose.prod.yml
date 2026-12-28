@@ -206,8 +206,8 @@ services:
 
   dashboard:
     build:
-      context: ../frontend
-      dockerfile: Dockerfile
+      context: ..
+      dockerfile: frontend/Dockerfile
       args:
         VITE_RELEASE: ${ORDO_RELEASE:-dev}
     image: ${DASHBOARD_IMAGE:-ordo-dashboard:latest}

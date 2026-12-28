@@ -1,0 +1,19 @@
+# For the images built from the repo root: frontend/, website/ and
+# deploy/traefik/. The API builds from api/, with its own .dockerignore.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!frontend
+!website
+!deploy
+deploy/*
+!deploy/traefik
+
+**/node_modules
+**/dist
+**/.output
+**/.nitro
+**/.tanstack
+**/.env*
+**/*.tsbuildinfo

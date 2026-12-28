@@ -1,3 +1,7 @@
+packages:
+  - frontend
+  - website
+
 # pnpm 11 holds back package versions younger than its minimum release age.
 # These TanStack Start releases were already locked in when we switched from
 # npm, so they're exempt; drop entries once they age past the threshold.

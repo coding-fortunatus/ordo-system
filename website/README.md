@@ -28,7 +28,7 @@ The site only talks to Django from the server, to pass on demo requests
 ## Development
 
 ```sh
-pnpm install
+pnpm install    # once, for the whole repo
 pnpm dev        # http://localhost:3001 — reads .env.development
 ```
 
@@ -37,8 +37,9 @@ Run the dashboard on `:3000` and Django on `:8000` alongside it.
 ## Production
 
 ```sh
-docker build -t ordo-site .
-docker run -p 3000:3000 -e API_URL=http://api.internal:8000 ordo-site
+# From the repo root
+docker build -f website/Dockerfile -t ordo-website .
+docker run -p 3000:3000 -e API_URL=http://api.internal:8000 ordo-website
 ```
 
 The live site deploys on Vercel. The image above is for running it elsewhere;
