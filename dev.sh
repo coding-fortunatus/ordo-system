@@ -3,12 +3,12 @@
 # Ctrl+C stops everything.
 set -e
 cd "$(dirname "$0")"
-source .venv/bin/activate
+source api/.venv/bin/activate
 
 trap 'kill 0' EXIT
 
-python manage.py runserver 2>&1 | sed 's/^/[django] /' &
-python manage.py celery all 2>&1 | sed 's/^/[celery] /' &
+(cd api && python manage.py runserver) 2>&1 | sed 's/^/[django] /' &
+(cd api && python manage.py celery all) 2>&1 | sed 's/^/[celery] /' &
 (cd frontend && pnpm dev) 2>&1 | sed 's/^/[web]    /' &
 
 wait

@@ -27,19 +27,24 @@ The documentation reflects the behavior and configuration found in the current r
 | Path | Purpose |
 | --- | --- |
 | `frontend/` | Dashboard web application (apex domain). The marketing site lives in a separate repo, `ordo-site`. |
-| `ems/` | Examination-management domain and service implementation |
-| `core/` | Application configuration and runtime setup |
+| `api/` | Django API: `ems/` (examination management), `tenancy/` (schools, console, observability) and `core/` (configuration). `api/scripts/` holds the benchmarks and load tests. |
+| `deploy/` | Production on the VPS. Start with `deploy/README.md`. |
+| `design-system/` | Ordo's visual language, taken from the dashboard. |
 | `docs/` | Product, marketing, and technical documentation. Start with `docs/school-app-feature-specification.md` for the full list of school-facing features. `docs/legal/` holds the draft terms and policies for the website and for onboarding schools, indexed in `docs/legal/legal-and-policy-register.md`. |
 | `testing/` | Exploratory testing resources |
-| `.env.example` | Local development settings. Copy to `.env`. Production uses `deploy/.env.prod.example`. |
+| `api/.env.example` | Local development settings. Copy to `api/.env`. Production uses `deploy/.env.prod.example`. |
 
 ## Local development
 
 Use Python 3.11, the version used by CI and the runtime image. Copy
-`.env.example` to `.env` and configure your local PostgreSQL and Redis connections.
-After installing dependencies, initialize the platform with:
+`api/.env.example` to `api/.env` and configure your local PostgreSQL and Redis connections.
+Then install the dependencies and initialize the platform:
 
 ```sh
+cd api
+python3.11 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 python manage.py migrate_platform
 python manage.py create_platform_admin --email you@example.com --name "Your Name"
 ```
@@ -52,15 +57,14 @@ run `python manage.py ensure_public_domains`. Run it again after changing
 `PLATFORM_BASE_DOMAIN` or `PLATFORM_CONSOLE_SUBDOMAIN`, keeping frontend and
 backend host settings consistent.
 
-Start Django, the background worker and scheduler, and the frontend in separate
-terminals:
+Install the frontend with `pnpm install` in `frontend/`, then start Django, the
+background worker and scheduler, and the frontend together with `./dev.sh`, or
+each in its own terminal:
 
 ```sh
-python manage.py runserver
-python manage.py celery all
-cd frontend
-pnpm install
-pnpm dev
+cd api && python manage.py runserver
+cd api && python manage.py celery all
+cd frontend && pnpm dev
 ```
 
 Open `http://console.localhost:3000` for platform administration. Platform admins
