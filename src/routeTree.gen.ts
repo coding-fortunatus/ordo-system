@@ -18,6 +18,8 @@ import { Route as FeaturesSlugRouteImport } from './routes/features.$slug'
 import { Route as V2IndexRouteImport } from './routes/v2.index'
 import { Route as V2DemoRouteImport } from './routes/v2.demo'
 import { Route as V2PricingRouteImport } from './routes/v2.pricing'
+import { Route as V2RobotsDottxtRouteImport } from './routes/v2.robots[.]txt'
+import { Route as V2SitemapDotxmlRouteImport } from './routes/v2.sitemap[.]xml'
 import { Route as V2WhyRouteImport } from './routes/v2.why'
 import { Route as V2FeaturesIndexRouteImport } from './routes/v2.features.index'
 import { Route as V2FeaturesSlugRouteImport } from './routes/v2.features.$slug'
@@ -68,6 +70,16 @@ const V2PricingRoute = V2PricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => V2Route,
 } as any)
+const V2RobotsDottxtRoute = V2RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => V2Route,
+} as any)
+const V2SitemapDotxmlRoute = V2SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => V2Route,
+} as any)
 const V2WhyRoute = V2WhyRouteImport.update({
   id: '/why',
   path: '/why',
@@ -97,6 +109,8 @@ export interface FileRoutesByFullPath {
   '/features/$slug': typeof FeaturesSlugRoute
   '/v2/demo': typeof V2DemoRoute
   '/v2/pricing': typeof V2PricingRoute
+  '/v2/robots.txt': typeof V2RobotsDottxtRoute
+  '/v2/sitemap.xml': typeof V2SitemapDotxmlRoute
   '/v2/why': typeof V2WhyRoute
   '/features/': typeof FeaturesIndexRoute
   '/v2/': typeof V2IndexRoute
@@ -111,6 +125,8 @@ export interface FileRoutesByTo {
   '/features/$slug': typeof FeaturesSlugRoute
   '/v2/demo': typeof V2DemoRoute
   '/v2/pricing': typeof V2PricingRoute
+  '/v2/robots.txt': typeof V2RobotsDottxtRoute
+  '/v2/sitemap.xml': typeof V2SitemapDotxmlRoute
   '/v2/why': typeof V2WhyRoute
   '/features': typeof FeaturesIndexRoute
   '/v2': typeof V2IndexRoute
@@ -127,6 +143,8 @@ export interface FileRoutesById {
   '/features/$slug': typeof FeaturesSlugRoute
   '/v2/demo': typeof V2DemoRoute
   '/v2/pricing': typeof V2PricingRoute
+  '/v2/robots.txt': typeof V2RobotsDottxtRoute
+  '/v2/sitemap.xml': typeof V2SitemapDotxmlRoute
   '/v2/why': typeof V2WhyRoute
   '/features/': typeof FeaturesIndexRoute
   '/v2/': typeof V2IndexRoute
@@ -144,6 +162,8 @@ export interface FileRouteTypes {
     | '/features/$slug'
     | '/v2/demo'
     | '/v2/pricing'
+    | '/v2/robots.txt'
+    | '/v2/sitemap.xml'
     | '/v2/why'
     | '/features/'
     | '/v2/'
@@ -158,6 +178,8 @@ export interface FileRouteTypes {
     | '/features/$slug'
     | '/v2/demo'
     | '/v2/pricing'
+    | '/v2/robots.txt'
+    | '/v2/sitemap.xml'
     | '/v2/why'
     | '/features'
     | '/v2'
@@ -173,6 +195,8 @@ export interface FileRouteTypes {
     | '/features/$slug'
     | '/v2/demo'
     | '/v2/pricing'
+    | '/v2/robots.txt'
+    | '/v2/sitemap.xml'
     | '/v2/why'
     | '/features/'
     | '/v2/'
@@ -255,6 +279,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof V2PricingRouteImport
       parentRoute: typeof V2Route
     }
+    '/v2/robots.txt': {
+      id: '/v2/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/v2/robots.txt'
+      preLoaderRoute: typeof V2RobotsDottxtRouteImport
+      parentRoute: typeof V2Route
+    }
+    '/v2/sitemap.xml': {
+      id: '/v2/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/v2/sitemap.xml'
+      preLoaderRoute: typeof V2SitemapDotxmlRouteImport
+      parentRoute: typeof V2Route
+    }
     '/v2/why': {
       id: '/v2/why'
       path: '/why'
@@ -289,6 +327,8 @@ declare module '@tanstack/react-router' {
 interface V2RouteChildren {
   V2DemoRoute: typeof V2DemoRoute
   V2PricingRoute: typeof V2PricingRoute
+  V2RobotsDottxtRoute: typeof V2RobotsDottxtRoute
+  V2SitemapDotxmlRoute: typeof V2SitemapDotxmlRoute
   V2WhyRoute: typeof V2WhyRoute
   V2IndexRoute: typeof V2IndexRoute
   V2FeaturesSlugRoute: typeof V2FeaturesSlugRoute
@@ -299,6 +339,8 @@ interface V2RouteChildren {
 const V2RouteChildren: V2RouteChildren = {
   V2DemoRoute: V2DemoRoute,
   V2PricingRoute: V2PricingRoute,
+  V2RobotsDottxtRoute: V2RobotsDottxtRoute,
+  V2SitemapDotxmlRoute: V2SitemapDotxmlRoute,
   V2WhyRoute: V2WhyRoute,
   V2IndexRoute: V2IndexRoute,
   V2FeaturesSlugRoute: V2FeaturesSlugRoute,

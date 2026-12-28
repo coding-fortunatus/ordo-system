@@ -10,8 +10,14 @@ export const Route = createFileRoute("/v2/legal/$slug")({
     if (!page) throw notFound();
     return page;
   },
-  head: ({ loaderData }) =>
-    loaderData ? pageHead(loaderData.title, `${loaderData.title} for Ordo. Version ${loaderData.version}. ${loaderData.status}.`) : {},
+  head: ({ loaderData, params }) =>
+    loaderData
+      ? pageHead(
+          loaderData.title,
+          `${loaderData.title} for Ordo. Version ${loaderData.version}. ${loaderData.status}.`,
+          `/legal/${params.slug}`,
+        )
+      : {},
   component: function LegalRoute() {
     return <Legal page={Route.useLoaderData()} />;
   },

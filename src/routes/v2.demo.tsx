@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type { DemoKind } from "@/lib/site-api";
-import { DEMO_HEAD, readDemoKind } from "@/v2/content/demo";
-import { pageHead } from "@/v2/pageHead";
+import { readDemoKind } from "@/v2/content/demo";
+import { searchHead } from "@/v2/pageHead";
 import Demo from "@/v2/pages/Demo";
 
 export const Route = createFileRoute("/v2/demo")({
@@ -10,7 +10,7 @@ export const Route = createFileRoute("/v2/demo")({
     const kind = readDemoKind(search.kind);
     return kind ? { kind } : {};
   },
-  head: () => pageHead("Book a demo", DEMO_HEAD.lead),
+  head: () => searchHead("/demo"),
   component: function DemoRoute() {
     const { kind = "demo" } = Route.useSearch();
     const navigate = Route.useNavigate();

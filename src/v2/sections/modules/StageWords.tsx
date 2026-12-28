@@ -4,11 +4,11 @@ import { MODULES, MODULE_SLUGS, type ModuleSlug } from "../../content/modules";
 
 /** The label, the page heading, its line and the one green button. */
 export function StageTitle({ slug }: { slug: ModuleSlug }) {
-  const { name, title } = MODULES[slug];
+  const { job, title } = MODULES[slug];
   return (
     <>
       <Eyebrow>
-        Stage {MODULE_SLUGS.indexOf(slug) + 1}, {name}
+        Stage {MODULE_SLUGS.indexOf(slug) + 1}, {job}
       </Eyebrow>
       <h1 className="v2-display">{title}</h1>
     </>

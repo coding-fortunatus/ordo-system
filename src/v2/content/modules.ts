@@ -12,9 +12,11 @@ export function isModuleSlug(value: string): value is ModuleSlug {
 
 export interface ModuleWords {
   name: string;
+  /** The plain name of the job, as people search for it. */
+  job: string;
   /** One line for the Modules page. */
   line: string;
-  /** Used for the page description. */
+  /** The page heading. */
   title: string;
   lead: string;
   /** How the page before it introduces this one. */
@@ -24,6 +26,7 @@ export interface ModuleWords {
 export const MODULES: Record<ModuleSlug, ModuleWords> = {
   records: {
     name: "Records",
+    job: "exam records",
     line: "Faculties, departments, classes, courses, students and halls, checked row by row.",
     title: "Records you can build a plan on.",
     lead: "Load your lists once. Ordo checks every row on the way in and says exactly what to fix.",
@@ -31,6 +34,7 @@ export const MODULES: Record<ModuleSlug, ModuleWords> = {
   },
   timetable: {
     name: "Timetable",
+    job: "exam timetable",
     line: "A draft across your dates, with clashes kept out and exceptions listed.",
     title: "A timetable, drafted across your dates.",
     lead: "Give Ordo the dates. It builds a draft your team can review, and lists anything it could not place.",
@@ -38,6 +42,7 @@ export const MODULES: Record<ModuleSlug, ModuleWords> = {
   },
   halls: {
     name: "Halls",
+    job: "exam hall allocation",
     line: "Classes matched to open halls, laid out as they are built.",
     title: "Halls, drawn as they are built.",
     lead: "Aisles, pillars, short rows. Describe each hall once and Ordo plans with the seats that are really there.",
@@ -45,6 +50,7 @@ export const MODULES: Record<ModuleSlug, ModuleWords> = {
   },
   seats: {
     name: "Seats",
+    job: "exam seating plan",
     line: "A numbered seat for each student, with the same course kept apart.",
     title: "A clear place for every student.",
     lead: "One numbered seat each, planned so that students taking the same course are never side by side.",
@@ -52,6 +58,7 @@ export const MODULES: Record<ModuleSlug, ModuleWords> = {
   },
   documents: {
     name: "Documents",
+    job: "exam documents",
     line: "The sheets, directories and reports used on the day.",
     title: "Examination day, on paper.",
     lead: "Every sheet is drawn from the approved plan. The hall list, the seat list and the register agree because they come from one place.",

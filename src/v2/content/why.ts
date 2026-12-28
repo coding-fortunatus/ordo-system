@@ -2,8 +2,6 @@
 
 export const WHY_PAGE = {
   title: "Many lists. One examination.",
-  description:
-    "Why exam offices plan the timetable, halls, seats and paperwork in one place, so a late change shows up where it matters.",
   chapters: [
     {
       title: "Many lists. One examination.",
