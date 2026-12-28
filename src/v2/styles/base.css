@@ -518,22 +518,15 @@
   padding: 10px 16px;
   font-size: 15px;
   line-height: 24px;
-  transition:
-    background-color var(--d1) var(--e-out),
-    color var(--d1) var(--e-out);
-}
-
-.v2-header nav a[aria-current="page"] {
-  background: var(--on-tone);
-  color: var(--tone);
 }
 
 [data-site="v2"] .v2-header nav a:focus-visible {
   outline-color: var(--on-tone);
 }
 
-/* Pointing at a link draws a curved line under the word, shaped like an
-   eyebrow. It takes no room, so nothing beside it moves. */
+/* A curved line under the word, shaped like an eyebrow. The current page
+   keeps it; pointing at another link draws it. It takes no room, so nothing
+   beside it moves. */
 .v2-nav-link > span {
   position: relative;
   display: inline-block;
@@ -552,12 +545,12 @@
   transition: clip-path var(--d3) var(--e-out);
 }
 
-.v2-nav-link:not([aria-current="page"]):focus-visible > span::after {
+.v2-nav-link:is([aria-current="page"], :focus-visible) > span::after {
   clip-path: inset(0);
 }
 
 @media (hover: hover) {
-  .v2-nav-link:not([aria-current="page"]):hover > span::after {
+  .v2-nav-link:hover > span::after {
     clip-path: inset(0);
   }
 }
