@@ -30,7 +30,7 @@ jobs:
       matrix:
         include:
           - basename: ems-aura-schedule
-            context: .
+            context: api
           - basename: ems-aura-schedule-frontend
             context: frontend
     permissions:

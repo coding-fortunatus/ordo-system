@@ -1,5 +1,5 @@
 """How fast can CP-SAT go without losing quality? Runtime vs result for a few
-solver settings, on the real data in ordo.sql.
+solver settings, on the real data in scripts/data/ordo.sql.
 
     .venv/bin/python -u scripts/bench_cpsat_speed.py              # 14 days
     .venv/bin/python -u scripts/bench_cpsat_speed.py --days 12
@@ -21,7 +21,7 @@ import bench_timetable as b  # noqa: E402  (sets up Django)
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dump", default=str(b.ROOT / "ordo.sql"))
+    ap.add_argument("--dump", default=str(b.ROOT / "scripts/data/ordo.sql"))
     ap.add_argument("--days", type=int, default=14)
     ap.add_argument("--spread", type=float, nargs="*", default=[120, 60, 30, 15],
                     help="phase 2 time limits to try on warm runs")

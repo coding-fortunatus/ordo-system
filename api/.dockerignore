@@ -28,8 +28,8 @@ db.sqlite3-journal
 /staticfiles/
 /media/
 
-# The frontend (site + dashboard) is its own image (frontend/Dockerfile).
-frontend/
+# Benchmark data, never part of the image
+scripts/data/
 
 # Environment variables
 .env
@@ -50,7 +50,6 @@ frontend/
 .gitattributes
 
 # Testing
-testing/
 .pytest_cache/
 .coverage
 htmlcov/
@@ -59,22 +58,9 @@ htmlcov/
 # Documentation
 *.md
 !README.md
-BACKGROUND_JOB_MONITORING.md
-BACKGROUND_JOBS_SETUP.md
-IMPLEMENTATION_SUMMARY.md
-OPERATIONAL_MANUAL.md
-POSTGRESQL_SETUP.md
-QUICK_START_BACKGROUND_JOBS.md
-
-# Build scripts (not needed in container)
-build.sh
 
 # Misc
 *.bak
 *.tmp
 *.temp
 .cache/
-
-# CI / scratch dirs
-.github/
-.claude/

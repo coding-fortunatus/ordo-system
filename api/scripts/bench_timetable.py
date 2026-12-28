@@ -1,7 +1,7 @@
 """Benchmark the greedy timetable generator against the CP-SAT one.
 
 Reads courses, classes, halls and the saved generation constraints straight
-from a pg_dump file (default ``ordo.sql``), so no database is needed. Both
+from a pg_dump file (default ``scripts/data/ordo.sql``), so no database is needed. Both
 generators get the same inputs and the same distribution fit check, and the
 same scorer judges both.
 
@@ -252,7 +252,7 @@ def run(name, fn, fresh_courses, halls, hall_dicts, constraints, dates, fit_chec
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dump", default=str(ROOT / "ordo.sql"))
+    ap.add_argument("--dump", default=str(ROOT / "scripts/data/ordo.sql"))
     ap.add_argument("--days", type=int, nargs="*", help="exam-day counts to test")
     ap.add_argument("--seeds", type=int, default=10, help="greedy runs per scenario")
     ap.add_argument("--time-limit", type=float, default=30.0, help="CP-SAT phase 1 seconds")

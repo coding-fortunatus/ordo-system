@@ -22,7 +22,7 @@ x-obs-env: &obs-env
 
 x-django: &django
   build:
-    context: ..
+    context: ../api
     dockerfile: Dockerfile
     args:
       # Stamped on captured errors (spec 0004). Set it when building:
