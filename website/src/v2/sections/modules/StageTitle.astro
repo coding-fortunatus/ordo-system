@@ -1,0 +1,14 @@
+---
+import { Eyebrow } from "../../components/Eyebrow";
+import { MODULES, MODULE_SLUGS, type ModuleSlug } from "../../content/modules";
+
+/** The label and the page heading. */
+interface Props {
+  slug: ModuleSlug;
+}
+
+const { slug } = Astro.props;
+---
+
+<Eyebrow>Stage {MODULE_SLUGS.indexOf(slug) + 1}, {MODULES[slug].job}</Eyebrow>
+<h1 class="v2-display">{MODULES[slug].title}</h1>

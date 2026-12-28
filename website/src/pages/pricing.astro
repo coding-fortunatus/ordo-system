@@ -1,0 +1,30 @@
+---
+import Page from "@/v2/components/Page.astro";
+import PageTop from "@/v2/components/PageTop.astro";
+import { PlanPicker } from "@/v2/components/PlanPicker";
+import { Reveal } from "@/v2/components/Reveal";
+import Section from "@/v2/components/Section.astro";
+import { PRICING_LEAD, PRICING_TITLE } from "@/v2/content/plans";
+import { SEARCH } from "@/v2/content/search";
+import Comparison from "@/v2/sections/Comparison.astro";
+import Questions from "@/v2/sections/Questions.astro";
+---
+
+<Page {...SEARCH["/pricing"]}>
+  <PageTop label="Pricing" title={PRICING_TITLE} lead={PRICING_LEAD} />
+  <Section class="v2-pagebody">
+    <div class="v2-wrap">
+      <h2 class="v2-sr-only">Plans</h2>
+      <PlanPicker client:load />
+    </div>
+  </Section>
+  <Section tone="mist" seam>
+    <div class="v2-wrap">
+      <Reveal>
+        <h2 class="v2-title v2-compare-title">Compare every feature</h2>
+      </Reveal>
+      <Comparison />
+    </div>
+  </Section>
+  <Questions />
+</Page>

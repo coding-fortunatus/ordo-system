@@ -1,11 +1,14 @@
-# For the images built from the repo root: frontend/, website/ and
-# deploy/traefik/. The API builds from api/, with its own .dockerignore.
+# For the images built from the repo root: frontend/ and deploy/traefik/.
+# The website has no image, but its package.json is part of the pnpm workspace.
+# The API builds from api/, with its own .dockerignore.
 *
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
 !frontend
 !website
+website/*
+!website/package.json
 !deploy
 deploy/*
 !deploy/traefik

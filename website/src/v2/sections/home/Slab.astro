@@ -1,0 +1,17 @@
+---
+import { diamond } from "./diamond";
+
+/** A slab: its top face, then the edge below it. */
+interface Props {
+  x: number;
+  top: number;
+  half: number;
+  depth: number;
+}
+
+const { x, top, half, depth } = Astro.props;
+---
+
+<path d={`M${x - half} ${top + half / 2}v${depth}l${half} ${half / 2} ${half}-${half / 2}v-${depth}`} pathLength="1"
+></path>
+<path d={diamond(x, top, half)} pathLength="1"></path>

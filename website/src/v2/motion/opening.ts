@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { SCENE_QUERIES } from "./sceneQueries";
 
 const SEEN = "ordo-intro";
@@ -16,28 +15,18 @@ const PHONE_LENGTH = 1000;
 export const OPENING_SCRIPT = `(function(){try{if(scrollY<10&&!sessionStorage.getItem("${SEEN}")&&matchMedia("${SCENE_QUERIES.hero}").matches)document.documentElement.dataset.v2Intro="play"}catch(_){}})()`;
 
 /** Ends the opening when it is done, or at once on a scroll, tap or key press. */
-export function useOpening() {
-  useEffect(() => {
-    const page = document.documentElement;
-    const end = () => {
-      delete page.dataset.v2Intro;
-      try {
-        sessionStorage.setItem(SEEN, "1");
-      } catch {
-        // Storage can be blocked. The opening then plays again next time.
-      }
-      stop();
-    };
-    const timer = setTimeout(end, matchMedia(PHONE).matches ? PHONE_LENGTH : LENGTH);
-    const events = ["wheel", "scroll", "pointerdown", "touchmove", "keydown"] as const;
-    const stop = () => {
-      clearTimeout(timer);
-      events.forEach((name) => window.removeEventListener(name, end));
-    };
-    events.forEach((name) => window.addEventListener(name, end, { passive: true }));
-    return () => {
-      stop();
-      delete page.dataset.v2Intro;
-    };
-  }, []);
+export function endOpening() {
+  const events = ["wheel", "scroll", "pointerdown", "touchmove", "keydown"] as const;
+  const end = () => {
+    clearTimeout(timer);
+    events.forEach((name) => window.removeEventListener(name, end));
+    delete document.documentElement.dataset.v2Intro;
+    try {
+      sessionStorage.setItem(SEEN, "1");
+    } catch {
+      // Storage can be blocked. The opening then plays again next time.
+    }
+  };
+  const timer = setTimeout(end, matchMedia(PHONE).matches ? PHONE_LENGTH : LENGTH);
+  events.forEach((name) => window.addEventListener(name, end, { passive: true }));
 }

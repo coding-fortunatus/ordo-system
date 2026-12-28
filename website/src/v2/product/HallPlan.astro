@@ -1,0 +1,53 @@
+---
+import { Picture } from "./Picture";
+
+/**
+ * A hall of 140 places in four shades. Two seats of one shade never touch,
+ * so the picture is true to the words beside it.
+ */
+interface Props {
+  seat: string;
+  note: string;
+}
+
+const COLUMNS = 14;
+const ROWS = 10;
+const SIGNAL = { column: 8, row: 6 };
+
+/** Four gaps where the hall has pillars. */
+const isPillar = (column: number, row: number) => (column === 5 || column === 10) && (row === 4 || row === 8);
+
+const places = Array.from({ length: COLUMNS * ROWS }, (_, i) => {
+  const column = (i % COLUMNS) + 1;
+  const row = Math.floor(i / COLUMNS) + 1;
+  if (isPillar(column, row)) return null;
+  if (column === SIGNAL.column && row === SIGNAL.row) return "v2-place-signal";
+  return `v2-place-${((column - 1) % 2) + 2 * ((row - 1) % 2)}`;
+});
+
+const { seat, note } = Astro.props;
+---
+
+<Picture
+  className="v2-hallplan"
+  label={`Illustration of a hall seen from above, seats in four courses that never touch. One seat is marked: ${seat}. ${note}.`}
+>
+  <div class="v2-hallplan-floor">
+    {
+      places.map((place) =>
+        place ? (
+          <i class="v2-place">
+            <b class={place} />
+          </i>
+        ) : (
+          <i />
+        ),
+      )
+    }
+  </div>
+  <p class="v2-hallplan-tag v2-tone-bone">
+    <strong>{seat}</strong>
+    <br />
+    <span class="v2-soft">{note}</span>
+  </p>
+</Picture>

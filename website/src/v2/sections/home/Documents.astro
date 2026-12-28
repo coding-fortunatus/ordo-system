@@ -1,0 +1,48 @@
+---
+import { LinkButton } from "../../components/Button";
+import Section from "../../components/Section.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import { DOCUMENTS } from "../../content/home";
+import AttendanceTable from "../../product/AttendanceTable.astro";
+import Broadsheet from "../../product/Broadsheet.astro";
+import { SAMPLE_NOTE } from "../../product/samples";
+import DocumentSheet from "./DocumentSheet.astro";
+---
+
+<Section tone="mist" seam>
+  <div class="v2-wrap">
+    <SectionHead label={DOCUMENTS.label} title={DOCUMENTS.title}>
+      {DOCUMENTS.lead}
+      <Fragment slot="action"><LinkButton path="/features/documents">See every document</LinkButton></Fragment>
+    </SectionHead>
+    <div class="v2-sheets">
+      <DocumentSheet
+        name="Attendance sheets."
+        text="One per course and class in each hall, with sign-in and sign-out columns. Word."
+        label="Illustration of an attendance sheet for one course in one hall"
+      >
+        <p class="v2-subtitle">Attendance sheet</p>
+        <p class="v2-small v2-soft">BIO 101, Lecture Hall 01, morning sitting. {SAMPLE_NOTE}.</p>
+        <AttendanceTable rows={6} />
+      </DocumentSheet>
+      <DocumentSheet
+        name="Broadsheet."
+        text="The whole timetable, by department and by day. Excel."
+        label="Illustration of a broadsheet, one row a department and one column a day"
+      >
+        <p class="v2-subtitle">Broadsheet</p>
+        <p class="v2-small v2-soft">{SAMPLE_NOTE}</p>
+        <Broadsheet />
+      </DocumentSheet>
+      <DocumentSheet
+        name="Seat arrangement."
+        text="Seat lists by course for one sitting. Word."
+        label="Illustration of a seat list in matric order"
+      >
+        <p class="v2-subtitle">Seat arrangement</p>
+        <p class="v2-small v2-soft">{SAMPLE_NOTE}</p>
+        <AttendanceTable rows={5} signing={false} />
+      </DocumentSheet>
+    </div>
+  </div>
+</Section>

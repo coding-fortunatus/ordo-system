@@ -1,0 +1,51 @@
+---
+import type { HOW_WE_WORK } from "../../content/home";
+import Slab from "./Slab.astro";
+import { diamond } from "./diamond";
+
+/** The line drawing for one trait. */
+interface Props {
+  of: (typeof HOW_WE_WORK.traits)[number]["name"];
+}
+
+const { of } = Astro.props;
+const TILES = Array.from({ length: 16 }, (_, i) => ({ column: i % 4, row: Math.floor(i / 4) }));
+---
+
+{
+  /* A stack of plans with the open item on top. */
+  of === "Clear" && (
+    <svg viewBox="0 0 300 270" aria-hidden="true" focusable="false">
+      {[130, 95, 60, 18].map((top) => (
+        <Slab x={150} top={top} half={110} depth={8} />
+      ))}
+      <path class="v2-drawing-seat" d={diamond(150, 66, 24)} />
+    </svg>
+  )
+}
+{
+  /* Steps locked in place, one after another. */
+  of === "Dependable" && (
+    <svg viewBox="0 0 300 220" aria-hidden="true" focusable="false">
+      {[0, 1, 2, 3].map((i) => (
+        <Slab x={60 + 52 * i} top={30 + 30 * i} half={42} depth={14} />
+      ))}
+      {[0, 1, 2, 3].map((i) => (
+        <path d={`M${60 + 52 * i} ${26 + 30 * i}v-20`} pathLength="1" />
+      ))}
+      <path class="v2-drawing-seat" d={diamond(216, 122, 18)} />
+    </svg>
+  )
+}
+{
+  /* A plan with every place accounted for. */
+  of === "Deliberate" && (
+    <svg viewBox="0 0 300 220" aria-hidden="true" focusable="false">
+      <Slab x={150} top={40} half={130} depth={12} />
+      {TILES.map(({ column, row }) => {
+        const d = diamond(150 + 28 * (row - column), 60 + 14 * (row + column), 22);
+        return row === 2 && column === 1 ? <path class="v2-drawing-seat" d={d} /> : <path d={d} pathLength="1" />;
+      })}
+    </svg>
+  )
+}

@@ -1,0 +1,22 @@
+---
+import { Eyebrow } from "./Eyebrow";
+import Section from "./Section.astro";
+
+/** The plain opening shared by Modules, Pricing, Demo and the legal pages. */
+interface Props {
+  label: string;
+  title: string;
+  lead?: string;
+}
+
+const { label, title, lead } = Astro.props;
+---
+
+<Section class="v2-pagetop">
+  <div class="v2-wrap">
+    <Eyebrow>{label}</Eyebrow>
+    <h1 class="v2-display">{title}</h1>
+    {lead && <p class="v2-lead v2-soft">{lead}</p>}
+    <slot />
+  </div>
+</Section>

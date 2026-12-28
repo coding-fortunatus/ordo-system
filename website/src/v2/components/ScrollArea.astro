@@ -1,0 +1,30 @@
+---
+/**
+ * Lets wide content scroll sideways inside its own box. It becomes a stop
+ * for the keyboard only while there is something to scroll to.
+ */
+interface Props {
+  label: string;
+  class?: string;
+}
+
+const { label, class: className = "v2-scroll" } = Astro.props;
+---
+
+<div class={className} data-scroll-area={label}><slot /></div>
+
+<script>
+  const observer = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const el = target as HTMLElement;
+      if (el.scrollWidth > el.clientWidth + 1) {
+        el.setAttribute("role", "group");
+        el.setAttribute("aria-label", el.dataset.scrollArea!);
+        el.tabIndex = 0;
+      } else {
+        ["role", "aria-label", "tabindex"].forEach((name) => el.removeAttribute(name));
+      }
+    }
+  });
+  document.querySelectorAll("[data-scroll-area]").forEach((el) => observer.observe(el));
+</script>

@@ -1,0 +1,8 @@
+---
+/** Sits beside every loop. Hidden when the visitor's device asks for less movement, as nothing moves then. */
+interface Props {
+  of: string;
+}
+---
+
+<button type="button" class="v2-pause"><span data-word>Pause</span><span class="v2-sr-only"> {Astro.props.of}</span></button>

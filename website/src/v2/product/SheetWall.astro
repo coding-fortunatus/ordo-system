@@ -1,0 +1,86 @@
+---
+import AttendanceTable from "./AttendanceTable.astro";
+import Broadsheet from "./Broadsheet.astro";
+import SampleTable from "./SampleTable.astro";
+import Sheet from "./Sheet.astro";
+
+/** Four columns of printed sheets that rise at different speeds. */
+---
+
+<div class="v2-wall" aria-hidden="true">
+  <div>
+    <Sheet title="Attendance sheet">
+      <AttendanceTable rows={7} signing={false} />
+    </Sheet>
+    <Sheet title="Broadsheet">
+      <Broadsheet />
+    </Sheet>
+  </div>
+  <div>
+    <Sheet title="Hall Directory">
+      <SampleTable
+        head={["Hall", "Class", "Seats"]}
+        rows={[
+          ["LH 01", "ND1 Biology", "1 to 48"],
+          ["LH 01", "HND1 Marketing", "2 to 40"],
+          ["LH 02", "ND1 Psychology", "1 to 36"],
+          ["Auditorium", "ND2 Statistics", "1 to 90"],
+        ]}
+      />
+    </Sheet>
+    <Sheet title="Attendance sheet">
+      <AttendanceTable rows={7} signing={false} />
+    </Sheet>
+  </div>
+  <div>
+    <Sheet title="Broadsheet">
+      <Broadsheet />
+    </Sheet>
+    <Sheet title="Seat arrangement">
+      <AttendanceTable rows={5} signing={false} />
+    </Sheet>
+  </div>
+  <div>
+    <Sheet title="Timetable">
+      <SampleTable
+        head={["Date", "Sitting", "Course"]}
+        rows={[
+          ["Mon 12", "Morning", "GNS 101"],
+          ["Mon 12", "Afternoon", "BIO 101"],
+          ["Tue 13", "Morning", "MCB 201"],
+          ["Tue 13", "Afternoon", "GNS 102"],
+          ["Wed 14", "Morning", "PSY 101"],
+        ]}
+      />
+    </Sheet>
+    <Sheet title="Classes by sitting">
+      <SampleTable
+        head={["Sitting", "Classes"]}
+        rows={[
+          ["Mon, morning", "BIO I, MKT II"],
+          ["Mon, afternoon", "PSY I, STA II"],
+          ["Tue, morning", "MCB II, LIN IV"],
+        ]}
+      />
+    </Sheet>
+  </div>
+</div>
+
+<script>
+  import { onScroll, prefersStill } from "../motion/onScroll";
+
+  /** Share of the scrolled distance each column rises by. */
+  const SHARES = [0.1, 0.26, 0.16, 0.32];
+  /** Scrolling past this adds nothing more. */
+  const FURTHEST = 900;
+
+  const columns = [...document.querySelectorAll<HTMLElement>(".v2-wall > div")];
+  if (!prefersStill()) {
+    onScroll(() => {
+      const scrolled = Math.min(Math.max(window.scrollY, 0), FURTHEST);
+      columns.forEach((column, i) => {
+        column.style.transform = `translateY(${-scrolled * SHARES[i]}px)`;
+      });
+    });
+  }
+</script>

@@ -1,0 +1,25 @@
+---
+import Frame from "../../components/Frame.astro";
+import { Reveal } from "../../components/Reveal";
+import { Picture } from "../../product/Picture";
+
+/** One framed document with its name and a line about it. */
+interface Props {
+  name: string;
+  text: string;
+  label: string;
+}
+
+const { name, text, label } = Astro.props;
+---
+
+<Reveal>
+  <figure>
+    <Frame>
+      <Picture label={label}><slot /></Picture>
+    </Frame>
+    <figcaption class="v2-lead">
+      <strong>{name}</strong>{" "}<span class="v2-soft">{text}</span>
+    </figcaption>
+  </figure>
+</Reveal>

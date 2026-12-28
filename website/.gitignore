@@ -12,7 +12,5 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-.output
-.nitro
-.tanstack
-*.tsbuildinfo
+.astro
+.vercel

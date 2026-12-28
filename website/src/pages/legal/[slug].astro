@@ -1,0 +1,61 @@
+---
+import type { GetStaticPaths } from "astro";
+import { EmailLink } from "@/v2/components/ContactLinks";
+import Page from "@/v2/components/Page.astro";
+import PageTop from "@/v2/components/PageTop.astro";
+import { legalPages, type LegalPage } from "@/v2/content/legal";
+
+/* Plain text, with the headings kept in view on the left. Nothing moves here. */
+
+export const getStaticPaths = (async () =>
+  (await legalPages()).map((page) => ({ params: { slug: page.slug }, props: { page } }))) satisfies GetStaticPaths;
+
+interface Props {
+  page: LegalPage;
+}
+
+const { title, version, approved, status, effective, headings, html } = Astro.props.page;
+---
+
+{/* Drafts stay out of search results, as they stay out of the sitemap. */}
+<Page title={title} description={`${title} for Ordo. Version ${version}. ${status}.`} noindex={!approved}>
+  <PageTop label="Legal" title={title}>
+    <dl class="v2-legal-facts">
+      <div>
+        <dt class="v2-label">Version</dt>
+        <dd>{version}</dd>
+      </div>
+      <div>
+        <dt class="v2-label">Status</dt>
+        <dd>{status}</dd>
+      </div>
+      <div>
+        <dt class="v2-label">Effective</dt>
+        <dd>{effective ?? <mark>[Effective date]</mark>}</dd>
+      </div>
+      <div>
+        <dt class="v2-label">Questions</dt>
+        <dd>
+          <EmailLink className="v2-inline-link" />
+        </dd>
+      </div>
+    </dl>
+  </PageTop>
+  <section class="v2-tone-bone v2-legal">
+    <div class="v2-wrap">
+      <nav aria-labelledby="v2-on-this-page">
+        <h2 id="v2-on-this-page" class="v2-label">On this page</h2>
+        <ul>
+          {
+            headings.map(({ id, text }) => (
+              <li>
+                <a href={`#${id}`}>{text}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="v2-prose" set:html={html} />
+    </div>
+  </section>
+</Page>

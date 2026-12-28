@@ -1,0 +1,18 @@
+---
+import { LinkButton } from "@/v2/components/Button";
+import { Eyebrow } from "@/v2/components/Eyebrow";
+import Page from "@/v2/components/Page.astro";
+import Section from "@/v2/components/Section.astro";
+import { HERO } from "@/v2/content/home";
+---
+
+<Page title="Ordo | Examination planning, from timetable to seat" description={HERO.lead} official={false}>
+  <Section class="v2-message">
+    <div class="v2-wrap">
+      <Eyebrow>Not found</Eyebrow>
+      <h1 class="v2-display">This page is not here.</h1>
+      <p class="v2-lead v2-soft">The address may be wrong, or the page may have moved.</p>
+      <LinkButton path="/">Go to the home page</LinkButton>
+    </div>
+  </Section>
+</Page>

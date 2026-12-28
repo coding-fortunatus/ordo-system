@@ -1,0 +1,12 @@
+---
+import { LinkButton } from "../../components/Button";
+import { MODULES, type ModuleSlug } from "../../content/modules";
+
+/** The line under a page heading, and the page's one green button. */
+interface Props {
+  slug: ModuleSlug;
+}
+---
+
+<p class="v2-lead v2-soft">{MODULES[Astro.props.slug].lead}</p>
+<LinkButton path="/demo" look="signal">Book a demo</LinkButton>

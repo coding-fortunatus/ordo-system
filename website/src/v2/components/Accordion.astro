@@ -1,0 +1,50 @@
+---
+import type { Question } from "../content/questions";
+
+/** Numbered questions, one answer open at a time. */
+interface Props {
+  items: Question[];
+}
+---
+
+<div class="v2-accordion">
+  {
+    Astro.props.items.map((item, i) => (
+      <div class="v2-tone-mist" data-open={i === 0 ? "" : undefined}>
+        <h3>
+          <button
+            type="button"
+            id={`v2-question-${i}`}
+            aria-expanded={i === 0 ? "true" : "false"}
+            aria-controls={`v2-answer-${i}`}
+          >
+            <span class="v2-soft" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            {item.question}
+            <i aria-hidden="true" />
+          </button>
+        </h3>
+        <div id={`v2-answer-${i}`} role="region" aria-labelledby={`v2-question-${i}`} class="v2-answer">
+          <div>
+            <p class="v2-soft">{item.answer}</p>
+          </div>
+        </div>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>(".v2-accordion button")];
+  for (const pressed of buttons) {
+    pressed.addEventListener("click", () => {
+      const opening = pressed.getAttribute("aria-expanded") === "false";
+      for (const button of buttons) {
+        const open = opening && button === pressed;
+        button.setAttribute("aria-expanded", String(open));
+        button.closest(".v2-tone-mist")!.toggleAttribute("data-open", open);
+      }
+    });
+  }
+</script>

@@ -1,0 +1,37 @@
+---
+import Page from "@/v2/components/Page.astro";
+import { QUESTIONS } from "@/v2/content/questions";
+import { SEARCH } from "@/v2/content/search";
+import { OPENING_SCRIPT } from "@/v2/motion/opening";
+import { companyData, questionsData } from "@/v2/pageHead";
+import Questions from "@/v2/sections/Questions.astro";
+import Documents from "@/v2/sections/home/Documents.astro";
+import GoingLive from "@/v2/sections/home/GoingLive.astro";
+import Hall from "@/v2/sections/home/Hall.astro";
+import Hero from "@/v2/sections/home/Hero.astro";
+import HowWeWork from "@/v2/sections/home/HowWeWork.astro";
+import Pricing from "@/v2/sections/home/Pricing.astro";
+import Proof from "@/v2/sections/home/Proof.astro";
+import Roles from "@/v2/sections/home/Roles.astro";
+import Timetable from "@/v2/sections/home/Timetable.astro";
+import Why from "@/v2/sections/home/Why.astro";
+---
+
+<Page {...SEARCH["/"]} tone="ink" signalAction>
+  <Fragment slot="head">
+    <script is:inline set:html={OPENING_SCRIPT} />
+    <script is:inline type="application/ld+json" set:html={companyData()} />
+    <script is:inline type="application/ld+json" set:html={questionsData(QUESTIONS)} />
+  </Fragment>
+  <Hero />
+  <Why />
+  <Timetable />
+  <Roles />
+  <Documents />
+  <Hall />
+  <Proof />
+  <HowWeWork />
+  <Pricing />
+  <GoingLive />
+  <Questions class="v2-over-golive" />
+</Page>

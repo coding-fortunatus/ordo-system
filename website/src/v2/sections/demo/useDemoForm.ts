@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
-import { submitDemoRequest, type DemoKind, type DemoRequestInput } from "@/lib/site-api";
+import { submitDemoRequest, type DemoKind, type DemoRequestInput } from "@/lib/demo-request";
 import { CONTACT_EMAIL } from "../../content/site";
 
 /** What the visitor types. `students` is a price band, kept out of student_count below. */
@@ -120,7 +120,7 @@ export function useDemoForm(kind: DemoKind) {
     }
     setErrors({});
     setStatus("sending");
-    const result = await submitDemoRequest({ data: toRequest(answers, kind) }).catch(() => null);
+    const result = await submitDemoRequest(toRequest(answers, kind)).catch(() => null);
     if (result?.ok) {
       setStatus("sent");
       return;

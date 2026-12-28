@@ -1,0 +1,24 @@
+---
+import { HALL_LOADS, type HallLoad } from "./samples";
+
+/** How full each hall is. */
+interface Props {
+  halls?: HallLoad[];
+}
+
+const { halls = HALL_LOADS } = Astro.props;
+---
+
+<ul class="v2-bars">
+  {
+    halls.map((hall) => (
+      <li>
+        <span>{hall.name}</span>
+        <i>
+          <b style={{ width: `${hall.filled}%` }} />
+        </i>
+        <span class="v2-soft">{hall.note}</span>
+      </li>
+    ))
+  }
+</ul>

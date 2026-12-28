@@ -1,0 +1,11 @@
+---
+/** One sheet of paper on the wall. */
+interface Props {
+  title: string;
+}
+---
+
+<div class="v2-wall-sheet v2-tone-bone">
+  <p class="v2-subtitle">{Astro.props.title}</p>
+  <slot />
+</div>

@@ -1,0 +1,29 @@
+---
+import { FIGURES, FIGURES_BASIS, type FigureName } from "../content/figures";
+import { Reveal } from "./Reveal";
+
+/** Figures from testing. The basis line always comes with them. */
+interface Props {
+  names: FigureName[];
+  class?: string;
+}
+
+const { names, class: className } = Astro.props;
+---
+
+<div class:list={["v2-figures", className]}>
+  <ul>
+    {
+      names.map((name, i) => (
+        <li>
+          <Reveal order={i}>
+            <strong>{FIGURES[name].value}</strong>
+            <span class="v2-lead">{FIGURES[name].what}</span>
+            <span class="v2-small v2-soft">{FIGURES[name].note}</span>
+          </Reveal>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="v2-soft">{FIGURES_BASIS}</p>
+</div>

@@ -1,0 +1,12 @@
+---
+/** An Ink frame with corner marks at two opposite corners, holding a sheet of paper. */
+interface Props {
+  class?: string;
+}
+---
+
+<div class:list={["v2-frame", Astro.props.class]}>
+  <div class="v2-tone-ink">
+    <div class="v2-paper v2-tone-bone"><slot /></div>
+  </div>
+</div>

@@ -1,0 +1,29 @@
+---
+import { Eyebrow } from "../../components/Eyebrow";
+import { Reveal } from "../../components/Reveal";
+import Section from "../../components/Section.astro";
+import { HOW_WE_WORK } from "../../content/home";
+import Drawing from "./Drawing.astro";
+---
+
+<Section seam>
+  <div class="v2-wrap">
+    <Reveal className="v2-statement-head">
+      <Eyebrow>{HOW_WE_WORK.label}</Eyebrow>
+      <h2 class="v2-title">{HOW_WE_WORK.title} <span class="v2-soft">{HOW_WE_WORK.lead}</span></h2>
+    </Reveal>
+    <div class="v2-traits">
+      {
+        HOW_WE_WORK.traits.map((trait, i) => (
+          <Reveal order={i}>
+            <div class="v2-drawing v2-tone-ink">
+              <Drawing of={trait.name} />
+            </div>
+            <h3 class="v2-subtitle">{trait.name}</h3>
+            <p class="v2-soft">{trait.text}</p>
+          </Reveal>
+        ))
+      }
+    </div>
+  </div>
+</Section>

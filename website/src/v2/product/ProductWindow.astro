@@ -1,0 +1,51 @@
+---
+import { Picture } from "./Picture";
+import { SAMPLE_NOTE } from "./samples";
+import { STAGES, stageState } from "./stages";
+
+/**
+ * The Ordo dashboard, moving through five stages. It arrives on the first;
+ * the script in sections/home/Hero moves it on, and each screen wipes over
+ * the last.
+ */
+
+/*
+ * Pictures of the real Ordo dashboard, taken with made-up data. A picture's
+ * file name is its stage and its width in pixels. Take them again whenever
+ * those pages of the dashboard change.
+ */
+const FILES = import.meta.glob<string>("../assets/screens/*.webp", { eager: true, query: "?url", import: "default" });
+const file = (screen: string, width: number) => FILES[`../assets/screens/${screen}-${width}.webp`];
+---
+
+<Picture
+  className="v2-window v2-tone-bone"
+  label="The Ordo dashboard with sample data, moving through five stages: records, timetable, halls, seats and documents"
+>
+  <p class="v2-window-note v2-small v2-soft">{SAMPLE_NOTE}</p>
+  <ol class="v2-window-stages">
+    {STAGES.map(({ name }, i) => <li data-state={stageState(i, 0)}>{name}</li>)}
+  </ol>
+  <div class="v2-window-main">
+    <div class="v2-window-progress">
+      <b data-hero-progress></b>
+    </div>
+    {
+      STAGES.map(({ screen }, i) => (
+        <picture data-state={stageState(i, 0)}>
+          <source media="(max-width: 639px)" srcset={file(screen, 780)} />
+          <img
+            src={file(screen, 1280)}
+            srcset={`${file(screen, 1280)} 1280w, ${file(screen, 2240)} 2240w`}
+            sizes="(max-width: 1200px) 100vw, 1120px"
+            width={1280}
+            height={760}
+            alt=""
+            decoding="async"
+            fetchpriority={i === 0 ? undefined : "low"}
+          />
+        </picture>
+      ))
+    }
+  </div>
+</Picture>

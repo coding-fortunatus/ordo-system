@@ -1,0 +1,6 @@
+---
+import SampleTable from "./SampleTable.astro";
+import { RECORDS } from "./samples";
+---
+
+<SampleTable head={["Record", "Checked", "To fix"]} rows={RECORDS} wideOnly={[2]} />

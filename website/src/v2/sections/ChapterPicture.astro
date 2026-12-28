@@ -1,0 +1,40 @@
+---
+import { HERO } from "../content/home";
+import HallBars from "../product/HallBars.astro";
+import { Picture } from "../product/Picture";
+import SeatGrid from "../product/SeatGrid.astro";
+import WeekGrid from "../product/WeekGrid.astro";
+
+/** The picture for one chapter of the Why page, in the same order as the words. */
+interface Props {
+  index: number;
+}
+
+const LABELS = [
+  "Illustration: four separate files, for the timetable, the halls, the seats and the attendance sheets",
+  "Illustration: one week of a timetable",
+  "Illustration: three halls filling up and one closed",
+  "Illustration: a seat plan with one seat marked",
+];
+
+const { index } = Astro.props;
+---
+
+<Picture label={LABELS[index]}>
+  {index === 0 && <ul class="v2-files">{HERO.files.map((file) => <li>{file}</li>)}</ul>}
+  {index === 1 && <WeekGrid />}
+  {
+    index === 2 && (
+      <div class="v2-paper v2-tone-bone">
+        <HallBars />
+      </div>
+    )
+  }
+  {
+    index === 3 && (
+      <div class="v2-paper v2-tone-bone">
+        <SeatGrid columns={16} rows={7} signal={[9, 3]} />
+      </div>
+    )
+  }
+</Picture>

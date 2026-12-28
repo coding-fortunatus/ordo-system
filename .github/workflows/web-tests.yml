@@ -53,7 +53,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --filter ${{ matrix.app }}
 
-      # tsc -b plus the Vite production build, same as the Dockerfile.
+      # Same as the dashboard's Dockerfile and the website on Vercel.
       - name: Type check and build
         run: pnpm --filter ${{ matrix.app }} run build
 

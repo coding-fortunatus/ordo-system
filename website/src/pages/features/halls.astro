@@ -1,0 +1,117 @@
+---
+import Page from "@/v2/components/Page.astro";
+import { Reveal } from "@/v2/components/Reveal";
+import Section from "@/v2/components/Section.astro";
+import SectionHead from "@/v2/components/SectionHead.astro";
+import { SEARCH } from "@/v2/content/search";
+import Hatch from "@/v2/product/Hatch.astro";
+import { NumberedHall } from "@/v2/product/NumberedHall";
+import { Picture } from "@/v2/product/Picture";
+import RoomPlan from "@/v2/product/RoomPlan.astro";
+import SeatGrid from "@/v2/product/SeatGrid.astro";
+import { SAMPLE_NOTE } from "@/v2/product/samples";
+import NextStage from "@/v2/sections/modules/NextStage.astro";
+import Rooms from "@/v2/sections/modules/Rooms.astro";
+import StageLead from "@/v2/sections/modules/StageLead.astro";
+import StageStrip from "@/v2/sections/modules/StageStrip.astro";
+import StageTitle from "@/v2/sections/modules/StageTitle.astro";
+
+/* Forest. Floor plans, because halls are never neat rectangles. */
+
+/* See RoomPlan for what each letter means. */
+const FULL = Array<string>(6).fill("..........");
+const GROUP = [
+  { name: "BE 1", note: "Full", plan: FULL },
+  { name: "BE 2", note: "Full", plan: FULL },
+  {
+    name: "BE 3",
+    note: "Shared",
+    plan: ["..........", "..........", "....bbbbbb", "bbbbbbbbbb", "bbbb------", "----------"],
+  },
+];
+---
+
+<Page {...SEARCH["/features/halls"]} tone="forest" signalAction>
+  <Section tone="forest" grid class="v2-stage-top">
+    <div class="v2-wrap">
+      <StageStrip current="halls" />
+      <div class="v2-halls-top">
+        <div>
+          <StageTitle slug="halls" />
+        </div>
+        <div>
+          <StageLead slug="halls" />
+        </div>
+      </div>
+      <Rooms />
+    </div>
+  </Section>
+
+  <Section seam>
+    <div class="v2-wrap">
+      <SectionHead label="Seat numbers" title="Six ways to count a room.">
+        Pick the order your invigilators already use. Change it and the hall renumbers itself.
+      </SectionHead>
+      <Reveal>
+        <NumberedHall client:visible={{ rootMargin: "400px" }} />
+      </Reveal>
+    </div>
+  </Section>
+
+  <Section tone="ink" seam grid>
+    <div class="v2-wrap">
+      <SectionHead label="Hall groups" title="A large class stays together.">
+        Neighbouring halls form a group. When one fills, the class carries on next door, not across the campus.
+      </SectionHead>
+      <Reveal>
+        <Picture
+          className="v2-group"
+          label="Illustration: one class fills BE 1 and BE 2 and carries on into BE 3, which it shares with another course"
+        >
+          {
+            GROUP.map(({ name, note, plan }) => (
+              <div>
+                <div class="v2-walls">
+                  <RoomPlan plan={plan} />
+                </div>
+                <p>
+                  <strong>{name}</strong>
+                  <span class="v2-soft">{note}</span>
+                </p>
+              </div>
+            ))
+          }
+        </Picture>
+        <p class="v2-small v2-soft v2-sample-note">
+          {SAMPLE_NOTE}. Light seats are one class. The grey seats in BE 3 are another course.
+        </p>
+      </Reveal>
+    </div>
+  </Section>
+
+  <Section seam>
+    <div class="v2-wrap v2-duo">
+      <Reveal className="v2-tone-ink">
+        <div class="v2-shut" aria-hidden="true">
+          <Hatch size={10} />
+          <span>Closed</span>
+        </div>
+        <h2 class="v2-title">Shut a hall. Keep its details.</h2>
+        <p class="v2-lead v2-soft">
+          Under repair, or needed for something else. A closed hall takes no new plan, and is ready when you reopen it.
+        </p>
+      </Reveal>
+      <Reveal order={1} className="v2-tone-mist">
+        <div class="v2-shared" aria-hidden="true">
+          <SeatGrid columns={12} rows={5} />
+        </div>
+        <h2 class="v2-title">Small courses share.</h2>
+        <p class="v2-lead v2-soft">
+          A course with only a few students joins a hall already in use, so you do not open and staff another one.
+        </p>
+      </Reveal>
+    </div>
+  </Section>
+
+  <NextStage after="halls" />
+</Page>

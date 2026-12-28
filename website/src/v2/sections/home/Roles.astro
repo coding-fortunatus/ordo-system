@@ -1,0 +1,20 @@
+---
+import { LinkButton } from "../../components/Button";
+import { Reveal } from "../../components/Reveal";
+import Section from "../../components/Section.astro";
+import SectionHead from "../../components/SectionHead.astro";
+import { ROLES_HEAD } from "../../content/home";
+import { RoleTabs } from "./RoleTabs";
+---
+
+<Section seam>
+  <div class="v2-wrap">
+    <SectionHead label={ROLES_HEAD.label} title={ROLES_HEAD.title}>
+      {ROLES_HEAD.lead}
+      <Fragment slot="action"><LinkButton path="/demo">Book a demo</LinkButton></Fragment>
+    </SectionHead>
+    <Reveal>
+      <RoleTabs client:visible={{ rootMargin: "400px" }} />
+    </Reveal>
+  </div>
+</Section>

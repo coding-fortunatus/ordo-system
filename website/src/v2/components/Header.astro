@@ -1,0 +1,83 @@
+---
+import { MAIN_LINKS } from "../content/site";
+import { LinkButton } from "./Button";
+import Menu from "./Menu.astro";
+import { SiteLink } from "./SiteLink";
+import Wordmark from "./Wordmark.astro";
+import { currentPage } from "./currentPage";
+import type { Tone } from "./tone";
+
+interface Props {
+  /** Colour of the page's first section, which shows through at the top. */
+  tone: Tone;
+  /** The first screen has its own green button. */
+  signalAction: boolean;
+}
+
+const { tone, signalAction } = Astro.props;
+const here = Astro.url.pathname;
+---
+
+<header class={`v2-header v2-header-on-${tone}`} data-at-top={`v2-header-on-${tone}`}>
+  <div>
+    <SiteLink path="/" aria-label="Ordo" className="v2-header-logo" aria-current={currentPage(here, "/")}>
+      <Wordmark />
+    </SiteLink>
+    <nav aria-label="Main">
+      {
+        MAIN_LINKS.map((link) => (
+          <SiteLink path={link.path} className="v2-nav-link" aria-current={currentPage(here, link.path)}>
+            <span>{link.label}</span>
+          </SiteLink>
+        ))
+      }
+    </nav>
+    <div class="v2-header-end">
+      <LinkButton path="/demo" look={signalAction ? "outline" : "signal"}>Book a demo</LinkButton>
+      <button
+        type="button"
+        class="v2-burger"
+        aria-label="Open menu"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="v2-menu"
+      >
+        <b></b>
+        <b></b>
+      </button>
+    </div>
+  </div>
+</header>
+<Menu />
+
+<script>
+  import { onScroll } from "../motion/onScroll";
+
+  const header = document.querySelector<HTMLElement>(".v2-header")!;
+  const atTop = header.dataset.atTop!;
+
+  // Solid once the page has moved more than 24 pixels.
+  onScroll(() => {
+    const scrolled = window.scrollY > 24;
+    header.classList.toggle("v2-header-solid", scrolled);
+    header.classList.toggle(atTop, !scrolled);
+  });
+
+  // Outlined while a green button in the page is on screen: only one Signal
+  // action shows at a time.
+  const button = header.querySelector<HTMLElement>(".v2-btn")!;
+  const onScreen = new Set<Element>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) onScreen.add(entry.target);
+        else onScreen.delete(entry.target);
+      }
+      button.classList.toggle("v2-btn-outline", onScreen.size > 0);
+      button.classList.toggle("v2-btn-signal", onScreen.size === 0);
+    },
+    // A button under the 72 pixel header counts as gone.
+    { rootMargin: "-72px 0px 0px 0px" },
+  );
+  document.querySelectorAll("main [data-signal-action]").forEach((el) => observer.observe(el));
+</script>
