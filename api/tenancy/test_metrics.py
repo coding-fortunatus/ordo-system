@@ -450,7 +450,8 @@ class PanelTests(MetricsMixin, PlatformTestCase):
         counters.set_client(self.redis)
         self.owner = self.sign_in(self.make_admin())
         now = timezone.now()
-        with recorded_at((now - timedelta(minutes=5)).timestamp()):
+        # Far enough back that its five minute bucket is always complete.
+        with recorded_at((now - timedelta(minutes=10)).timestamp()):
             with context.for_school(self.tenant.pk):
                 for status in ("2xx", "2xx", "5xx"):
                     metrics.HTTP_REQUESTS.add(1, route="api/x/", method="GET", status_class=status)
