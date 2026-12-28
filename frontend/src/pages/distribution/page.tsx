@@ -28,6 +28,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { JobProgressDialog } from "@/components/job-progress-dialog";
+import { PlanTrack } from "@/components/plan-track";
+import { EmptyState } from "@/components/seats";
 import { ReadinessPanel } from "@/components/readiness-panel";
 import { PageHeader } from "@/components/layout/page-header";
 import { isSuperAdmin, useAuth } from "@/lib/auth";
@@ -106,6 +108,7 @@ export default function DistributionPage() {
         actions={
           isAdmin && (
             <Button
+              busy={generate.isPending}
               onClick={onGenerate}
               disabled={generate.isPending || blocked}
             >
@@ -115,6 +118,8 @@ export default function DistributionPage() {
           )
         }
       />
+
+      <PlanTrack current="distribution" />
 
       {isAdmin && <ReadinessPanel report={readiness.data} />}
 
@@ -152,6 +157,7 @@ export default function DistributionPage() {
         </Select>
         {isAdmin && slotHasData && (
           <Button
+            busy={clearSlot.isPending}
             variant="outline"
             className="ml-auto"
             onClick={onClearSlot}
@@ -228,7 +234,7 @@ export default function DistributionPage() {
                             <span className="relative h-1 w-20 overflow-hidden bg-[color:var(--border)]">
                               <span
                                 className={
-                                  "absolute inset-y-0 left-0 " +
+                                  "animate-bar-in absolute inset-y-0 left-0 " +
                                   (ratio > 1
                                     ? "bg-[color:var(--accent-red-fg)]"
                                     : ratio > 0.85
@@ -272,9 +278,9 @@ export default function DistributionPage() {
               </TableBody>
             </Table>
           ) : (
-            <p className="text-center text-muted-foreground">
-              No distributions generated yet.
-            </p>
+            <EmptyState title="No distribution yet" className="py-8">
+              Classes and their halls show here once it has been generated.
+            </EmptyState>
           )}
         </CardContent>
       </Card>

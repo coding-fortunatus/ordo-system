@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Wordmark } from "@/components/logo";
+import { SeatRoom } from "@/components/seats";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 /** Single column frame for the console's sign in and invite pages. */
@@ -39,6 +40,7 @@ export function ConsoleAuthFrame({
           <div className="mt-8">{children}</div>
         </div>
       </div>
+      <SeatRoom columns={40} rows={2} className="hidden px-6 pb-6 lg:grid" />
     </main>
   );
 }

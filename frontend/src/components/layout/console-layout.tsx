@@ -32,6 +32,7 @@ import {
   type PlatformAdmin,
 } from "@/lib/platform-auth";
 import { useTheme } from "@/lib/theme";
+import { PageEnter } from "@/components/page-enter";
 import { Logo, SeatMark } from "@/components/logo";
 import {
   DropdownMenu,
@@ -182,11 +183,19 @@ function ConsoleSidebar() {
                     <SidebarMenuButton
                       isActive={active}
                       tooltip={item.label}
-                      className="h-8 text-muted-foreground transition-colors hover:text-foreground data-active:text-foreground"
-                      render={<Link to={item.to} onClick={() => isMobile && setOpenMobile(false)} />}
+                      className="h-8 text-muted-foreground transition-colors hover:bg-transparent hover:text-foreground data-active:bg-transparent data-active:text-foreground group-data-[collapsible=icon]:data-active:bg-sidebar-accent"
+                      render={
+                        <Link
+                          to={item.to}
+                          // Which item is current is decided above: links here are prefixes of each other.
+                          activeOptions={{ exact: true }}
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => isMobile && setOpenMobile(false)}
+                        />
+                      }
                     >
                       <item.icon strokeWidth={1.5} />
-                      <span>{item.label}</span>
+                      <span className="nav-curve">{item.label}</span>
                     </SidebarMenuButton>
                     {count > 0 ? (
                       <SidebarMenuBadge
@@ -300,7 +309,9 @@ export function ConsoleLayout() {
           <span className="text-[13px] font-medium">{current ?? "Console"}</span>
         </header>
         <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
-          <Outlet />
+          <PageEnter>
+            <Outlet />
+          </PageEnter>
         </div>
       </SidebarInset>
     </SidebarProvider>

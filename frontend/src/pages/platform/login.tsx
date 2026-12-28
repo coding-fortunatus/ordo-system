@@ -137,6 +137,7 @@ function PasswordStep({
             )}
           />
           <Button
+            busy={form.formState.isSubmitting}
             type="submit"
             variant="brand"
             size="lg"
@@ -224,6 +225,7 @@ function CodeStep({
             )}
           />
           <Button
+            busy={form.formState.isSubmitting}
             type="submit"
             variant="brand"
             size="lg"

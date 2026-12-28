@@ -420,7 +420,7 @@ function PlanDialog({ plan, onClose }: { plan: PlanRow | null | undefined; onClo
               <Button type="button" variant="outline" onClick={onClose}>
                 Cancel
               </Button>
-              <Button type="submit" variant="brand" disabled={form.formState.isSubmitting}>
+              <Button busy={form.formState.isSubmitting} type="submit" variant="brand" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? "Saving…" : editing ? "Save plan" : "Create plan"}
               </Button>
             </DialogFooter>
@@ -470,7 +470,7 @@ function DeletePlanDialog({ plan, onClose }: { plan: PlanRow | null; onClose: ()
           <Button type="button" variant="outline" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="destructive" disabled={remove.isPending} onClick={onDelete}>
+          <Button busy={remove.isPending} variant="destructive" disabled={remove.isPending} onClick={onDelete}>
             {remove.isPending ? "Deleting…" : "Delete plan"}
           </Button>
         </DialogFooter>

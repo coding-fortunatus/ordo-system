@@ -102,6 +102,7 @@ export function usePublishTimetable() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["timetable"] });
       qc.invalidateQueries({ queryKey: ["system", "settings"] });
+      qc.invalidateQueries({ queryKey: ["system", "dashboard"] });
     },
   });
 }
@@ -118,6 +119,7 @@ export function useUnpublishTimetable() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["timetable"] });
       qc.invalidateQueries({ queryKey: ["system", "settings"] });
+      qc.invalidateQueries({ queryKey: ["system", "dashboard"] });
     },
   });
 }
@@ -175,7 +177,10 @@ export interface DistributionRow {
   }>;
 }
 
-export function useDistribution(params: { date?: string; period?: Period }) {
+export function useDistribution(
+  params: { date?: string; period?: Period },
+  options?: { enabled?: boolean },
+) {
   return useQuery({
     queryKey: ["distribution", params],
     queryFn: async () => {
@@ -185,6 +190,7 @@ export function useDistribution(params: { date?: string; period?: Period }) {
       }>("/distribution/", { params });
       return res.data;
     },
+    enabled: options?.enabled ?? true,
   });
 }
 
@@ -213,7 +219,10 @@ export interface AllocationRow {
   not_placed: number;
 }
 
-export function useAllocation(params: { date?: string; period?: Period }) {
+export function useAllocation(
+  params: { date?: string; period?: Period },
+  options?: { enabled?: boolean },
+) {
   return useQuery({
     queryKey: ["allocation", params],
     queryFn: async () => {
@@ -225,7 +234,7 @@ export function useAllocation(params: { date?: string; period?: Period }) {
     },
     // Without a date the API returns one row per hall per slot, so the same
     // hall repeats once for every exam day.
-    enabled: Boolean(params.date),
+    enabled: Boolean(params.date) && (options?.enabled ?? true),
   });
 }
 

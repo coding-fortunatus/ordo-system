@@ -309,8 +309,10 @@ export default function HallAllocationPage() {
                               return (
                                 <div
                                   key={seatNumber}
-                                  className="flex aspect-square flex-col items-center justify-center rounded-[4px] border p-1 transition-shadow hover:shadow-sm"
+                                  className="animate-seat-in flex aspect-square flex-col items-center justify-center rounded-[4px] border p-1 transition-shadow hover:shadow-sm"
                                   style={{
+                                    // The hall fills front to back in under a second, whatever its size.
+                                    ["--anim-delay" as string]: `${Math.round((idx / cells.length) * 700)}ms`,
                                     backgroundColor: palette?.bg,
                                     color: palette?.fg,
                                     borderColor: palette?.ring,

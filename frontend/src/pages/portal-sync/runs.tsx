@@ -22,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { SeatLoader } from "@/components/seats";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -45,7 +46,6 @@ import { PaginationFooter } from "@/components/data-table/pagination";
 import { extractErrorEnvelope } from "@/lib/api";
 import { useConfirm } from "@/lib/confirm";
 import { toast } from "@/lib/use-toast";
-import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
 import { Stat, StatGrid } from "@/components/stat";
 
@@ -114,13 +114,7 @@ export function RunStatusBadge({ status }: { status: RunStatus }) {
           : "default";
   return (
     <Badge variant={variant}>
-      <span
-        aria-hidden
-        className={cn(
-          "size-1.5 rounded-full bg-current",
-          status === "running" && "animate-pulse",
-        )}
-      />
+      {status === "running" ? <SeatLoader size="sm" /> : <span aria-hidden className="size-1.5 bg-current" />}
       {RUN_STATUS_LABELS[status]}
     </Badge>
   );
@@ -314,6 +308,7 @@ export function RunDetail({ runId, connectionId, locked, onStarted }: DetailProp
                 again.
               </p>
               <Button
+                busy={approve.isPending}
                 onClick={onApprove}
                 disabled={locked || approve.isPending}
                 title={locked ? "Locked while a timetable exists" : undefined}
@@ -575,6 +570,7 @@ function MassDeleteHeld({
           ))}
         </fieldset>
         <Button
+          busy={confirmDeletes.isPending}
           variant="destructive"
           onClick={onConfirm}
           disabled={locked || !picked.size || confirmDeletes.isPending}

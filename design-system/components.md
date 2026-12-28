@@ -19,7 +19,7 @@ Square, uppercase, `text-xs font-semibold tracking-widest`.
 | `inverse` | Background-colour fill | On dark or brand panels |
 | `link` | Underlined text | Inline |
 
-Sizes: `xs` 28, `sm` 36, `default` 40, `lg` 44, plus `icon`, `icon-xs`, `icon-sm` and `icon-lg`. Focus shows `ring-2 ring-ring/30`; disabled is 50% opacity.
+Sizes: `xs` 28, `sm` 36, `default` 40, `lg` 44, plus `icon`, `icon-xs`, `icon-sm` and `icon-lg`. Focus shows `ring-2 ring-ring/30`; disabled is 50% opacity. While its work is under way pass `busy`: the seat loader takes the place of the icon.
 
 ## Badge
 
@@ -75,12 +75,32 @@ Inverted colours (`bg-foreground text-background`), square, `text-xs px-3 py-1.5
 
 ## Skeleton
 
-`animate-pulse bg-muted`, square. A list shows 6 rows at `h-10`.
+`bg-muted`, square, with a flat band wiping across it (`.wipe-across`). A list shows 6 rows at `h-10`, each starting 90ms after the one above.
+
+## Seats ([`components/seats.tsx`](../frontend/src/components/seats.tsx))
+
+The seat motif shared with the Ordo website. Use these before inventing another loader or empty state.
+
+| Part | Use |
+|---|---|
+| `SeatLoader` | Nine seats, one lit at a time. `sm` in buttons and badges, `md` in a flow, `lg` for a page. Give it a `label` only when no words beside it say what is happening. |
+| `PageLoader` | A whole page on its way: sign in checks and redirects. |
+| `SeatProgress` | A run's progress as a hall of 60 seats filling up. The next seat is lit in the brand colour. It is full only at 100%. |
+| `EmptyState` | Hatched seats, a title and what to do next. |
+| `SeatRoom` | Decoration, on the sign in pages only. |
+
+## StageTrack and PlanTrack
+
+An ordered flow: one seat a step, joined by a line drawn as far as the work has got. Filled is done, brand colour is where things stand, hatched is not started, red is failed. `PlanTrack` is the exam plan, on the school's dashboard and on each stage's own page. Its states come only from what the server says (`lib/plan-stages.ts`): never mark a stage done on a guess. The console uses `StageTrack` for a school's setup.
+
+## BusyLine
+
+A 2px line along the top of the window, on both dashboards, while a page opens or a change is saved. It waits 150ms, so quick work shows nothing.
 
 ## Composite patterns
 
 - **PageHeader** (`components/layout/page-header.tsx`): the section chip, an H1 at 40–48px regular, a muted lead, optional meta, and actions aligned to the bottom-right. It has a hairline bottom border and `pb-8`.
-- **ListShell** (`components/data-table/list-shell.tsx`): an eyebrow (`Catalog · X`), the header and an optional toolbar. Below that is a filter row with a search field, then a 12px-radius bordered card holding the table, a skeleton or an empty state, and a pagination footer on `muted/40`.
-- **Empty state:** a centred eyebrow saying "No records", with an italic 20px muted sentence underneath.
-- **Sidebar nav:** section headings are a 6px dot plus a 10px uppercase label. Items are 13px medium. The active item gets a 2px brand bar on the left. The user block is a round avatar, a name, and the role as an eyebrow.
+- **ListShell** (`components/data-table/list-shell.tsx`): an eyebrow (`Catalog · X`), the header and an optional toolbar. Below that is a filter row with a search field, then a 12px-radius bordered card holding the table, a skeleton or an `EmptyState`, and a pagination footer on `muted/40`.
+- **Empty state:** `EmptyState`, titled "No records" in a list.
+- **Sidebar nav:** section headings are a 6px dot plus a 10px uppercase label. Items are 13px medium. The active item keeps a curved brand line under its label (`.nav-curve`) and the seat mark on the right, with no fill. Hovering draws the same line. The user block is a round avatar, a name, and the role as an eyebrow.
 - **BrandLockup:** the Ordo wordmark, a 1×20px hairline divider, then the institution logo on a white tile with `ring-1 ring-foreground/10`. See [`logo/README.md`](logo/README.md).

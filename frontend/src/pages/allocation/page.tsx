@@ -34,6 +34,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { JobProgressDialog } from "@/components/job-progress-dialog";
+import { PlanTrack } from "@/components/plan-track";
+import { EmptyState } from "@/components/seats";
 import { ReadinessPanel } from "@/components/readiness-panel";
 import { PageHeader } from "@/components/layout/page-header";
 import { isSuperAdmin, useAuth } from "@/lib/auth";
@@ -110,6 +112,7 @@ export default function AllocationPage() {
         actions={
           isAdmin && (
             <Button
+              busy={generate.isPending}
               onClick={onGenerate}
               disabled={generate.isPending || blocked}
             >
@@ -119,6 +122,8 @@ export default function AllocationPage() {
           )
         }
       />
+
+      <PlanTrack current="allocation" />
 
       {isAdmin && <ReadinessPanel report={readiness.data} />}
 
@@ -156,6 +161,7 @@ export default function AllocationPage() {
         </Select>
         {isAdmin && slotHasData && (
           <Button
+            busy={clearSlot.isPending}
             variant="outline"
             className="ml-auto"
             onClick={onClearSlot}
@@ -236,7 +242,7 @@ export default function AllocationPage() {
                             <span className="relative h-1 w-20 overflow-hidden bg-[color:var(--border)]">
                               <span
                                 className={
-                                  "absolute inset-y-0 left-0 " +
+                                  "animate-bar-in absolute inset-y-0 left-0 " +
                                   (fullyPlaced
                                     ? "bg-[color:var(--accent-green-fg)]"
                                     : "bg-foreground")
@@ -275,9 +281,9 @@ export default function AllocationPage() {
               </TableBody>
             </Table>
           ) : (
-            <p className="text-center text-muted-foreground">
-              No allocation generated yet for this slot.
-            </p>
+            <EmptyState title="No seats allocated yet" className="py-8">
+              Halls and their seats show here once allocation has been generated.
+            </EmptyState>
           )}
         </CardContent>
       </Card>

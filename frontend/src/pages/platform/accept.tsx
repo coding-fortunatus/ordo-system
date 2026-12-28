@@ -134,6 +134,7 @@ export default function AcceptAdminInvitePage() {
             )}
           />
           <Button
+            busy={form.formState.isSubmitting}
             type="submit"
             variant="brand"
             size="lg"

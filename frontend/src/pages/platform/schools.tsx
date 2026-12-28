@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Download, Loader2, MoreHorizontal, Plus } from "lucide-react";
+import { Download, MoreHorizontal, Plus } from "lucide-react";
 import {
   SCHOOL_STATUS_LABELS,
   type SchoolRow,
@@ -12,6 +12,7 @@ import {
   useRetrySchool,
   useSchools,
 } from "@/api/platform";
+import { SeatLoader } from "@/components/seats";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -57,7 +58,7 @@ const STATUS_TONES: Record<SchoolStatus, "default" | "secondary" | "destructive"
 export function SchoolStatusBadge({ status }: { status: SchoolStatus }) {
   return (
     <Badge variant={STATUS_TONES[status]}>
-      {status === "provisioning" && <Loader2 className="animate-spin" aria-hidden />}
+      {status === "provisioning" && <SeatLoader size="sm" />}
       {SCHOOL_STATUS_LABELS[status]}
     </Badge>
   );

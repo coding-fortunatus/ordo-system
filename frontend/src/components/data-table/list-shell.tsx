@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Search } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { EmptyState } from "@/components/seats";
 import { Skeleton } from "@/components/ui/skeleton";
 import { extractErrorEnvelope } from "@/lib/api";
 
@@ -80,20 +81,17 @@ export function ListShell({
         {isLoading ? (
           <div className="space-y-2 p-6">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-full" />
+              <Skeleton
+                key={i}
+                className="h-10 w-full"
+                style={{ "--anim-delay": `${i * 90}ms` } as CSSProperties}
+              />
             ))}
           </div>
         ) : isEmpty ? (
-          <div className="grid place-items-center px-6 py-20 text-center">
-            <p className="text-[12px] text-muted-foreground">
-              No records
-            </p>
-            <p className="text-[14px] mt-3 text-muted-foreground">
-              {emptyMessage}
-            </p>
-          </div>
+          <EmptyState title="No records">{emptyMessage}</EmptyState>
         ) : (
-          children
+          <div className="animate-page-in">{children}</div>
         )}
         {pagination && (
           <div className="border-t border-[color:var(--border)] bg-[color:var(--muted)]/40 px-4 py-3">

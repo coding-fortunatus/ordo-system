@@ -587,7 +587,7 @@ function HallFormDialog({
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+              <Button busy={form.formState.isSubmitting} type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting
                   ? "Saving…"
                   : isEdit

@@ -580,7 +580,7 @@ export default function ConstraintsPage() {
       </Card>
 
       <div className="flex justify-end">
-        <Button onClick={onSave} disabled={update.isPending} size="lg">
+        <Button busy={update.isPending} onClick={onSave} disabled={update.isPending} size="lg">
           {update.isPending ? "Saving…" : "Save constraints"}
         </Button>
       </div>

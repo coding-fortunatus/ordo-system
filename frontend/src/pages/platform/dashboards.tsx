@@ -168,7 +168,7 @@ function NewDashboardDialog({ open, onClose }: { open: boolean; onClose: () => v
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" variant="brand" disabled={create.isPending || !name.trim()}>
+            <Button busy={create.isPending} type="submit" variant="brand" disabled={create.isPending || !name.trim()}>
               {create.isPending ? "Creating…" : "Create dashboard"}
             </Button>
           </DialogFooter>
@@ -369,7 +369,7 @@ export function ConsoleDashboardPage({ id, search }: { id: number; search: Dashb
               <Button variant="outline" onClick={() => setDraft(null)}>
                 Cancel
               </Button>
-              <Button variant="brand" onClick={() => void save()} disabled={update.isPending}>
+              <Button busy={update.isPending} variant="brand" onClick={() => void save()} disabled={update.isPending}>
                 {update.isPending ? "Saving…" : "Save changes"}
               </Button>
             </div>

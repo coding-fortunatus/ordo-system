@@ -23,6 +23,7 @@ import {
 import { downloadAuthenticatedFile } from "@/lib/download";
 import { extractErrorEnvelope } from "@/lib/api";
 import { toast } from "@/lib/use-toast";
+import { PlanTrack } from "@/components/plan-track";
 import { PageHeader } from "@/components/layout/page-header";
 import { formatExamDate } from "@/lib/format";
 
@@ -67,6 +68,8 @@ export default function ExportsPage() {
         title="Exports"
         description="Download reports as CSV, Excel or Word. Anything tied to one exam uses the date and period you pick below."
       />
+
+      <PlanTrack current="exports" />
 
       {isAdmin && (
       <Card>

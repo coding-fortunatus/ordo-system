@@ -462,7 +462,7 @@ export default function SettingsPage() {
                 </div>
               </CardContent>
               <CardFooter className="justify-end">
-                <Button type="submit" disabled={form.formState.isSubmitting}>
+                <Button busy={form.formState.isSubmitting} type="submit" disabled={form.formState.isSubmitting}>
                   {form.formState.isSubmitting ? "Saving…" : "Save changes"}
                 </Button>
               </CardFooter>
@@ -583,6 +583,7 @@ export default function SettingsPage() {
         </CardHeader>
         <CardFooter className="justify-end">
           <Button
+            busy={reset.isPending}
             variant="destructive"
             onClick={onReset}
             disabled={reset.isPending}
