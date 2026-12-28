@@ -315,7 +315,8 @@ class ExplorerAndDashboardTests(AlertMixin, PlatformTestCase):
         self.owner_admin = self.make_admin()
         self.owner = self.sign_in(self.owner_admin)
         now = timezone.now()
-        with recorded_at((now - timedelta(minutes=5)).timestamp()):
+        # Far enough back that its five minute bucket is always complete.
+        with recorded_at((now - timedelta(minutes=10)).timestamp()):
             with context.for_school(self.tenant.pk):
                 metrics.HTTP_REQUESTS.add(3, **LABELS)
             with context.for_school(self.other.pk):
