@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 
 # Static files
+staticfiles/
 
 # Database
 db.sqlite3

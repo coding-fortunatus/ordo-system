@@ -3,7 +3,8 @@
   "gate": null,
   "additionalTools": [],
   "e2eTool": "none",
-  "testDir": "ems/tests",
+  "packageRoot": "api",
+  "testDir": "api/ems/tests",
   "filePattern": "test_*.py",
   "packageManager": "pip",
   "frontend": {

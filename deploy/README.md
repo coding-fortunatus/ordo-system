@@ -174,4 +174,4 @@ $C up -d --build
 
 - The secrets in `deploy/.env` and `deploy/.env.prod`. The essential ones are `SECRET_KEY`, `PLATFORM_TOTP_KEY` (losing it locks every admin out of 2FA) and the R2 and Cloudflare tokens. Keep a current copy of both files in a password manager, off the VPS.
 - School uploads live in Cloudinary and are not in the dump. Redis holds only queues and is not backed up.
-- `pg_dump` in the API image must match the Postgres major version: change `PG_MAJOR` in the `Dockerfile` and the `postgres` image tag together.
+- `pg_dump` in the API image must match the Postgres major version: change `PG_MAJOR` in `api/Dockerfile` and the `postgres` image tag together.
