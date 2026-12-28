@@ -12,8 +12,18 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as V2RouteImport } from './routes/v2'
 import { Route as FeaturesIndexRouteImport } from './routes/features.index'
 import { Route as FeaturesSlugRouteImport } from './routes/features.$slug'
+import { Route as V2IndexRouteImport } from './routes/v2.index'
+import { Route as V2DemoRouteImport } from './routes/v2.demo'
+import { Route as V2PricingRouteImport } from './routes/v2.pricing'
+import { Route as V2RobotsDottxtRouteImport } from './routes/v2.robots[.]txt'
+import { Route as V2SitemapDotxmlRouteImport } from './routes/v2.sitemap[.]xml'
+import { Route as V2WhyRouteImport } from './routes/v2.why'
+import { Route as V2FeaturesIndexRouteImport } from './routes/v2.features.index'
+import { Route as V2FeaturesSlugRouteImport } from './routes/v2.features.$slug'
+import { Route as V2LegalSlugRouteImport } from './routes/v2.legal.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,6 +40,11 @@ const PricingRoute = PricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const V2Route = V2RouteImport.update({
+  id: '/v2',
+  path: '/v2',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeaturesIndexRoute = FeaturesIndexRouteImport.update({
   id: '/features/',
   path: '/features/',
@@ -40,41 +55,161 @@ const FeaturesSlugRoute = FeaturesSlugRouteImport.update({
   path: '/features/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const V2IndexRoute = V2IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => V2Route,
+} as any)
+const V2DemoRoute = V2DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
+  getParentRoute: () => V2Route,
+} as any)
+const V2PricingRoute = V2PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => V2Route,
+} as any)
+const V2RobotsDottxtRoute = V2RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => V2Route,
+} as any)
+const V2SitemapDotxmlRoute = V2SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => V2Route,
+} as any)
+const V2WhyRoute = V2WhyRouteImport.update({
+  id: '/why',
+  path: '/why',
+  getParentRoute: () => V2Route,
+} as any)
+const V2FeaturesIndexRoute = V2FeaturesIndexRouteImport.update({
+  id: '/features/',
+  path: '/features/',
+  getParentRoute: () => V2Route,
+} as any)
+const V2FeaturesSlugRoute = V2FeaturesSlugRouteImport.update({
+  id: '/features/$slug',
+  path: '/features/$slug',
+  getParentRoute: () => V2Route,
+} as any)
+const V2LegalSlugRoute = V2LegalSlugRouteImport.update({
+  id: '/legal/$slug',
+  path: '/legal/$slug',
+  getParentRoute: () => V2Route,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/demo': typeof DemoRoute
   '/pricing': typeof PricingRoute
+  '/v2': typeof V2RouteWithChildren
   '/features/$slug': typeof FeaturesSlugRoute
+  '/v2/demo': typeof V2DemoRoute
+  '/v2/pricing': typeof V2PricingRoute
+  '/v2/robots.txt': typeof V2RobotsDottxtRoute
+  '/v2/sitemap.xml': typeof V2SitemapDotxmlRoute
+  '/v2/why': typeof V2WhyRoute
   '/features/': typeof FeaturesIndexRoute
+  '/v2/': typeof V2IndexRoute
+  '/v2/features/$slug': typeof V2FeaturesSlugRoute
+  '/v2/legal/$slug': typeof V2LegalSlugRoute
+  '/v2/features/': typeof V2FeaturesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/demo': typeof DemoRoute
   '/pricing': typeof PricingRoute
   '/features/$slug': typeof FeaturesSlugRoute
+  '/v2/demo': typeof V2DemoRoute
+  '/v2/pricing': typeof V2PricingRoute
+  '/v2/robots.txt': typeof V2RobotsDottxtRoute
+  '/v2/sitemap.xml': typeof V2SitemapDotxmlRoute
+  '/v2/why': typeof V2WhyRoute
   '/features': typeof FeaturesIndexRoute
+  '/v2': typeof V2IndexRoute
+  '/v2/features/$slug': typeof V2FeaturesSlugRoute
+  '/v2/legal/$slug': typeof V2LegalSlugRoute
+  '/v2/features': typeof V2FeaturesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/demo': typeof DemoRoute
   '/pricing': typeof PricingRoute
+  '/v2': typeof V2RouteWithChildren
   '/features/$slug': typeof FeaturesSlugRoute
+  '/v2/demo': typeof V2DemoRoute
+  '/v2/pricing': typeof V2PricingRoute
+  '/v2/robots.txt': typeof V2RobotsDottxtRoute
+  '/v2/sitemap.xml': typeof V2SitemapDotxmlRoute
+  '/v2/why': typeof V2WhyRoute
   '/features/': typeof FeaturesIndexRoute
+  '/v2/': typeof V2IndexRoute
+  '/v2/features/$slug': typeof V2FeaturesSlugRoute
+  '/v2/legal/$slug': typeof V2LegalSlugRoute
+  '/v2/features/': typeof V2FeaturesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/demo' | '/pricing' | '/features/$slug' | '/features/'
+  fullPaths:
+    | '/'
+    | '/demo'
+    | '/pricing'
+    | '/v2'
+    | '/features/$slug'
+    | '/v2/demo'
+    | '/v2/pricing'
+    | '/v2/robots.txt'
+    | '/v2/sitemap.xml'
+    | '/v2/why'
+    | '/features/'
+    | '/v2/'
+    | '/v2/features/$slug'
+    | '/v2/legal/$slug'
+    | '/v2/features/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/demo' | '/pricing' | '/features/$slug' | '/features'
-  id: '__root__' | '/' | '/demo' | '/pricing' | '/features/$slug' | '/features/'
+  to:
+    | '/'
+    | '/demo'
+    | '/pricing'
+    | '/features/$slug'
+    | '/v2/demo'
+    | '/v2/pricing'
+    | '/v2/robots.txt'
+    | '/v2/sitemap.xml'
+    | '/v2/why'
+    | '/features'
+    | '/v2'
+    | '/v2/features/$slug'
+    | '/v2/legal/$slug'
+    | '/v2/features'
+  id:
+    | '__root__'
+    | '/'
+    | '/demo'
+    | '/pricing'
+    | '/v2'
+    | '/features/$slug'
+    | '/v2/demo'
+    | '/v2/pricing'
+    | '/v2/robots.txt'
+    | '/v2/sitemap.xml'
+    | '/v2/why'
+    | '/features/'
+    | '/v2/'
+    | '/v2/features/$slug'
+    | '/v2/legal/$slug'
+    | '/v2/features/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DemoRoute: typeof DemoRoute
   PricingRoute: typeof PricingRoute
+  V2Route: typeof V2RouteWithChildren
   FeaturesSlugRoute: typeof FeaturesSlugRoute
   FeaturesIndexRoute: typeof FeaturesIndexRoute
 }
@@ -102,6 +237,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v2': {
+      id: '/v2'
+      path: '/v2'
+      fullPath: '/v2'
+      preLoaderRoute: typeof V2RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/features/': {
       id: '/features/'
       path: '/features'
@@ -116,13 +258,103 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeaturesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v2/': {
+      id: '/v2/'
+      path: '/'
+      fullPath: '/v2/'
+      preLoaderRoute: typeof V2IndexRouteImport
+      parentRoute: typeof V2Route
+    }
+    '/v2/demo': {
+      id: '/v2/demo'
+      path: '/demo'
+      fullPath: '/v2/demo'
+      preLoaderRoute: typeof V2DemoRouteImport
+      parentRoute: typeof V2Route
+    }
+    '/v2/pricing': {
+      id: '/v2/pricing'
+      path: '/pricing'
+      fullPath: '/v2/pricing'
+      preLoaderRoute: typeof V2PricingRouteImport
+      parentRoute: typeof V2Route
+    }
+    '/v2/robots.txt': {
+      id: '/v2/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/v2/robots.txt'
+      preLoaderRoute: typeof V2RobotsDottxtRouteImport
+      parentRoute: typeof V2Route
+    }
+    '/v2/sitemap.xml': {
+      id: '/v2/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/v2/sitemap.xml'
+      preLoaderRoute: typeof V2SitemapDotxmlRouteImport
+      parentRoute: typeof V2Route
+    }
+    '/v2/why': {
+      id: '/v2/why'
+      path: '/why'
+      fullPath: '/v2/why'
+      preLoaderRoute: typeof V2WhyRouteImport
+      parentRoute: typeof V2Route
+    }
+    '/v2/features/': {
+      id: '/v2/features/'
+      path: '/features'
+      fullPath: '/v2/features/'
+      preLoaderRoute: typeof V2FeaturesIndexRouteImport
+      parentRoute: typeof V2Route
+    }
+    '/v2/features/$slug': {
+      id: '/v2/features/$slug'
+      path: '/features/$slug'
+      fullPath: '/v2/features/$slug'
+      preLoaderRoute: typeof V2FeaturesSlugRouteImport
+      parentRoute: typeof V2Route
+    }
+    '/v2/legal/$slug': {
+      id: '/v2/legal/$slug'
+      path: '/legal/$slug'
+      fullPath: '/v2/legal/$slug'
+      preLoaderRoute: typeof V2LegalSlugRouteImport
+      parentRoute: typeof V2Route
+    }
   }
 }
+
+interface V2RouteChildren {
+  V2DemoRoute: typeof V2DemoRoute
+  V2PricingRoute: typeof V2PricingRoute
+  V2RobotsDottxtRoute: typeof V2RobotsDottxtRoute
+  V2SitemapDotxmlRoute: typeof V2SitemapDotxmlRoute
+  V2WhyRoute: typeof V2WhyRoute
+  V2IndexRoute: typeof V2IndexRoute
+  V2FeaturesSlugRoute: typeof V2FeaturesSlugRoute
+  V2LegalSlugRoute: typeof V2LegalSlugRoute
+  V2FeaturesIndexRoute: typeof V2FeaturesIndexRoute
+}
+
+const V2RouteChildren: V2RouteChildren = {
+  V2DemoRoute: V2DemoRoute,
+  V2PricingRoute: V2PricingRoute,
+  V2RobotsDottxtRoute: V2RobotsDottxtRoute,
+  V2SitemapDotxmlRoute: V2SitemapDotxmlRoute,
+  V2WhyRoute: V2WhyRoute,
+  V2IndexRoute: V2IndexRoute,
+  V2FeaturesSlugRoute: V2FeaturesSlugRoute,
+  V2LegalSlugRoute: V2LegalSlugRoute,
+  V2FeaturesIndexRoute: V2FeaturesIndexRoute,
+}
+
+const V2RouteWithChildren = V2Route._addFileChildren(V2RouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DemoRoute: DemoRoute,
   PricingRoute: PricingRoute,
+  V2Route: V2RouteWithChildren,
   FeaturesSlugRoute: FeaturesSlugRoute,
   FeaturesIndexRoute: FeaturesIndexRoute,
 }

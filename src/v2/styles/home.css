@@ -1,0 +1,831 @@
+/* Home, section by section. */
+
+/* --------------------------------------------------------------- opening */
+
+/* Standing still: heading, window, then the statement, one after another.
+   This is also what a visitor who asks for less movement gets. */
+.v2-hero-stage {
+  position: relative;
+}
+
+.v2-hero-copy {
+  position: relative;
+  padding-top: 15svh;
+  text-align: center;
+}
+
+.v2-hero-copy .v2-lead {
+  max-width: 600px;
+  margin: 24px auto 32px;
+  padding-inline: var(--m);
+  text-wrap: balance;
+}
+
+.v2-hero-copy .v2-display {
+  padding-inline: var(--m);
+}
+
+.v2-hero-window {
+  position: relative;
+  width: min(1120px, 100% - 2 * var(--m));
+  height: min(660px, 74svh);
+  min-height: 480px;
+  margin: 72px auto;
+}
+
+.v2-hero-window > div {
+  height: 100%;
+}
+
+.v2-hero-file {
+  position: absolute;
+  display: none;
+}
+
+.v2-hero-file:nth-of-type(1) {
+  top: 18svh;
+  left: 9vw;
+}
+
+.v2-hero-file:nth-of-type(2) {
+  top: 16svh;
+  right: 6vw;
+}
+
+.v2-hero-file:nth-of-type(3) {
+  top: 48svh;
+  left: 6vw;
+}
+
+.v2-hero-file:nth-of-type(4) {
+  top: 53svh;
+  right: 6vw;
+}
+
+@media (min-width: 1100px) {
+  .v2-hero-file {
+    display: block;
+  }
+}
+
+.v2-file {
+  width: 176px;
+  padding: 12px;
+  border: 1px solid var(--mute);
+  background: var(--panel);
+  color: var(--bone);
+  font-size: 12px;
+}
+
+.v2-file > i {
+  display: block;
+  height: 6px;
+  margin-top: 8px;
+  background: var(--hair-d);
+}
+
+.v2-file > i:last-child {
+  width: 60%;
+}
+
+.v2-hero-statement {
+  display: grid;
+  place-items: center;
+  padding-block: var(--sec);
+  text-align: center;
+}
+
+.v2-hero-statement h2 {
+  font-size: min(var(--t-xl), 12.2vw);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+
+@media (min-width: 640px) {
+  .v2-phone-break {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .v2-hero-window {
+    height: min(58svh, 640px);
+  }
+}
+
+@media (max-width: 639px) {
+  .v2-hero-copy {
+    padding-top: 13svh;
+  }
+
+  .v2-hero-copy br {
+    display: none;
+  }
+
+  .v2-hero-statement h2 {
+    font-size: 15vw;
+  }
+}
+
+.v2-hero-status,
+.v2-hero-seat {
+  display: none;
+}
+
+/* Pinned and driven by scrolling: motion/scenes.ts. Same condition as
+   SCENE_QUERIES.hero, plus scripts being available. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 600px) and (scripting: enabled) {
+  .v2-hero {
+    height: 560svh;
+  }
+
+  .v2-hero-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .v2-hero-copy {
+    position: absolute;
+    inset: 15svh 0 auto;
+    padding-top: 0;
+  }
+
+  .v2-hero-window {
+    position: absolute;
+    top: 62svh;
+    left: 0;
+    right: 0;
+    min-height: 0;
+    margin-block: 0;
+    transform: scale(0.94);
+    transform-origin: 50% 0;
+  }
+
+  .v2-hero [data-hero-progress] {
+    transform: scaleX(0);
+  }
+
+  .v2-hero-seat {
+    position: absolute;
+    display: block;
+    width: 0;
+    height: 0;
+    background: var(--signal);
+  }
+
+  .v2-hero-statement {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    visibility: hidden;
+  }
+
+  @media (max-width: 1023px) {
+    .v2-hero-window {
+      top: 56svh;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .v2-hero-copy {
+      top: 13svh;
+    }
+  }
+}
+
+/* The opening, about three seconds (one on phones), once a visit. Without the attribute
+   everything above is already in its finished place. */
+[data-v2-intro="play"] .v2-hero-copy > div {
+  animation: v2-intro-rise 0.75s var(--e-out) 2.45s backwards;
+}
+
+[data-v2-intro="play"] .v2-hero-window > div {
+  animation: v2-intro-window 0.85s var(--e-out) 2.25s backwards;
+}
+
+[data-v2-intro="play"] .v2-hero-status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  width: 300px;
+  transform: translate(-50%, -50%);
+  animation: v2-intro-status 2.25s linear both;
+}
+
+.v2-hero-status li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 36px;
+  font-size: 20px;
+  opacity: 0.2;
+  animation:
+    v2-intro-line-on 1ms linear calc(var(--order) * 0.65s) forwards,
+    v2-intro-line-off 1ms linear calc((var(--order) + 1) * 0.65s) forwards;
+}
+
+.v2-hero-status li:last-child {
+  animation: v2-intro-line-on 1ms linear calc(var(--order) * 0.65s) forwards;
+}
+
+.v2-hero-status li::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+}
+
+[data-v2-intro="play"] .v2-file {
+  animation:
+    v2-intro-fade 0.63s var(--e-out) calc(0.12s + var(--order) * 0.13s) backwards,
+    v2-intro-snap 2.25s var(--e-move) both;
+}
+
+/* Too narrow to keep the files beside the heading: they show, then go. */
+@media (max-width: 1099px) {
+  [data-v2-intro="play"] .v2-hero-file {
+    display: block;
+    animation: v2-intro-leave 0.35s linear 2.25s forwards;
+  }
+}
+
+/* Phones get a short opening, so the heading is there at once. */
+@media (max-width: 767px) {
+  [data-v2-intro="play"] :is(.v2-hero-file, .v2-hero-status) {
+    display: none;
+  }
+
+  [data-v2-intro="play"] .v2-hero-copy > div {
+    animation-duration: 0.6s;
+    animation-delay: 0s;
+  }
+
+  [data-v2-intro="play"] .v2-hero-window > div {
+    animation-delay: 0.1s;
+  }
+}
+
+@keyframes v2-intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes v2-intro-window {
+  from {
+    transform: translateY(50svh);
+  }
+}
+
+@keyframes v2-intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes v2-intro-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes v2-intro-line-on {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes v2-intro-line-off {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@keyframes v2-intro-status {
+  0%,
+  4% {
+    opacity: 0;
+  }
+  13%,
+  91% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Off the grid until 1.75 s, then on it. */
+@keyframes v2-intro-snap {
+  0%,
+  77.8% {
+    transform: translate(var(--off-x), var(--off-y));
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------- why */
+
+.v2-clash {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.v2-clash p {
+  height: 64px;
+  padding: 9px;
+}
+
+.v2-clash p:first-child {
+  background: #fff;
+}
+
+/* ------------------------------------------------------------- documents */
+
+.v2-sheets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 64px var(--gut);
+}
+
+.v2-sheets > :first-child {
+  grid-column: 1 / -1;
+}
+
+.v2-sheets .v2-frame > div {
+  height: 340px;
+  padding: 48px 48px 0;
+  overflow: hidden;
+}
+
+.v2-sheets > :first-child .v2-frame > div {
+  height: 470px;
+}
+
+.v2-sheets .v2-paper {
+  height: 100%;
+}
+
+.v2-sheets .v2-paper .v2-small {
+  margin-block: 6px 24px;
+}
+
+.v2-sheets > :not(:first-child) .v2-paper .v2-small {
+  margin-bottom: 12px;
+}
+
+.v2-sheets figcaption {
+  max-width: 656px;
+  margin-top: 20px;
+  padding-inline: 8px;
+}
+
+.v2-sheets strong {
+  font-weight: 600;
+}
+
+@media (max-width: 1023px) {
+  .v2-sheets .v2-frame > div {
+    padding: 32px 32px 0;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .v2-sheets > :not(:first-child) .v2-frame > div {
+    padding: 24px 20px 0;
+  }
+
+  .v2-sheets > :not(:first-child) .v2-paper {
+    padding: 20px 14px;
+  }
+}
+
+@media (max-width: 767px) {
+  .v2-sheets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v2-sheets > :nth-child(n) .v2-frame > div {
+    height: 360px;
+    padding: 20px 16px 0;
+  }
+}
+
+/* ------------------------------------------------------------------ hall */
+
+.v2-hall {
+  position: relative;
+}
+
+.v2-hall-stage {
+  position: relative;
+  padding-block: var(--sec);
+}
+
+.v2-hall-stage > .v2-wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 470px) minmax(0, 560px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 48px;
+}
+
+.v2-hall-copy .v2-title {
+  margin-block: 24px;
+}
+
+.v2-hall-copy .v2-btn {
+  margin-top: 32px;
+}
+
+.v2-hall-picture {
+  perspective: 1600px;
+}
+
+.v2-hallplan > div {
+  position: relative;
+}
+
+.v2-hallplan-floor {
+  display: grid;
+  grid-template-columns: repeat(14, 1fr);
+  gap: 9px;
+}
+
+.v2-hallplan-floor > i {
+  aspect-ratio: 1;
+}
+
+.v2-place {
+  border: 1px solid var(--hair-d);
+}
+
+.v2-place > b {
+  display: block;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  margin: -1px;
+  opacity: 0.45;
+}
+
+.v2-place-0 {
+  background: var(--bone);
+}
+
+.v2-place-1 {
+  background: var(--mute-d);
+}
+
+.v2-place-2 {
+  background: var(--mute);
+}
+
+.v2-place-3 {
+  background: var(--hair-d);
+}
+
+.v2-place > .v2-place-signal {
+  background: var(--signal);
+  opacity: 1;
+}
+
+.v2-hallplan-tag {
+  position: absolute;
+  top: 63%;
+  right: 0;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.v2-hallplan-tag strong {
+  font-weight: 600;
+}
+
+.v2-hall-picture > .v2-small {
+  margin-top: 16px;
+}
+
+@media (max-width: 1199px) {
+  .v2-hall-stage > .v2-wrap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .v2-hallplan-floor {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .v2-hall-stage > .v2-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v2-hall-picture {
+    width: min(560px, 100%);
+    margin-inline: auto;
+  }
+
+  .v2-hall-copy {
+    max-width: 470px;
+  }
+
+  .v2-hallplan-floor {
+    gap: 5px;
+  }
+}
+
+/* Pinned: SCENE_QUERIES.hall. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 640px) and (scripting: enabled) {
+  .v2-hall {
+    height: 300svh;
+  }
+
+  .v2-hall-stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    height: 100svh;
+    padding-block: var(--header) 0;
+    overflow: hidden;
+  }
+
+  /* Clear of the hall's corner as it turns. */
+  .v2-hall-picture > .v2-small {
+    margin-top: 40px;
+  }
+
+  .v2-hallplan-floor {
+    transform: rotateX(var(--tip, 0deg)) rotateZ(var(--turn, 0deg)) scale(var(--size, 1));
+  }
+
+  @media (max-width: 1023px) {
+    .v2-hall-stage {
+      padding-block: calc(var(--header) + 32px) 20px;
+    }
+
+    .v2-hall-stage > .v2-wrap {
+      gap: 32px;
+    }
+
+    /* Leave room for the words above on a short screen. */
+    .v2-hall-picture {
+      width: min(560px, 100%, (100svh - 494px) * 1.4);
+    }
+  }
+
+  @media (max-width: 1023px) and (max-height: 760px) {
+    .v2-hall-stage {
+      padding-block: calc(var(--header) + 12px) 12px;
+    }
+
+    .v2-hall-stage > .v2-wrap {
+      gap: 24px;
+    }
+
+    .v2-hall-copy .v2-btn {
+      margin-top: 20px;
+    }
+
+    .v2-hall-picture > .v2-small {
+      margin-top: 16px;
+    }
+  }
+}
+
+/* ----------------------------------------------------------------- quote */
+
+.v2-quote {
+  margin-top: 88px;
+  padding: 56px;
+}
+
+.v2-stamp {
+  display: inline-block;
+  padding: 8px 12px;
+  border: 1.5px dashed currentColor;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.v2-quote blockquote {
+  max-width: 980px;
+  margin: 32px 0 48px;
+  font-size: 36px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.v2-quote figcaption {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.v2-quote strong {
+  font-weight: 600;
+}
+
+.v2-logo-space {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-content: center;
+  width: 72px;
+  height: 72px;
+  border: 1px solid var(--soft);
+  color: var(--soft);
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+@media (max-width: 1023px) {
+  .v2-quote {
+    padding: 40px;
+  }
+
+  .v2-quote blockquote {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 767px) {
+  .v2-quote {
+    margin-top: 56px;
+    padding: 28px 20px;
+  }
+
+  .v2-quote blockquote {
+    margin: 24px 0 32px;
+    font-size: 22px;
+  }
+}
+
+/* ---------------------------------------------------------------- traits */
+
+.v2-traits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px var(--gut);
+}
+
+.v2-drawing {
+  display: grid;
+  place-items: center;
+  height: 300px;
+  margin-bottom: 24px;
+}
+
+.v2-drawing svg {
+  width: 74%;
+  height: 74%;
+}
+
+.v2-drawing path {
+  fill: var(--panel);
+  stroke: var(--bone);
+  stroke-width: 1.5;
+}
+
+.v2-drawing .v2-drawing-seat {
+  fill: var(--signal);
+  stroke: none;
+}
+
+/* The lines draw themselves once, when the drawing arrives. */
+.v2-reveal[data-v2-reveal] .v2-drawing path {
+  stroke-dasharray: 1;
+}
+
+.v2-reveal[data-v2-reveal="waiting"] .v2-drawing path {
+  stroke-dashoffset: 1;
+}
+
+.v2-reveal[data-v2-reveal="waiting"] .v2-drawing .v2-drawing-seat {
+  opacity: 0;
+}
+
+.v2-reveal[data-v2-reveal="shown"] .v2-drawing path {
+  transition:
+    stroke-dashoffset 1.2s var(--e-move) calc(var(--order) * 70ms + 200ms),
+    opacity var(--d3) var(--e-out) calc(var(--order) * 70ms + 1.2s);
+}
+
+.v2-traits .v2-subtitle + p {
+  margin-top: 8px;
+}
+
+@media (max-width: 767px) {
+  .v2-traits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------ going live */
+
+.v2-golive {
+  position: relative;
+}
+
+.v2-golive-stage {
+  padding-block: var(--sec);
+}
+
+.v2-golive .v2-head {
+  margin-bottom: 48px;
+}
+
+.v2-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.v2-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 280px;
+  margin-top: 24px;
+  padding: 28px;
+}
+
+.v2-step::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 72px;
+  height: 17px;
+  background: var(--tone);
+}
+
+.v2-step .v2-label {
+  color: var(--eyebrow);
+}
+
+.v2-step .v2-subtitle {
+  margin-block: auto 8px;
+}
+
+.v2-step .v2-soft {
+  min-height: 80px;
+}
+
+@media (max-width: 1023px) {
+  .v2-steps {
+    display: flex;
+    margin-right: calc(-1 * var(--m));
+    padding-right: var(--m);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .v2-step {
+    flex: 0 0 280px;
+    scroll-snap-align: start;
+  }
+}
+
+/* Pinned: SCENE_QUERIES.stepBack. The next section slides over the last
+   screen of this one. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 700px) and (scripting: enabled) {
+  .v2-golive {
+    height: 300svh;
+  }
+
+  .v2-golive-floor {
+    height: 100%;
+    background: var(--ink);
+  }
+
+  .v2-golive-stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    height: 100svh;
+    padding-block: var(--header) 0;
+    transform-origin: 50% 0;
+  }
+
+  .v2-over-golive {
+    margin-top: -100svh;
+  }
+}
