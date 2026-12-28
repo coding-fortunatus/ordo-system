@@ -26,7 +26,8 @@ The documentation reflects the behavior and configuration found in the current r
 
 | Path | Purpose |
 | --- | --- |
-| `frontend/` | Dashboard web application (apex domain). The marketing site lives in a separate repo, `ordo-site`. |
+| `frontend/` | Dashboard web application (apex domain). |
+| `website/` | Marketing site, deployed on Vercel. See `website/README.md`. |
 | `api/` | Django API: `ems/` (examination management), `tenancy/` (schools, console, observability) and `core/` (configuration). `api/scripts/` holds the benchmarks and load tests. |
 | `deploy/` | Production on the VPS. Start with `deploy/README.md`. |
 | `design-system/` | Ordo's visual language, taken from the dashboard. |
@@ -57,17 +58,19 @@ run `python manage.py ensure_public_domains`. Run it again after changing
 `PLATFORM_BASE_DOMAIN` or `PLATFORM_CONSOLE_SUBDOMAIN`, keeping frontend and
 backend host settings consistent.
 
-Install the frontend with `pnpm install` in `frontend/`, then start Django, the
-background worker and scheduler, and the frontend together with `./dev.sh`, or
-each in its own terminal:
+Run `pnpm install` in both `frontend/` and `website/`, then start Django, the
+background worker and scheduler, the dashboard and the website together with
+`./dev.sh`, or each in its own terminal:
 
 ```sh
 cd api && python manage.py runserver
 cd api && python manage.py celery all
 cd frontend && pnpm dev
+cd website && pnpm dev
 ```
 
-Open `http://console.localhost:3000` for platform administration. Platform admins
+Open `http://console.localhost:3000` for platform administration
+and `http://localhost:3001` for the website. Platform admins
 are separate from school user accounts.
 
 The local Celery command uses `solo` on macOS and Windows because Celery 5.3's

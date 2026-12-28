@@ -1,0 +1,349 @@
+/* Product pictures, drawn in code. They take their colours from the tone
+   around them, so each one works on light and dark. */
+
+.v2-small {
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+
+.v2-tone-panel {
+  --tone: var(--panel);
+  --on-tone: var(--bone);
+  --soft: var(--mute-d);
+  --line: var(--hair-d);
+  background: var(--tone);
+  color: var(--on-tone);
+}
+
+.v2-paper {
+  padding: 28px 32px;
+}
+
+.v2-sample-note {
+  margin-top: 20px;
+}
+
+/* ---------------------------------------------------------------- tables */
+
+.v2-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+.v2-table th {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--on-tone);
+  color: var(--soft);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.v2-table td {
+  height: 39px;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* ------------------------------------------------------------------ week */
+
+.v2-week {
+  --cell: 64px;
+  display: grid;
+  grid-template-columns: 36px repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.v2-week > b {
+  align-self: center;
+  color: var(--soft);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.v2-week-cell {
+  position: relative;
+  height: var(--cell);
+  overflow: hidden;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+
+.v2-week-paper {
+  position: absolute;
+  inset: 0;
+  padding: 9px;
+  background: var(--on-tone);
+  color: var(--tone);
+  transform-origin: 0 0;
+}
+
+.v2-week-cbe {
+  background: var(--line);
+  color: var(--on-tone);
+}
+
+.v2-hatch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--line);
+}
+
+@media (max-width: 639px) {
+  .v2-week {
+    grid-template-columns: 28px repeat(4, minmax(0, 1fr));
+    font-size: 11px;
+  }
+
+  .v2-week-paper {
+    padding: 6px;
+  }
+
+  .v2-week > b:nth-child(6),
+  .v2-week > b:nth-child(7),
+  .v2-week > :nth-child(7n + 13),
+  .v2-week > :nth-child(7n + 14) {
+    display: none;
+  }
+}
+
+/* ----------------------------------------------------------------- seats */
+
+.v2-seats {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.v2-seat-0 {
+  fill: var(--on-tone);
+}
+
+.v2-seat-1 {
+  fill: var(--mute);
+}
+
+.v2-seat-2 {
+  fill: var(--line);
+}
+
+.v2-seat-3 {
+  fill: none;
+  stroke: var(--mute);
+}
+
+.v2-seat-signal {
+  fill: var(--signal);
+}
+
+/* ------------------------------------------------------------ hall bars */
+
+.v2-bars li {
+  display: grid;
+  grid-template-columns: 130px 1fr 74px;
+  align-items: center;
+  gap: 14px;
+  padding-block: 11px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.v2-bars i {
+  height: 12px;
+  background: var(--mist);
+}
+
+.v2-bars b {
+  display: block;
+  height: 100%;
+  background: var(--on-tone);
+}
+
+/* -------------------------------------------------------- product window */
+
+.v2-window {
+  width: 100%;
+  height: 100%;
+}
+
+.v2-window > div {
+  display: grid;
+  grid-template: 56px minmax(0, 1fr) / minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.v2-window-stages {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: 32px;
+  padding-inline: 20px;
+  font-size: 14px;
+}
+
+.v2-window-note {
+  grid-area: 1 / 2;
+  align-self: center;
+  padding-inline: 20px;
+}
+
+.v2-window-stages li {
+  position: relative;
+  padding-left: 24px;
+  color: var(--soft);
+}
+
+.v2-window-stages li::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 7px);
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--mute);
+  transition:
+    background-color var(--d2) var(--e-out),
+    border-color var(--d2) var(--e-out);
+}
+
+.v2-window-stages [data-state] {
+  color: var(--ink);
+}
+
+.v2-window-stages [data-state="done"]::before {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.v2-window-stages [data-state="now"]::before {
+  border-color: var(--signal);
+  background: var(--signal);
+}
+
+.v2-window-main {
+  position: relative;
+  grid-area: 2 / 1 / auto / -1;
+  overflow: hidden;
+}
+
+.v2-window-progress {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--line);
+}
+
+.v2-window-progress > b {
+  display: block;
+  height: 100%;
+  background: var(--on-tone);
+  transform-origin: 0 0;
+}
+
+/* Later screens lie over earlier ones and are wiped in from the left. */
+.v2-window-main picture {
+  position: absolute;
+  inset: 2px 0 0;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--d4) var(--e-move);
+}
+
+.v2-window-main picture[data-state] {
+  clip-path: inset(0);
+}
+
+.v2-window-main img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+.v2-progress {
+  height: 4px;
+  margin-block: 12px 28px;
+  background: var(--line);
+}
+
+.v2-progress > b {
+  display: block;
+  height: 100%;
+  background: var(--on-tone);
+  transform-origin: 0 0;
+}
+
+@media (max-width: 1023px) {
+  .v2-paper {
+    padding: 24px;
+  }
+
+  .v2-paper .v2-table :is(th, td) {
+    padding-inline: 4px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 359px) {
+  .v2-paper .v2-table {
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .v2-paper .v2-table th {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .v2-wide-only {
+    display: none;
+  }
+
+  .v2-paper {
+    padding: 20px 16px;
+  }
+
+  /* Phones: the note on top, the stages under the screen. */
+  .v2-window > div {
+    grid-template: 40px minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+
+  .v2-window-note {
+    grid-area: 1 / 1;
+    padding-inline: 16px;
+  }
+
+  .v2-window-stages {
+    grid-area: 3 / 1;
+    justify-content: space-between;
+    gap: 0;
+    padding: 12px 16px;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+  }
+
+  .v2-window-stages li {
+    padding: 20px 0 0;
+  }
+
+  .v2-window-stages li::before {
+    top: 0;
+  }
+
+  .v2-bars li {
+    grid-template-columns: 92px 1fr 60px;
+    font-size: 13px;
+  }
+}
