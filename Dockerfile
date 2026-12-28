@@ -39,9 +39,12 @@ ENV ORDO_RELEASE=${ORDO_RELEASE}
 COPY . .
 
 # Materialize STATIC_ROOT inside the image. Failing fast here catches a
-# broken build at image-build time, not runtime.
+# broken build at image-build time, not runtime. Settings need a DATABASE_URL
+# to load; collectstatic never connects to it.
 RUN mkdir -p staticfiles media \
-    && SECRET_KEY=build-time DEBUG=False python manage.py collectstatic --no-input
+    && SECRET_KEY=build-time DEBUG=False \
+       DATABASE_URL=postgres://build:build@localhost/build \
+       python manage.py collectstatic --no-input
 
 RUN chmod +x docker-entrypoint.sh
 
