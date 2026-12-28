@@ -1,58 +1,59 @@
-import type { ReactNode } from "react";
-import { Wordmark } from "../components/Wordmark";
-import { HallBars } from "./HallBars";
 import { Picture } from "./Picture";
-import { AttendanceTable, RecordsTable } from "./SampleTable";
-import { SeatGrid } from "./SeatGrid";
-import { WeekGrid } from "./WeekGrid";
 import { SAMPLE_NOTE } from "./samples";
 
-const STAGES: Array<{ name: string; title: string; picture: ReactNode }> = [
-  { name: "Records", title: "Prepare the records", picture: <RecordsTable /> },
-  { name: "Timetable", title: "Generate the timetable", picture: <WeekGrid /> },
-  { name: "Halls", title: "Assign classes to halls", picture: <HallBars /> },
-  { name: "Seats", title: "Give each student a seat", picture: <SeatGrid columns={18} rows={11} signal={[11, 6]} /> },
-  { name: "Documents", title: "Publish and print", picture: <AttendanceTable rows={9} /> },
+/*
+ * Pictures of the real Ordo dashboard, taken with made-up data. A picture's
+ * file name is its stage and its width in pixels. Take them again whenever
+ * those pages of the dashboard change.
+ */
+const FILES = import.meta.glob<string>("../assets/screens/*.webp", { eager: true, query: "?url", import: "default" });
+const file = (screen: string, width: number) => FILES[`../assets/screens/${screen}-${width}.webp`];
+
+const STAGES = [
+  { name: "Records", screen: "records" },
+  { name: "Timetable", screen: "timetable" },
+  { name: "Halls", screen: "halls" },
+  { name: "Seats", screen: "seats" },
+  { name: "Documents", screen: "documents" },
 ];
 
 export const STAGE_COUNT = STAGES.length;
 
-/** The Ordo workspace. `stage` runs from 0 to 4. */
+/** The Ordo dashboard. `stage` runs from 0 to 4; each screen wipes over the last. */
 export function ProductWindow({ stage }: { stage: number }) {
   const state = (i: number) => (i < stage ? "done" : i === stage ? "now" : undefined);
   return (
-    <Picture className="v2-window v2-tone-bone" label="Illustration of the Ordo workspace moving through five stages">
-      <div className="v2-window-bar">
-        <Wordmark />
-        <span className="v2-small v2-soft">{SAMPLE_NOTE}</span>
-      </div>
-      <ul className="v2-window-side">
+    <Picture
+      className="v2-window v2-tone-bone"
+      label="The Ordo dashboard with sample data, moving through five stages: records, timetable, halls, seats and documents"
+    >
+      <p className="v2-window-note v2-small v2-soft">{SAMPLE_NOTE}</p>
+      <ol className="v2-window-stages">
         {STAGES.map(({ name }, i) => (
           <li key={name} data-state={state(i)}>
             {name}
           </li>
         ))}
-      </ul>
+      </ol>
       <div className="v2-window-main">
-        {STAGES.map(({ name, title, picture }, i) => (
-          <div key={name} className="v2-window-pane" data-state={state(i)}>
-            <p className="v2-subtitle">{title}</p>
-            {picture}
-          </div>
-        ))}
-      </div>
-      <div className="v2-window-rail">
-        <p className="v2-label">One plan</p>
-        <div className="v2-progress">
+        <div className="v2-window-progress">
           <b data-hero-progress />
         </div>
-        <ol>
-          {STAGES.map(({ name }, i) => (
-            <li key={name} data-state={state(i)}>
-              {name}
-            </li>
-          ))}
-        </ol>
+        {STAGES.map(({ name, screen }, i) => (
+          <picture key={name} data-state={state(i)}>
+            <source media="(max-width: 639px)" srcSet={file(screen, 780)} />
+            <img
+              src={file(screen, 1280)}
+              srcSet={`${file(screen, 1280)} 1280w, ${file(screen, 2240)} 2240w`}
+              sizes="(max-width: 1200px) 100vw, 1120px"
+              width={1280}
+              height={760}
+              alt=""
+              decoding="async"
+              fetchPriority={i === 0 ? undefined : "low"}
+            />
+          </picture>
+        ))}
       </div>
     </Picture>
   );
