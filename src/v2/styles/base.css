@@ -532,51 +532,33 @@
   outline-color: var(--on-tone);
 }
 
-/* Pointing at a link turns it into an eyebrow: the square slides in and the
-   word makes room. The link keeps its width, so its neighbours stay put. */
-.v2-nav-link {
-  --square: 8px;
-  --make-room: 8px;
-  position: relative;
-}
-
+/* Pointing at a link draws a curved line under the word, shaped like an
+   eyebrow. It takes no room, so nothing beside it moves. */
 .v2-nav-link > span {
+  position: relative;
   display: inline-block;
-  transition: transform var(--d2) var(--e-out);
 }
 
-.v2-nav-link::before {
+.v2-nav-link > span::after {
   content: "";
   position: absolute;
-  top: calc(50% - var(--square) / 2);
-  left: 8px;
-  width: var(--square);
-  height: var(--square);
+  top: calc(100% - 1px);
+  left: 0;
+  width: 100%;
+  height: 8px;
   background: var(--eyebrow);
-  opacity: 0;
-  transform: translateX(-16px) scale(0);
-  transition:
-    opacity var(--d1) linear,
-    transform var(--d2) var(--e-out);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10C22 1 62-2 100 7 64 3 28 5 0 10Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--d3) var(--e-out);
 }
 
-.v2-nav-link:not([aria-current="page"]):focus-visible > span {
-  transform: translateX(var(--make-room));
-}
-
-.v2-nav-link:not([aria-current="page"]):focus-visible::before {
-  opacity: 1;
-  transform: none;
+.v2-nav-link:not([aria-current="page"]):focus-visible > span::after {
+  clip-path: inset(0);
 }
 
 @media (hover: hover) {
-  .v2-nav-link:not([aria-current="page"]):hover > span {
-    transform: translateX(var(--make-room));
-  }
-
-  .v2-nav-link:not([aria-current="page"]):hover::before {
-    opacity: 1;
-    transform: none;
+  .v2-nav-link:not([aria-current="page"]):hover > span::after {
+    clip-path: inset(0);
   }
 }
 
@@ -693,13 +675,9 @@ html:has(.v2-menu[open]) {
   transform: rotate(-45deg);
 }
 
-.v2-menu .v2-nav-link {
-  --square: 14px;
-  --make-room: 30px;
-}
-
-.v2-menu .v2-nav-link::before {
-  left: 0;
+.v2-menu .v2-nav-link > span::after {
+  top: calc(100% - 4px);
+  height: 12px;
 }
 
 .v2-menu nav a {
