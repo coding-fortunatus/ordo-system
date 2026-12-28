@@ -88,5 +88,9 @@ export const STUDENT_RANGES = PLAN_OFFERS.map((plan, i) => {
 
 export const PRICING_TITLE = "One price, set by the size of your institution.";
 
+/** Setup is what the onboarding fee pays for, so the page never calls it included. */
+export const PRICING_LEAD =
+  "Pay by session, by semester or by the exam day. The one-time onboarding fee covers setup with our team.";
+
 export const PRICING_SMALL_PRINT =
   "Prices exclude 7.5% VAT. Day-by-day licences have a minimum of 10 days per period. The signed order form sets what each school receives.";

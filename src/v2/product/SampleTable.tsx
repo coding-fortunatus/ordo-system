@@ -6,10 +6,12 @@ interface SampleTableProps {
   rows: ReactNode[][];
   /** Columns left out on phones, counted from 0. */
   wideOnly?: number[];
+  /** One last row, right across the sheet. */
+  foot?: string;
 }
 
 /** The plain table every printed sheet and list picture is drawn with. */
-export function SampleTable({ head, rows, wideOnly = [] }: SampleTableProps) {
+export function SampleTable({ head, rows, wideOnly = [], foot }: SampleTableProps) {
   const cell = (i: number) => (wideOnly.includes(i) ? "v2-wide-only" : undefined);
   return (
     <table className="v2-table">
@@ -32,6 +34,11 @@ export function SampleTable({ head, rows, wideOnly = [] }: SampleTableProps) {
             ))}
           </tr>
         ))}
+        {foot && (
+          <tr className="v2-table-foot">
+            <td colSpan={head.length}>{foot}</td>
+          </tr>
+        )}
       </tbody>
     </table>
   );

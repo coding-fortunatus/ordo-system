@@ -12,6 +12,9 @@ export const SOCIAL_LINKS = [
   { label: "X", href: "https://x.com/ordoems" },
 ] as const;
 
+/** The same name on Instagram and X. */
+export const SOCIAL_NAME = "@ordoems";
+
 export interface PageLink {
   label: string;
   path: string;
