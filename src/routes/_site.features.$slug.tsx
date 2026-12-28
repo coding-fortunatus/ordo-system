@@ -17,7 +17,7 @@ const PAGES: Record<ModuleSlug, ComponentType> = {
   documents: Documents,
 };
 
-export const Route = createFileRoute("/v2/features/$slug")({
+export const Route = createFileRoute("/_site/features/$slug")({
   loader: ({ params: { slug } }): ModuleSlug => {
     if (!isModuleSlug(slug)) throw notFound();
     return slug;

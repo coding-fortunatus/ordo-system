@@ -10,13 +10,13 @@ function Site({ children }: { children: ReactNode }) {
   return <div data-site="v2">{children}</div>;
 }
 
-/** The redesigned site, served beside the current one until the switch-over. */
-export const Route = createFileRoute("/v2")({
+/** Frame, styles and error pages shared by every page of the site. */
+export const Route = createFileRoute("/_site")({
   head: () => {
     // Stands for the pages with no words of their own, such as not found.
     const { meta } = pageHead("Ordo | Examination planning, from timetable to seat", HERO.lead);
     return {
-      meta: [...meta, { name: "robots", content: "noindex, nofollow" }, ...SHARING_META],
+      meta: [...meta, ...SHARING_META],
       links: [{ rel: "stylesheet", href: styles }],
     };
   },

@@ -4,7 +4,7 @@ import { readDemoKind } from "@/v2/content/demo";
 import { searchHead } from "@/v2/pageHead";
 import Demo from "@/v2/pages/Demo";
 
-export const Route = createFileRoute("/v2/demo")({
+export const Route = createFileRoute("/_site/demo")({
   // ?kind=setup or ?kind=question opens the page on that choice.
   validateSearch: (search: Record<string, unknown>): { kind?: DemoKind } => {
     const kind = readDemoKind(search.kind);

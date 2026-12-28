@@ -1,5 +1,5 @@
-/** Where the new site is served. Becomes "" at the switch-over. */
-export const BASE: string = "/v2";
+/** Where the site is served: "" is the top of the domain. */
+export const BASE: string = "";
 
 /** Turns a site path such as "/pricing" into its served address. */
 export function sitePath(path: string): string {

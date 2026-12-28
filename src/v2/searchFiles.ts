@@ -3,10 +3,7 @@ import { SEARCH } from "./content/search";
 import { loadLegalPage } from "./content/legal";
 import { publicAddress } from "./pageHead";
 
-/*
- * The two files search engines ask for. They only count at the top of the
- * site, so they do nothing until the switch-over.
- */
+/* The two files search engines ask for. */
 
 /** Every page, and each legal page once it is signed off. */
 export async function sitemap(): Promise<string> {

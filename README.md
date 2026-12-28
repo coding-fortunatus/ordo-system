@@ -1,10 +1,11 @@
 # Ordo site
 
-The Ordo marketing site: landing page and module pages (`/`, `/features`,
-`/features/:slug`). TanStack Start on Node (Nitro), server-rendered so pages
+The Ordo marketing site: `/`, `/why`, `/features`,
+`/features/:slug`, `/pricing`, `/demo` and `/legal/:slug`. TanStack Start on Node (Nitro), server-rendered so pages
 arrive complete and crawlable.
 
-The redesigned site lives under `/v2` (`src/routes/v2.*`, `src/v2/`).
+Routes are in `src/routes/_site.*`, the pages themselves in `src/v2/`. Old `/v2`
+addresses redirect to the same page without the prefix.
 
 It's one of three services:
 
