@@ -258,11 +258,13 @@ class CaptureTests(TracingMixin, ObservabilityMixin, SchoolTestCase):
 
     def test_a_dead_telemetry_redis_never_fails_a_request(self):
         # covers: AC-4
-        dead = redis_lib.Redis(port=1, socket_timeout=0.2, socket_connect_timeout=0.2)
-        buffer.set_client(dead)
-        started = time.monotonic()
-        self.assertEqual(self.client.get("/api/ok/").status_code, 200)
-        self.assertLess(time.monotonic() - started, 2)
+        # The client the app builds itself: a bare Redis() retries for seconds,
+        # from_url() doesn't.
+        buffer.set_client(None)
+        with override_settings(OBSERVABILITY_BUFFER_REDIS_URL="redis://localhost:1/0"):
+            started = time.monotonic()
+            self.assertEqual(self.client.get("/api/ok/").status_code, 200)
+            self.assertLess(time.monotonic() - started, 2)
         drops = {k[1:]: n for k, n in buffer.pending_drops().items()}
         self.assertEqual(set(drops), {("segment", "redis_down"), ("span", "redis_down")})
         self.assertEqual(drops[("segment", "redis_down")], 1)

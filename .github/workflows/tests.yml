@@ -51,6 +51,16 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      # The runner's own pg_dump is newer than the server, and what it writes
+      # doesn't restore there. Same source and version as the Dockerfile.
+      - name: Install the Postgres 16 client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y --no-install-recommends postgresql-client-16
+          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
+
       - name: Django system check
         run: python manage.py check
 
