@@ -74,11 +74,17 @@ jobs:
       - name: Run tests
         run: python manage.py test ems tenancy --verbosity 2
 
-  frontend:
+  # The dashboard and the marketing site.
+  node:
+    name: ${{ matrix.app }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [frontend, website]
     defaults:
       run:
-        working-directory: frontend
+        working-directory: ${{ matrix.app }}
 
     steps:
       - name: Checkout repository
@@ -88,14 +94,14 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
         with:
-          package_json_file: frontend/package.json
+          package_json_file: ${{ matrix.app }}/package.json
 
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: pnpm
-          cache-dependency-path: frontend/pnpm-lock.yaml
+          cache-dependency-path: ${{ matrix.app }}/pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

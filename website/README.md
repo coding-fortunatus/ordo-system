@@ -7,13 +7,13 @@ arrive complete and crawlable.
 Routes are in `src/routes/_site.*`, the pages themselves in `src/v2/`. Old `/v2`
 addresses redirect to the same page without the prefix.
 
-It's one of three services:
+It's one of three services in this repo:
 
-| Service   | Repo      | Example host     |
-| --------- | --------- | ---------------- |
-| Site      | this repo | your site domain |
-| Dashboard | `ems-ibr` (`frontend/`) | `ordo.app` |
-| API       | `ems-ibr` (Django)      | `api.ordo.app` |
+| Service   | Folder      | Example host     |
+| --------- | ----------- | ---------------- |
+| Site      | `website/`  | your site domain |
+| Dashboard | `frontend/` | `ordo.app`       |
+| API       | `api/`      | `api.ordo.app`   |
 
 The site only talks to Django from the server, to pass on demo requests
 (`/api/public/demo-requests/`). The browser never calls the API, so the site doesn't need a CORS entry.
@@ -41,13 +41,12 @@ docker build -t ordo-site .
 docker run -p 3000:3000 -e API_URL=http://api.internal:8000 ordo-site
 ```
 
-`.github/workflows/docker-publish.yml` pushes the image to GHCR on every push
-to `main`.
+The live site deploys on Vercel. The image above is for running it elsewhere;
+CI builds the site but doesn't publish an image.
 
 ## Shared design
 
-The site follows the Ordo design system (`design-system/` in the
-`ordo-system` repo): Outfit, Signal green, square uppercase controls and
+The site follows the Ordo design system (`design-system/`): Outfit, Signal green, square uppercase controls and
 underlined fields. Its own version of those styles is in `src/v2/styles/`.
 `public/favicon.svg` is a copy of the dashboard's; change both together.
 

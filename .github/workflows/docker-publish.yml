@@ -23,7 +23,7 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
     # Two images: the Django API (api.<domain>), and the TanStack Start
-    # dashboard (<domain>). The marketing site has its own repo (ordo-site).
+    # dashboard (<domain>). The marketing site (website/) deploys to Vercel instead.
     # Final image is ghcr.io/<owner>/<basename>, lowercased below.
     strategy:
       fail-fast: false
