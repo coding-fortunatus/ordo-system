@@ -87,7 +87,7 @@
 }
 
 .v2-story-stage .v2-week {
-  --cell: 116px;
+  --cell: 68px;
 }
 
 .v2-files {
@@ -96,12 +96,11 @@
 }
 
 .v2-files li {
-  width: fit-content;
-  max-width: 100%;
-  padding: 14px 18px;
-  background: var(--bone);
-  color: var(--ink);
-  font-size: 15px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--on-tone);
+  font-size: 13px;
 }
 
 .v2-files li:nth-child(2) {
@@ -159,6 +158,44 @@
     min-height: 240px;
     margin-top: 12px;
     padding: 20px;
+  }
+
+  .v2-chapter-picture > figcaption {
+    margin-top: 16px;
+  }
+}
+
+/* Nothing is pinned: each chapter stands beside its own picture. */
+@media (prefers-reduced-motion: reduce) and (min-width: 768px) {
+  .v2-story {
+    display: block;
+  }
+
+  .v2-story > :last-child {
+    display: none;
+  }
+
+  .v2-chapter {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    align-content: center;
+    column-gap: 64px;
+    min-height: 0;
+    padding-block: 32px;
+  }
+
+  .v2-chapter > :first-child {
+    align-self: end;
+  }
+
+  .v2-chapter-picture {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    min-height: 400px;
+    padding: 36px;
   }
 
   .v2-chapter-picture > figcaption {
@@ -713,7 +750,11 @@
 
 .v2-prose th {
   border-color: var(--ink);
+  color: var(--soft);
+  font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 @media (max-width: 1023px) {
