@@ -7,8 +7,7 @@ export function sitePath(path: string): string {
 }
 
 /**
- * The public address of the site, such as "https://example.com", with no
- * slash at the end. Shared links need it to show their picture. It is empty
- * until the owner confirms the domain.
+ * The public address of the site, with no slash at the end. Shared links need
+ * it to show their picture.
  */
-export const SITE_URL = "";
+export const SITE_URL = "https://ordoems.com";

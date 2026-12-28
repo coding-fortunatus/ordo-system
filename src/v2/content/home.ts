@@ -95,7 +95,7 @@ export const DOCUMENTS = {
 export const SEATS = {
   label: "Seats",
   title: "A clear place for every student.",
-  lead: "Numbered seats in matric order. Students taking the same course never touch, not even diagonally.",
+  lead: "Numbered seats in matric order. Strict seating keeps students on the same course fully apart. Relaxed seating lets them touch only diagonally.",
   seat: "Seat 66, BIO 101",
   seatNote: "No one from the same course around it",
 } as const;

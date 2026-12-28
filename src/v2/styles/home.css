@@ -586,6 +586,24 @@
       width: min(560px, 100%, (100svh - 494px) * 1.4);
     }
   }
+
+  @media (max-width: 1023px) and (max-height: 760px) {
+    .v2-hall-stage {
+      padding-block: calc(var(--header) + 12px) 12px;
+    }
+
+    .v2-hall-stage > .v2-wrap {
+      gap: 24px;
+    }
+
+    .v2-hall-copy .v2-btn {
+      margin-top: 20px;
+    }
+
+    .v2-hall-picture > .v2-small {
+      margin-top: 16px;
+    }
+  }
 }
 
 /* ----------------------------------------------------------------- quote */
