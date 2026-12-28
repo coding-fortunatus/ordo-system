@@ -1,6 +1,6 @@
 """Static feature catalog for the public marketing pages.
 
-This used to be a hardcoded dict inside ``ems.views.feature_detail_view``.
+This used to be a hardcoded dict inside the old site's feature page.
 Lifted into its own module so the API view (and the React frontend) can
 share a single source of truth.
 """
