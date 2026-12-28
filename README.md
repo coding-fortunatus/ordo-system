@@ -32,7 +32,6 @@ The documentation reflects the behavior and configuration found in the current r
 | `deploy/` | Production on the VPS. Start with `deploy/README.md`. |
 | `design-system/` | Ordo's visual language, taken from the dashboard. |
 | `docs/` | Product, marketing, and technical documentation. Start with `docs/school-app-feature-specification.md` for the full list of school-facing features. `docs/legal/` holds the draft terms and policies for the website and for onboarding schools, indexed in `docs/legal/legal-and-policy-register.md`. |
-| `testing/` | Exploratory testing resources |
 | `api/.env.example` | Local development settings. Copy to `api/.env`. Production uses `deploy/.env.prod.example`. |
 
 ## Local development
