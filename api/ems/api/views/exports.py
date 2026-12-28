@@ -16,14 +16,14 @@ from rest_framework.views import APIView
 
 from ems import csv_gen
 from ems.branding import load_logo
+from ems.exam_documents import (
+    generate_attendance_sheets,
+    generate_broadsheet,
+    write_hall_attendance_sheets,
+)
 from ems.export_files import ZIP, SpooledFileResponse, counted_export, spool
 from ems.models import SeatArrangement, SystemSettings
 from ems.utils import slot_relaxed_course_id
-from ems.views import (
-    generate_attendance_sheets as legacy_generate_attendance_sheets,
-    generate_broadsheet as legacy_generate_broadsheet,
-    write_hall_attendance_sheets,
-)
 from tenancy.permissions import requires_feature
 
 
@@ -89,11 +89,11 @@ class AttendanceSheetsView(APIView):
                 {"detail": "date must be YYYY-MM-DD."}
             ) from exc
 
-        # The legacy view answers every failure with messages.error() plus a
+        # generate_attendance_sheets answers every failure with messages.error() plus a
         # redirect to a template route. Over the API that 302 is followed by
         # the caller's blob request, so the HTML landing page was saved as
         # "attendance-<date>.zip" and the UI reported a successful download.
-        # Do the same checks up front and fail loudly instead, so the legacy
+        # Do the same checks up front and fail loudly instead, so that
         # function is only ever entered on a path that returns the real zip.
         placed = SeatArrangement.objects.filter(
             date=date, period=period, hall_id=hall_id, seat_number__isnull=False
@@ -111,7 +111,7 @@ class AttendanceSheetsView(APIView):
                     "and period. Generate the allocation first."
                 }
             )
-        return legacy_generate_attendance_sheets(request)
+        return generate_attendance_sheets(request)
 
 
 class BulkAttendanceSheetsView(APIView):
@@ -169,4 +169,4 @@ class BroadsheetView(APIView):
     permission_classes = [IsAdminUser, requires_feature("exports")]
 
     def get(self, request):
-        return legacy_generate_broadsheet(request)
+        return generate_broadsheet(request)

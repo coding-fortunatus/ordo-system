@@ -1,6 +1,6 @@
 """Shared institution-branding helpers for generated documents.
 
-Both the attendance-sheet generator (``ems.views``) and the seat-arrangement
+Both the attendance-sheet generator (``ems.exam_documents``) and the seat-arrangement
 exporter (``ems.csv_gen``) print the same institution header on every Word
 document: the configured logo, institution name/heading/address/contact, and
 the active session & semester. This module centralises that so the two stay in
