@@ -86,7 +86,7 @@ export function SuspendSchoolDialog({ school, open, onOpenChange }: DialogProps)
             <Button type="button" variant="outline" onClick={() => close(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="destructive" disabled={suspend.isPending}>
+            <Button busy={suspend.isPending} type="submit" variant="destructive" disabled={suspend.isPending}>
               {suspend.isPending ? "Suspending…" : "Suspend school"}
             </Button>
           </DialogFooter>
@@ -161,7 +161,7 @@ export function DeleteSchoolDialog({ school, open, onOpenChange }: DialogProps) 
             <Button type="button" variant="outline" onClick={() => close(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="destructive" disabled={!matches || remove.isPending}>
+            <Button busy={remove.isPending} type="submit" variant="destructive" disabled={!matches || remove.isPending}>
               {remove.isPending ? "Deleting…" : "Delete school"}
             </Button>
           </DialogFooter>

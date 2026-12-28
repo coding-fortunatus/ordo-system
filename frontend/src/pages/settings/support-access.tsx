@@ -143,11 +143,11 @@ export function SupportAccessCard() {
       {data && (
         <CardFooter className="justify-end">
           {current ? (
-            <Button variant="outline" onClick={() => void onWithdraw()} disabled={withdraw.isPending}>
+            <Button busy={withdraw.isPending} variant="outline" onClick={() => void onWithdraw()} disabled={withdraw.isPending}>
               {withdraw.isPending ? "Withdrawing…" : "Withdraw request"}
             </Button>
           ) : (
-            <Button type="submit" form="support-request" disabled={request.isPending}>
+            <Button busy={request.isPending} type="submit" form="support-request" disabled={request.isPending}>
               {request.isPending ? "Asking…" : "Ask Ordo support in"}
             </Button>
           )}

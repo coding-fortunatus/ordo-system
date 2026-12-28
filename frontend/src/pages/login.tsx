@@ -21,6 +21,7 @@ import { useAuth } from "@/lib/auth";
 import { extractErrorEnvelope } from "@/lib/api";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Wordmark } from "@/components/logo";
+import { SeatRoom } from "@/components/seats";
 import { InstitutionLogo } from "@/components/institution-logo";
 import { useOrigins } from "@/lib/config";
 
@@ -133,8 +134,9 @@ export default function LoginPage() {
             </ul>
           </div>
 
-          <div className="flex items-center justify-between text-[12px] text-muted-foreground">
-            <span>&copy; {new Date().getFullYear()} Ordo</span>
+          <div className="space-y-6 text-[12px] text-muted-foreground">
+            <SeatRoom columns={20} rows={4} />
+            <span className="block">&copy; {new Date().getFullYear()} Ordo</span>
           </div>
         </div>
       </div>
@@ -231,6 +233,7 @@ export default function LoginPage() {
                   )}
                 />
                 <Button
+                  busy={form.formState.isSubmitting}
                   type="submit"
                   variant="brand"
                   size="lg"

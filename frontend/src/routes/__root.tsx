@@ -14,6 +14,7 @@ import { AuthProvider } from "@/lib/auth";
 import { ConfirmProvider } from "@/lib/confirm";
 import { ThemeProvider } from "@/lib/theme";
 import { BrandApplier, brandCss } from "@/lib/brand";
+import { BusyLine } from "@/components/busy-line";
 import { Toaster } from "@/components/toaster";
 import { installErrorReporter } from "@/lib/error-reporter";
 import { installVitals, setVitalsPage } from "@/lib/vitals";
@@ -84,6 +85,7 @@ function RootComponent() {
             <AuthProvider>
               <ConfirmProvider>
                 <TooltipProvider delay={150}>
+                  <BusyLine />
                   <Outlet />
                 </TooltipProvider>
                 <Toaster />

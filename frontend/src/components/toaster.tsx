@@ -7,6 +7,7 @@ import {
   ToastViewport,
 } from "@/components/ui/toast";
 import { useToast } from "@/lib/use-toast";
+import { cn } from "@/lib/utils";
 
 export function Toaster() {
   const { toasts } = useToast();
@@ -14,7 +15,14 @@ export function Toaster() {
     <ToastProvider>
       {toasts.map(({ id, title, description, action, ...props }) => (
         <Toast key={id} {...props}>
-          <div className="grid gap-1">
+          <span
+            aria-hidden
+            className={cn(
+              "animate-seat-in mt-1 size-3 shrink-0 self-start [--anim-delay:120ms]",
+              props.variant === "destructive" ? "bg-destructive" : "bg-[color:var(--brand)]",
+            )}
+          />
+          <div className="grid flex-1 gap-1">
             {title && <ToastTitle>{title}</ToastTitle>}
             {description && <ToastDescription>{description}</ToastDescription>}
           </div>

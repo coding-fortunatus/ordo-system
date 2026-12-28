@@ -343,7 +343,7 @@ export function InviteStaffDialog({
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="brand" disabled={form.formState.isSubmitting}>
+              <Button busy={form.formState.isSubmitting} type="submit" variant="brand" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? "Sending…" : "Send invite"}
               </Button>
             </DialogFooter>

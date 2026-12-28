@@ -159,7 +159,7 @@ export function StartSupportDialog({
               <Button type="button" variant="outline" onClick={() => close(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="brand" disabled={start.isPending}>
+              <Button busy={start.isPending} type="submit" variant="brand" disabled={start.isPending}>
                 {start.isPending ? "Opening…" : "Open the school"}
               </Button>
             </DialogFooter>

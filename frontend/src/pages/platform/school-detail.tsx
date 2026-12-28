@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   Ban,
   LifeBuoy,
-  Loader2,
   Pencil,
   PlayCircle,
   RotateCcw,
@@ -23,6 +22,7 @@ import type { MetricRange } from "@/api/telemetry";
 import { TrendChart } from "@/components/trend-chart";
 import { PageHeader } from "@/components/layout/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { StageTrack } from "@/components/stage-track";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -179,15 +179,29 @@ function SchoolView({ school, search }: { school: SchoolDetail; search: SchoolSe
         }
       />
 
-      {school.status === "provisioning" && (
-        <Alert>
-          <Loader2 className="animate-spin" aria-hidden />
-          <AlertTitle>Setting up</AlertTitle>
-          <AlertDescription>
-            Ordo is creating this school's database and emailing {school.first_admin_email} an
-            invite. This page updates on its own when it's done.
-          </AlertDescription>
-        </Alert>
+      {(school.status === "provisioning" || school.status === "failed") && (
+        <section className="border border-border bg-card p-5">
+          <StageTrack
+            label="School setup"
+            steps={[
+              { key: "added", label: "Added", note: "Its details are saved", state: "done" },
+              school.status === "failed"
+                ? { key: "setup", label: "Setup failed", note: "Nothing was opened", state: "failed" }
+                : {
+                    key: "setup",
+                    label: "Setting up",
+                    note: `Creating its database and inviting ${school.first_admin_email}`,
+                    state: "working",
+                  },
+              {
+                key: "open",
+                label: "Open",
+                note: school.status === "failed" ? "After the setup" : "This page updates on its own",
+                state: "todo",
+              },
+            ]}
+          />
+        </section>
       )}
       {school.status === "failed" && (
         <Alert variant="destructive">

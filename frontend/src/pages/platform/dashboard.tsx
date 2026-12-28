@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -51,7 +52,7 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className={cn("flex flex-col border border-[color:var(--border)] bg-card", className)}>
+    <section className={cn("animate-page-in flex flex-col border border-[color:var(--border)] bg-card", className)}>
       <div className="flex h-12 shrink-0 items-center justify-between gap-4 border-b border-[color:var(--border)] px-5">
         <h2 className="text-[14px] font-medium">{title}</h2>
         {action}
@@ -117,11 +118,12 @@ function BackupHealth({ backup }: { backup: PlatformOverview["backup"] }) {
         <div>
           <p className={cn(LABEL, "mb-2")}>Last {backup.recent.length} attempts</p>
           <ul className="flex gap-0.5" aria-label="Recent backup attempts, oldest first">
-            {backup.recent.map((run) => (
+            {backup.recent.map((run, i) => (
               <li
                 key={run.started_at}
+                style={{ "--anim-delay": `${i * 30}ms` } as CSSProperties}
                 title={`${formatDay(run.started_at)}: ${run.ok ? `ok, ${formatBytes(run.size_bytes)}` : "failed"}`}
-                className={cn("h-6 flex-1", run.ok ? "bg-[color:var(--brand-strong)]" : "bg-destructive")}
+                className={cn("animate-seat-in h-6 flex-1", run.ok ? "bg-[color:var(--brand-strong)]" : "bg-destructive")}
               >
                 <span className="sr-only">
                   {formatDay(run.started_at)} {run.ok ? "succeeded" : "failed"}
@@ -263,7 +265,7 @@ function PlanBars({ plans }: { plans: PlatformOverview["plans"] }) {
           <div className="h-1.5 w-full bg-[color:var(--muted)]">
             {/* The biggest plan leads in green; the rest sit in a neutral step. */}
             <div
-              className="h-full"
+              className="animate-bar-in h-full"
               style={{
                 width: `${(plan.schools / max) * 100}%`,
                 backgroundColor:

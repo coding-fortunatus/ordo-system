@@ -551,7 +551,7 @@ function AddStudentDialog({
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+              <Button busy={form.formState.isSubmitting} type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? "Saving…" : "Add student"}
               </Button>
             </DialogFooter>
@@ -755,7 +755,7 @@ function AddCourseDialog({
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+              <Button busy={form.formState.isSubmitting} type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? "Adding…" : "Add"}
               </Button>
             </DialogFooter>

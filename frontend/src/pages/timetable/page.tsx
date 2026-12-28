@@ -65,6 +65,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { JobProgressDialog } from "@/components/job-progress-dialog";
+import { PlanTrack } from "@/components/plan-track";
+import { EmptyState } from "@/components/seats";
 import { ReadinessPanel } from "@/components/readiness-panel";
 import { RelaxedSeatingBadge } from "@/components/relaxed-seating-badge";
 import { PageHeader } from "@/components/layout/page-header";
@@ -190,6 +192,8 @@ export default function TimetablePage() {
           )
         }
       />
+
+      <PlanTrack current="timetable" />
 
       {isAdmin && <ReadinessPanel report={readiness.data} />}
       {isAdmin && <PublicationPanel />}
@@ -346,9 +350,9 @@ export default function TimetablePage() {
                   </TableBody>
                 </Table>
               ) : (
-                <p className="text-center text-muted-foreground">
-                  No timetable has been generated yet.
-                </p>
+                <EmptyState title="No timetable yet" className="py-8">
+                  {isAdmin ? "Generate one to see its exams here." : "It shows here once it has been generated."}
+                </EmptyState>
               )}
             </CardContent>
           </Card>
@@ -624,7 +628,7 @@ function GenerateTimetableDialog({
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+              <Button busy={form.formState.isSubmitting} type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? "Queueing…" : "Start generation"}
               </Button>
             </DialogFooter>
@@ -736,8 +740,8 @@ function TimetableCalendar({
   if (!generated) {
     return (
       <Card>
-        <CardContent className="py-16 text-center text-muted-foreground">
-          No timetable has been generated yet.
+        <CardContent>
+          <EmptyState title="No timetable yet">It shows here once it has been generated.</EmptyState>
         </CardContent>
       </Card>
     );

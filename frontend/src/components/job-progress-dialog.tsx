@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -8,12 +9,26 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { SeatProgress } from "@/components/seats";
 import { AlertTriangle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { jobWarnings, useJobProgress } from "@/api/jobs";
+import { type JobStatus, jobWarnings, useJobProgress } from "@/api/jobs";
 
 const SHOW = 12;
+
+const STATUS_WORDS: Record<JobStatus, string> = {
+  pending: "Waiting to start",
+  running: "Running",
+  success: "Finished",
+  failed: "Failed",
+};
+
+const SEAT_STATE = {
+  pending: "waiting",
+  running: "running",
+  success: "done",
+  failed: "failed",
+} as const;
 
 interface Props {
   jobId: string | null;
@@ -37,6 +52,16 @@ export function JobProgressDialog({
     if (event.status === "success") onSuccess?.(event.result);
   }, [event, onSuccess]);
 
+  // A finished run moves the exam plan on, wherever it is shown.
+  const finished = event?.status === "success";
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (!finished) return;
+    for (const queryKey of [["system"], ["timetable"], ["distribution"], ["allocation"]]) {
+      void qc.invalidateQueries({ queryKey });
+    }
+  }, [finished, qc]);
+
   const status = event?.status ?? "pending";
   const progress = event?.progress ?? 0;
   const isTerminal = status === "success" || status === "failed";
@@ -48,24 +73,22 @@ export function JobProgressDialog({
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            Progress updates stream over a live WebSocket. Closing this dialog
-            does not cancel the job.
+            {isTerminal
+              ? "This run has ended."
+              : "You can close this and carry on. The job keeps running."}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <Badge variant={statusVariant(status)}>
-              {warnings.length ? "success with warnings" : status}
-            </Badge>
-            <span className="text-sm text-muted-foreground">{progress}%</span>
+          <div className="flex items-end justify-between gap-4">
+            <p role="status" className="text-[14px] text-muted-foreground">
+              {warnings.length ? "Finished with warnings" : STATUS_WORDS[status]}
+            </p>
+            <span className="font-heading text-[2rem] leading-none font-medium tabular-nums">
+              {status === "success" ? 100 : progress}%
+            </span>
           </div>
-          <div className="h-2 w-full overflow-hidden bg-muted">
-            <div
-              className="h-full bg-primary transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
+          <SeatProgress value={progress} state={SEAT_STATE[status]} label={`${title} progress`} />
 
           {status === "failed" && event?.error_message && (
             <Alert variant="destructive">
@@ -74,7 +97,7 @@ export function JobProgressDialog({
             </Alert>
           )}
           {status === "success" && (
-            <Alert>
+            <Alert className="animate-page-in">
               <AlertTitle>
                 {warnings.length ? "Job completed with warnings" : "Job completed"}
               </AlertTitle>
@@ -114,11 +137,4 @@ export function JobProgressDialog({
       </DialogContent>
     </Dialog>
   );
-}
-
-function statusVariant(s: string) {
-  if (s === "success") return "default" as const;
-  if (s === "failed") return "destructive" as const;
-  if (s === "running") return "secondary" as const;
-  return "outline" as const;
 }

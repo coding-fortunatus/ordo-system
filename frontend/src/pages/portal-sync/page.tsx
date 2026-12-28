@@ -106,15 +106,12 @@ export default function PortalSyncPage() {
         meta={<StatusChip connected={!!conn} locked={locked} lastStatus={lastRun?.status} />}
         actions={
           <Button
+            busy={start.isPending}
             onClick={onSync}
             disabled={!!syncDisabledReason || start.isPending}
             title={syncDisabledReason ?? undefined}
           >
-            <RefreshCw
-              data-icon="inline-start"
-              strokeWidth={2}
-              className={start.isPending ? "animate-spin" : undefined}
-            />
+            <RefreshCw data-icon="inline-start" strokeWidth={2} />
             {start.isPending ? "Starting…" : conn && !conn.approved ? "Preview sync" : "Sync now"}
           </Button>
         }

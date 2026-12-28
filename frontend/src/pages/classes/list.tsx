@@ -157,6 +157,7 @@ export default function ClassesListPage() {
             <div className="flex items-center gap-2">
               {canUploadClasses && (
                 <Button
+                  busy={uploadClasses.isPending}
                   variant="outline"
                   onClick={() => setUploadOpen(true)}
                   disabled={uploadClasses.isPending}
@@ -664,7 +665,7 @@ function ClassFormDialog({
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={form.formState.isSubmitting}>
+              <Button busy={form.formState.isSubmitting} type="submit" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting
                   ? "Saving…"
                   : isEdit

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { formatCount } from "@/lib/format";
+import { CountUp } from "@/components/count-up";
 
 /**
  * How a card shows its data. Two shapes cover every card:
@@ -69,7 +69,7 @@ export function Stat({
           TONES[tone],
         )}
       >
-        {isCount ? formatCount(value) : value}
+        {isCount ? <CountUp value={value} /> : value}
       </dd>
       {hint && <p className="truncate text-[12px] text-muted-foreground">{hint}</p>}
     </div>

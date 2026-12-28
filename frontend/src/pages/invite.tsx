@@ -320,7 +320,7 @@ function AcceptForm({ token, invite }: { token: string; invite: InviteDetails })
               </FormItem>
             )}
           />
-          <Button type="submit" variant="brand" size="lg" className="w-full" disabled={form.formState.isSubmitting}>
+          <Button busy={form.formState.isSubmitting} type="submit" variant="brand" size="lg" className="w-full" disabled={form.formState.isSubmitting}>
             {form.formState.isSubmitting ? "Setting up…" : "Join and sign in"}
             <ArrowRight data-icon="inline-end" strokeWidth={2.25} />
           </Button>

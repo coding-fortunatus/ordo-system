@@ -272,6 +272,7 @@ export function ConnectionCard({ connection }: Props) {
           <CardFooter className="flex-wrap justify-end gap-3">
             {connection && (
               <Button
+                busy={remove.isPending}
                 type="button"
                 variant="ghost"
                 className="mr-auto text-destructive hover:text-destructive"
@@ -282,7 +283,7 @@ export function ConnectionCard({ connection }: Props) {
                 {remove.isPending ? "Disconnecting…" : "Disconnect"}
               </Button>
             )}
-            <Button type="submit" disabled={save.isPending || remove.isPending}>
+            <Button busy={save.isPending} type="submit" disabled={save.isPending || remove.isPending}>
               {save.isPending ? "Saving…" : isNew ? "Connect portal" : "Save connection"}
             </Button>
           </CardFooter>

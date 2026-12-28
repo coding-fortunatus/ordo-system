@@ -56,6 +56,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Logo, SeatMark, Wordmark } from "@/components/logo";
+import { PageEnter } from "@/components/page-enter";
 import { InstitutionLogo } from "@/components/institution-logo";
 import { formatEmail, formatName, isBlank } from "@/lib/format";
 
@@ -242,17 +243,16 @@ function SidebarContent({
                     collapsed ? "justify-center" : "gap-2.5 px-2.5",
                   )}
                   activeProps={{
-                    className: "bg-[color:var(--sidebar-accent)] font-medium text-foreground",
+                    className: "font-medium text-foreground",
                   }}
                   inactiveProps={{
-                    className:
-                      "text-muted-foreground hover:bg-[color:var(--sidebar-accent)]/60 hover:text-foreground",
+                    className: "text-muted-foreground hover:text-foreground",
                   }}
                 >
                   {({ isActive }) => (
                     <>
                       <Icon className="size-4 shrink-0" strokeWidth={1.5} />
-                      {!collapsed && <span className="truncate">{label}</span>}
+                      {!collapsed && <span className="nav-curve">{label}</span>}
                       {isActive && (
                         <SeatMark
                           className={collapsed ? "absolute top-1.5 right-1.5" : "ml-auto"}
@@ -425,9 +425,9 @@ export function DashboardLayout() {
             type="button"
             aria-label="Close menu"
             onClick={() => setMobileOpen(false)}
-            className="absolute inset-0 bg-foreground/30 backdrop-blur-sm"
+            className="animate-fade-in absolute inset-0 bg-foreground/30 backdrop-blur-sm"
           />
-          <aside className="relative flex h-full w-72 flex-col border-r border-[color:var(--sidebar-border)] bg-[color:var(--sidebar)]">
+          <aside className="animate-drawer-in relative flex h-full w-72 flex-col border-r border-[color:var(--sidebar-border)] bg-[color:var(--sidebar)]">
             <Button
               type="button"
               variant="outline"
@@ -481,7 +481,9 @@ export function DashboardLayout() {
         </header>
         <main className="flex-1 overflow-y-auto px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
           <div className="mx-auto w-full max-w-[1440px]">
-            <Outlet />
+            <PageEnter>
+              <Outlet />
+            </PageEnter>
           </div>
         </main>
       </div>

@@ -390,7 +390,7 @@ function InviteAdminDialog({
               <Button type="button" variant="outline" onClick={() => close(false)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="brand" disabled={form.formState.isSubmitting}>
+              <Button busy={form.formState.isSubmitting} type="submit" variant="brand" disabled={form.formState.isSubmitting}>
                 {form.formState.isSubmitting ? "Sending…" : "Send invite"}
               </Button>
             </DialogFooter>

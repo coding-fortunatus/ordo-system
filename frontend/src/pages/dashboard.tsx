@@ -1,8 +1,10 @@
+import type { CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import type { AppPath } from "@/lib/paths";
-import { type FeatureKey, useSchoolPlan } from "@/api/school";
 import { useBranding, useDashboardStats } from "@/api/system";
+import { CountUp } from "@/components/count-up";
 import { SeatMark } from "@/components/logo";
+import { PlanTrack } from "@/components/plan-track";
 import { useAuth } from "@/lib/auth";
 import { ArrowUpRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,35 +28,24 @@ const TILES: Array<{
   { key: "students_count", label: "Students", to: "/students" },
 ];
 
-const OPS: Array<{ to: AppPath; label: string; hint: string; feature?: FeatureKey }> = [
-  { to: "/timetable", label: "Timetable", hint: "Generate or review the session grid" },
-  {
-    to: "/distribution",
-    label: "Distribution",
-    hint: "Assign classes to halls by capacity",
-    feature: "distribution",
-  },
-  {
-    to: "/allocation",
-    label: "Allocation",
-    hint: "Place students seat by seat to prevent cheating",
-    feature: "seat_allocation",
-  },
-  { to: "/jobs", label: "Jobs", hint: "Follow runs that are in progress" },
-];
-
 /** A bordered card with a header row: the dashboard's building block. */
 function Panel({
   title,
   meta,
+  order = 0,
   children,
 }: {
   title: string;
   meta?: React.ReactNode;
+  /** Its turn to come in, counting from the top of the page. */
+  order?: number;
   children: React.ReactNode;
 }) {
   return (
-    <section className="border border-border bg-card">
+    <section
+      className="animate-page-in border border-border bg-card"
+      style={{ "--anim-delay": `${order * 70}ms` } as CSSProperties}
+    >
       <div className="flex h-12 items-center justify-between gap-4 border-b border-border px-5">
         <h2 className="text-[14px] font-medium">{title}</h2>
         {meta && <span className="text-[12px] text-muted-foreground">{meta}</span>}
@@ -76,8 +67,6 @@ export default function DashboardPage() {
   });
 
   const visibleTiles = TILES.filter((t) => !t.adminOnly || user?.is_staff);
-  const plan = useSchoolPlan();
-  const ops = OPS.filter((op) => !op.feature || !plan.data || plan.data.features.includes(op.feature));
   // Static class strings so Tailwind can statically analyse them.
   const tileColsClass =
     visibleTiles.length >= 5
@@ -85,7 +74,6 @@ export default function DashboardPage() {
       : visibleTiles.length === 4
         ? "lg:grid-cols-4"
         : "lg:grid-cols-3";
-  const opsColsClass = ops.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3";
 
   return (
     <div className="space-y-8">
@@ -122,7 +110,7 @@ export default function DashboardPage() {
             <Link
               key={key}
               to={to}
-              className="group flex flex-col gap-4 bg-card p-5 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset"
+              className="group flex flex-col gap-4 bg-card p-5 max-sm:last:odd:col-span-2 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset"
             >
               <span className="flex items-center justify-between text-[13px] text-muted-foreground">
                 {label}
@@ -136,7 +124,7 @@ export default function DashboardPage() {
                 <Skeleton className="h-8 w-20" />
               ) : (
                 <span className="font-heading text-[2rem] font-medium leading-none tabular-nums">
-                  {(stats.data?.[key] ?? 0).toLocaleString()}
+                  <CountUp value={stats.data?.[key] ?? 0} />
                 </span>
               )}
             </Link>
@@ -144,26 +132,22 @@ export default function DashboardPage() {
         </div>
       </Panel>
 
-      {/* Operations */}
-      <Panel title="Operations">
-        <div className={`grid grid-cols-1 gap-px bg-border sm:grid-cols-2 ${opsColsClass}`}>
-          {ops.map((op) => (
-            <Link
-              key={op.to}
-              to={op.to}
-              className="group flex flex-col gap-1 bg-card px-5 py-4 outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset"
-            >
-              <span className="flex items-center justify-between text-[14px] font-medium">
-                {op.label}
-                <ArrowUpRight
-                  className="size-4 text-muted-foreground/60 transition-colors group-hover:text-foreground"
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
-              </span>
-              <span className="text-[13px] leading-normal text-muted-foreground">{op.hint}</span>
-            </Link>
-          ))}
+      {/* The plan: where the session stands, stage by stage */}
+      <Panel
+        title="Exam plan"
+        order={1}
+        meta={
+          <Link
+            to="/jobs"
+            className="inline-flex items-center gap-1 transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            Jobs
+            <ArrowUpRight className="size-3.5" strokeWidth={1.5} aria-hidden />
+          </Link>
+        }
+      >
+        <div className="p-5">
+          <PlanTrack />
         </div>
       </Panel>
 
@@ -171,6 +155,7 @@ export default function DashboardPage() {
       {user?.is_staff && (stats.data?.shared_courses_count ?? 0) > 0 && (
         <Panel
           title="Shared courses"
+          order={2}
           meta={<span className="font-mono tabular-nums">{stats.data?.shared_courses_count} across departments</span>}
         >
 
@@ -215,7 +200,10 @@ export default function DashboardPage() {
 
                         {/* One block per department, separated like seats in a row */}
                         <div className="h-6 bg-muted">
-                          <div className="flex h-full gap-0.5" style={{ width: `${widthPct}%` }}>
+                          <div
+                            className="animate-bar-in flex h-full gap-0.5"
+                            style={{ width: `${widthPct}%`, "--anim-delay": `${Math.min(idx, 10) * 40}ms` } as CSSProperties}
+                          >
                             {segments.map((s) => (
                               <span
                                 key={s.name}

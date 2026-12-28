@@ -358,6 +358,7 @@ export function EndpointCard({ kind, endpoint, fields }: Props) {
             </Button>
             {endpoint && (
               <Button
+                busy={test.isPending}
                 variant="outline"
                 onClick={runTest}
                 disabled={test.isPending || addressChanged}
@@ -474,6 +475,7 @@ export function EndpointCard({ kind, endpoint, fields }: Props) {
       {endpoint && columns.length > 0 && (
         <CardFooter className="justify-end">
           <Button
+            busy={update.isPending}
             onClick={saveMapping}
             disabled={missing.length > 0 || !mappingDirty || update.isPending}
           >

@@ -21,6 +21,7 @@ import { useHostKind } from "@/lib/config";
 import { isPlatformOwner, usePlatformAuth } from "@/lib/platform-auth";
 import type { HostKind } from "@/lib/origins.server";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { PageLoader } from "@/components/seats";
 import { Skeleton } from "@/components/ui/skeleton";
 import NotFoundPage from "@/pages/not-found";
 import { SchoolSettingUpPage, SchoolSuspendedPage } from "@/pages/school-closed";
@@ -198,13 +199,5 @@ export function RequireFeature({ feature, children }: { feature: FeatureKey; chi
 }
 
 function FullPageSkeleton() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 p-8">
-      <div className="w-full max-w-3xl space-y-3">
-        <Skeleton className="h-10 w-1/3" />
-        <Skeleton className="h-6 w-2/3" />
-        <Skeleton className="h-40 w-full" />
-      </div>
-    </div>
-  );
+  return <PageLoader className="min-h-screen bg-background" />;
 }
