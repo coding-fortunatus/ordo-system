@@ -76,11 +76,12 @@ def segment_exporter():
     return SegmentExporter()
 
 
+def resource(role):
+    return Resource.create({"service.name": f"ordo-{role}", "service.version": settings.ORDO_RELEASE})
+
+
 def build_provider(role, exporter=None):
-    resource = Resource.create(
-        {"service.name": f"ordo-{role}", "service.version": settings.ORDO_RELEASE}
-    )
-    provider = TracerProvider(resource=resource, sampler=ALWAYS_ON)
+    provider = TracerProvider(resource=resource(role), sampler=ALWAYS_ON)
     if metrics.metrics_enabled():
         provider.add_span_processor(MetricsSpanProcessor())
     if tracing_enabled():

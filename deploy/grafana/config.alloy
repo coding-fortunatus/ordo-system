@@ -7,6 +7,7 @@ otelcol.receiver.otlp "ordo" {
   }
 
   output {
+    logs   = [otelcol.processor.memory_limiter.ordo.input]
     traces = [otelcol.processor.memory_limiter.ordo.input]
   }
 }
@@ -18,6 +19,7 @@ otelcol.processor.memory_limiter "ordo" {
   spike_limit    = "30MiB"
 
   output {
+    logs   = [otelcol.processor.batch.ordo.input]
     traces = [otelcol.processor.batch.ordo.input]
   }
 }
@@ -26,6 +28,7 @@ otelcol.processor.batch "ordo" {
   timeout = "2s"
 
   output {
+    logs   = [otelcol.exporter.otlphttp.loki.input]
     traces = [otelcol.exporter.otlp.tempo.input]
   }
 }
@@ -37,5 +40,11 @@ otelcol.exporter.otlp "tempo" {
     tls {
       insecure = true
     }
+  }
+}
+
+otelcol.exporter.otlphttp "loki" {
+  client {
+    endpoint = "http://loki:3100/otlp"
   }
 }

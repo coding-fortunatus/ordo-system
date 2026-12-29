@@ -1,5 +1,6 @@
 """Traces to the self hosted Grafana stack (spec 0007)."""
 import json
+import logging
 import threading
 import time
 from datetime import timedelta
@@ -8,14 +9,15 @@ from urllib.parse import parse_qs, urlsplit
 
 from django.test import SimpleTestCase, override_settings
 from django.utils import timezone
+from opentelemetry.sdk._logs.export import LogRecordExportResult
 from opentelemetry.sdk.trace.export import SpanExportResult
 from opentelemetry.trace import SpanKind, StatusCode
 
 from tenancy.models import ErrorEvent, ErrorGroup
-from tenancy.observability import buffer, exporters, grafana, otel, otlp
+from tenancy.observability import buffer, context, exporters, grafana, handler, otel, otlp
 from tenancy.test_observability import ObservabilityMixin, quiet_admin_emails
 from tenancy.test_platform_auth import PlatformTestCase
-from tenancy.test_telemetry import PUBLISHED, TracingMixin, run_like_worker
+from tenancy.test_telemetry import PUBLISHED, LogCaptureMixin, TracingMixin, run_like_worker
 from tenancy.testcases import SchoolTestCase
 
 TRACE_ID = "4bf92f3577b34da6a3ce929d0e0e4736"
@@ -158,6 +160,99 @@ class SafeSpanTests(SimpleTestCase):
         self.assertEqual(exporter._sender._endpoint, "http://alloy:4318/v1/traces")
 
 
+class LogSender:
+    def __init__(self, result=LogRecordExportResult.SUCCESS):
+        self.batches = []
+        self.result = result
+
+    def export(self, batch):
+        self.batches.append(batch)
+        return self.result
+
+    @property
+    def records(self):
+        return [r.log_record for batch in self.batches for r in batch]
+
+
+class LogSenderMixin:
+    """Log lines go to ``self.sender`` instead of a collector."""
+
+    def setUp(self):
+        super().setUp()
+        self.sender = LogSender()
+        self.enterContext(override_settings(OBS_OTLP_ENDPOINT="http://alloy:4318"))
+        self.enterContext(
+            mock.patch.object(otlp, "_log_sender", lambda: (self.sender, otel.resource("web")))
+        )
+
+
+@override_settings(ROOT_URLCONF="tenancy.test_telemetry", OBS_TRACE_SAMPLE_PERCENT=100)
+class OtlpLogTests(LogSenderMixin, LogCaptureMixin, TracingMixin, ObservabilityMixin, SchoolTestCase):
+    def test_a_line_is_sent_scrubbed_with_its_school_trace_request_and_user(self):
+        # covers: AC-8, AC-4
+        user, token = self.officer()
+        response = self.client.get("/api/logs/", HTTP_AUTHORIZATION=f"Token {token}")
+        self.assertEqual(self.logged(), [])
+        [record] = self.sender.records
+        trace_id = response["X-Trace-ID"]
+        self.assertEqual((record.body, record.severity_text), ("Sent the timetable to [email]", "info"))
+        self.assertEqual(f"{record.trace_id:032x}", trace_id)
+        self.assertEqual(
+            dict(record.attributes),
+            {
+                "student_count": 3,
+                "note": "for [email]",
+                "logger": "ems.test_telemetry",
+                "ordo.school_id": self.tenant.pk,
+                "ordo.school": self.tenant.schema_name,
+                "ordo.request_id": response["X-Request-ID"],
+                "ordo.user_id": user.pk,
+                "ordo.ref": trace_id[:8],
+            },
+        )
+
+    def test_a_job_s_line_names_its_school(self):
+        # covers: AC-8
+        run_like_worker("tenancy.test_telemetry.traced_job", ["job-1", 7])
+        handler.drain()
+        [record] = [r for r in self.sender.records if r.body.startswith("Ran ")]
+        self.assertEqual((record.attributes["ordo.school"], record.attributes["ordo.user_id"]), (self.tenant.schema_name, 7))
+
+
+class SendLogsTests(LogSenderMixin, SimpleTestCase):
+    def setUp(self):
+        super().setUp()
+        buffer._take_drops()
+        self.addCleanup(buffer._take_drops)
+
+    def items(self, n, **fields):
+        record = logging.makeLogRecord({"name": "ems.x", "levelno": logging.WARNING, "msg": "Line"})
+        with mock.patch.object(context, "school_id", return_value=None), mock.patch.object(
+            context, "school_name", return_value=None
+        ):
+            return [{**handler.record_item(record), **fields} for _ in range(n)]
+
+    def test_a_line_outside_any_request_has_no_empty_fields(self):
+        otlp.send_logs(self.items(1))
+        [record] = self.sender.records
+        self.assertEqual(dict(record.attributes), {"logger": "ems.x"})
+        self.assertEqual(record.severity_text, "warning")
+        self.assertFalse(record.trace_id)
+
+    def test_large_drains_are_split(self):
+        otlp.send_logs(self.items(otlp.LOG_BATCH + 1))
+        self.assertEqual([len(b) for b in self.sender.batches], [otlp.LOG_BATCH, 1])
+        self.assertEqual(buffer.pending_drops(), {})
+
+    def test_a_dead_collector_is_tried_once_and_every_line_counted(self):
+        # covers: AC-5
+        self.sender.result = LogRecordExportResult.FAILURE
+        otlp.send_logs(self.items(otlp.LOG_BATCH + 5))
+        self.assertEqual(len(self.sender.batches), 1)
+        drops = {k[1:]: n for k, n in buffer.pending_drops().items()}
+        self.assertEqual(drops, {("log", "flush_error"): otlp.LOG_BATCH + 5})
+
+
 class TraceLinkTests(PlatformTestCase):
     def test_an_error_links_to_its_trace_in_grafana_until_it_expires(self):
         # covers: AC-7
@@ -170,7 +265,12 @@ class TraceLinkTests(PlatformTestCase):
         with self.settings(GRAFANA_URL="https://grafana.ordo.app"):
             link = urlsplit(owner.get(url).data["results"][0]["trace_url"])
             self.assertEqual((link.netloc, link.path), ("grafana.ordo.app", "/explore"))
-            pane = json.loads(parse_qs(link.query)["panes"][0])["trace"]
+            pane = json.loads(parse_qs(link.query)["panes"][0])["ordo"]
             self.assertEqual((pane["datasource"], pane["queries"][0]["query"]), (grafana.TEMPO_UID, TRACE_ID))
-            ErrorEvent.objects.filter(pk=event.pk).update(occurred_at=now - timedelta(days=5))
-            self.assertIsNone(owner.get(url).data["results"][0]["trace_url"])
+            logs = json.loads(parse_qs(urlsplit(owner.get(url).data["results"][0]["logs_url"]).query)["panes"][0])
+            self.assertIn(f'trace_id="{TRACE_ID}"', logs["ordo"]["queries"][0]["expr"])
+            # Traces are kept 3 days, logs 7.
+            for days, trace, lines in ((5, False, True), (8, False, False)):
+                ErrorEvent.objects.filter(pk=event.pk).update(occurred_at=now - timedelta(days=days))
+                [row] = owner.get(url).data["results"]
+                self.assertEqual((bool(row["trace_url"]), bool(row["logs_url"])), (trace, lines))

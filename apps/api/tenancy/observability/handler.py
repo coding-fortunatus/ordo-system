@@ -8,7 +8,8 @@ AC-4). Attached to ``ems``, ``tenancy`` and ``core`` only, never
 ``TelemetryLogHandler``: log lines with their school, trace and request
 (spec 0006, logs), next to the one above. A record is captured on the
 caller's thread into an in process queue and a background thread drains it
-into the telemetry Redis every second, so logging never waits on Redis.
+every second into the telemetry Redis, or to Loki when ``OBS_OTLP_ENDPOINT``
+is set (spec 0007), so logging never waits on either.
 """
 import json
 import logging
@@ -102,6 +103,7 @@ def record_item(record):
     return {
         "logged_at": datetime.fromtimestamp(record.created, tz=timezone.utc).isoformat(),
         "school_id": context.school_id(),
+        "school": context.school_name(),
         "level": record.levelno,
         "logger": record.name[:100],
         "message": message,
@@ -142,7 +144,7 @@ def _run():
 
 
 def drain():
-    """Scrub what's queued and push it to the telemetry Redis, now."""
+    """Scrub what's queued and send it on, now."""
     from tenancy.observability import buffer, scrub
 
     items = []
@@ -157,7 +159,12 @@ def drain():
             key: scrub.scrub(value) if isinstance(value, str) else value
             for key, value in item["attributes"].items()
         }
-    buffer.push("log", items)
+    if settings.OBS_OTLP_ENDPOINT:
+        from tenancy.observability import otlp
+
+        otlp.send_logs(items)
+    else:
+        buffer.push("log", items)
 
 
 class TelemetryLogHandler(logging.Handler):

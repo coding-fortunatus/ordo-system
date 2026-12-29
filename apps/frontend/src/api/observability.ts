@@ -142,6 +142,8 @@ export interface ErrorEvent {
   /** The trace in Grafana (spec 0007); null without Grafana or once expired. */
   trace_url: string | null;
   logs_kept: boolean;
+  /** The trace's log lines in Grafana, likewise. */
+  logs_url: string | null;
 }
 
 /** A school's id, or "platform". */

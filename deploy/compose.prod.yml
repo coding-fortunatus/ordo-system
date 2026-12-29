@@ -14,7 +14,7 @@
 # Metrics, logs and traces (spec 0006): every Django service buffers its
 # telemetry in redis-obs, its own capped Redis, so a burst can never fill the
 # Celery and Channels one. worker-observability moves it into Postgres.
-# Traces go to Grafana instead (spec 0007, compose.grafana.yml); logs and
+# Traces and logs go to Grafana instead (spec 0007, compose.grafana.yml);
 # metrics follow. Unset OBS_OTLP_ENDPOINT below to go back.
 
 include:
