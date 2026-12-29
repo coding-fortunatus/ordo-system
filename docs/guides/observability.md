@@ -1,5 +1,7 @@
 # Observability panel
 
+> Ordo is moving to a self hosted Grafana ([spec 0007](../specs/0007-self-hosted-grafana/index.md)). In production, traces are already there: see [Grafana in deploy/README.md](../../deploy/README.md#grafana-traces). The Traces pages below only fill where `OBS_OTLP_ENDPOINT` is not set, such as local development.
+
 The **Observability** section of the console shows what Ordo is doing while it runs, for the whole platform and for each school. It brings together three signals:
 
 - **Metrics**: numbers over time, such as requests per second, p95 latency, jobs waiting or disk used.

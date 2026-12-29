@@ -1,0 +1,73 @@
+# Metrics, logs and traces in Grafana (spec 0007), part of compose.prod.yml
+# through its `include`: the same project, network and commands.
+#
+# Nothing here publishes a port. Traefik serves Grafana at grafana.<base>;
+# Alloy and Tempo have no login of their own, so keep them internal.
+#
+# The volumes hold short lived telemetry and are not backed up. Data sources
+# and dashboards load from deploy/grafana/. Memory limits make a telemetry
+# container restart before it can starve Postgres or the API.
+
+services:
+  # Receives OTLP from Django on 4318 and passes each signal to its store.
+  alloy:
+    image: grafana/alloy:v1.23.0
+    restart: unless-stopped
+    mem_limit: 192m
+    environment:
+      GOMEMLIMIT: 150MiB
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - --disable-reporting
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./grafana/config.alloy:/etc/alloy/config.alloy:ro
+      - alloydata:/var/lib/alloy/data
+    depends_on:
+      - tempo
+
+  tempo:
+    image: grafana/tempo:3.1.2
+    restart: unless-stopped
+    mem_limit: 448m
+    environment:
+      GOMEMLIMIT: 360MiB
+    command: ["-config.file=/etc/tempo.yml"]
+    volumes:
+      - ./grafana/tempo.yml:/etc/tempo.yml:ro
+      - tempodata:/var/tempo
+
+  grafana:
+    image: grafana/grafana:13.4.1
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      GOMEMLIMIT: 400MiB
+      GF_SERVER_ROOT_URL: https://grafana.${PLATFORM_BASE_DOMAIN:?set PLATFORM_BASE_DOMAIN}
+      # Used once, when the volume is new. Change it in Grafana afterwards.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD}
+      GF_SECURITY_COOKIE_SECURE: "true"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # Otherwise it downloads the newest version of several apps at start.
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  alloydata:
+  tempodata:
+  grafanadata:

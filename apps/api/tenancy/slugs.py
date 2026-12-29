@@ -12,7 +12,7 @@ SLUG_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{1,28}[a-z0-9])$")
 RESERVED = frozenset({
     "admin", "console", "api", "www", "app", "static", "media", "mail", "smtp", "support",
     "status", "docs", "help", "blog", "ordo", "staging", "test", "dev", "demo",
-    "localhost",
+    "localhost", "grafana",
 })
 
 

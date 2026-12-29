@@ -67,6 +67,15 @@ def setup(role=None):
         logger.exception("Setting up tracing failed; this process runs untraced")
 
 
+def segment_exporter():
+    """Grafana's collector when it is set (spec 0007), else the telemetry Redis."""
+    if settings.OBS_OTLP_ENDPOINT:
+        from tenancy.observability.otlp import OtlpSegmentExporter
+
+        return OtlpSegmentExporter()
+    return SegmentExporter()
+
+
 def build_provider(role, exporter=None):
     resource = Resource.create(
         {"service.name": f"ordo-{role}", "service.version": settings.ORDO_RELEASE}
@@ -75,7 +84,7 @@ def build_provider(role, exporter=None):
     if metrics.metrics_enabled():
         provider.add_span_processor(MetricsSpanProcessor())
     if tracing_enabled():
-        provider.add_span_processor(SegmentProcessor(exporter or SegmentExporter()))
+        provider.add_span_processor(SegmentProcessor(exporter or segment_exporter()))
     return provider
 
 
@@ -147,6 +156,7 @@ def response_hook(span, request, response):
         school_id = _school_id(request)
         if school_id is not None:
             span.set_attribute("ordo.school_id", school_id)
+            span.set_attribute("ordo.school", request.tenant.schema_name)
         user = context.signed_in_user(request)
         if user is not None:
             if isinstance(user, PlatformAdmin):

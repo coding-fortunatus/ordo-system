@@ -1,0 +1,41 @@
+// Ordo's collector (spec 0007). Django scrubs and samples before sending, so
+// this only batches, retries and passes on.
+
+otelcol.receiver.otlp "ordo" {
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+
+  output {
+    traces = [otelcol.processor.memory_limiter.ordo.input]
+  }
+}
+
+// Refuse new data before the container's memory limit is reached.
+otelcol.processor.memory_limiter "ordo" {
+  check_interval = "1s"
+  limit          = "130MiB"
+  spike_limit    = "30MiB"
+
+  output {
+    traces = [otelcol.processor.batch.ordo.input]
+  }
+}
+
+otelcol.processor.batch "ordo" {
+  timeout = "2s"
+
+  output {
+    traces = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+
+    tls {
+      insecure = true
+    }
+  }
+}

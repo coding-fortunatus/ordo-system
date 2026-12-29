@@ -139,6 +139,8 @@ export interface ErrorEvent {
   trace_id: string | null;
   /** Whether the trace and its logs are still stored, so the links open. */
   trace_kept: boolean;
+  /** The trace in Grafana (spec 0007); null without Grafana or once expired. */
+  trace_url: string | null;
   logs_kept: boolean;
 }
 

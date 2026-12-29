@@ -14,6 +14,7 @@ This runbook covers bringing up `deploy/compose.prod.yml` (spec 0003 slice 12), 
 | `api` | Django on Daphne (REST and WebSockets). |
 | `worker`, `beat` | Celery. |
 | `worker-observability` | Celery on the `observability` queue, one task at a time: moves telemetry from `redis-obs` into Postgres every 10 seconds, keeps the daily partitions, rolls up metrics, checks alert rules, and samples the host, disk and database. |
+| `grafana`, `alloy`, `tempo` | Traces (spec 0007, `compose.grafana.yml`). Django sends them to `alloy`, `tempo` keeps them 3 days, and `grafana` shows them at `grafana.<base>`. |
 | `backup` | Whole database backup to R2 when it starts, then daily at `BACKUP_TIME_UTC`, with retries. Never deletes a backup. |
 | `dashboard` | The school dashboard and platform console. |
 
@@ -87,7 +88,24 @@ Ordo records server errors, failed jobs and tasks, logged errors, browser errors
 - **Retention.** Stored occurrences are kept 30 days, hourly counts 90 days, and resolved or ignored groups 90 days after they were last seen. Purging a school removes all of its error data.
 - The other settings, all optional, are listed at the end of `.env.prod.example`.
 
+## Grafana (traces)
+
+Traces, the timed steps of each request and job, go to a self hosted Grafana at `https://grafana.<base>` ([spec 0007](../docs/specs/0007-self-hosted-grafana/index.md)). Logs and metrics still work as the next section describes, and move over in later steps. The stack runs in the same Compose project, so every command here stays the same.
+
+- **Before the first deploy with it.** Set a long random `GRAFANA_ADMIN_PASSWORD` in `deploy/.env`; Compose refuses to start without it. Check the VPS has room: `free -h` and `df -h`. This step can use up to 1.2 GB of memory, and the finished stack up to 2 GB.
+- **Turn traces on.** Traces are only sent with `OBSERVABILITY_TRACING_ENABLED=True` in `.env.prod`.
+- **Accounts.** Sign in as `admin`, then add one named account for each person who runs Ordo, under **Administration**, **Users and access**. Anyone with an account sees every school's traces. The password in `.env` is only used when the `grafanadata` volume is new, so change it in Grafana afterwards.
+- **Find a user's error.** Open the **Traces** dashboard in the **Ordo** folder and type the 8 character reference from their screen. **View trace** on an error in the console opens the same trace. The console's own Traces pages stay empty from now on.
+- **Dashboards** come from `deploy/grafana/dashboards/`. Change them there, not in Grafana.
+- **Never publish a port** for `alloy` or `tempo`. They have no login.
+- **Nothing arriving?** Check `$C ps alloy tempo grafana`, then `$C logs alloy`. The app keeps working while they are down, and traces from that time are lost.
+- **Retention.** 3 days. If you change it, set `OBS_TRACE_KEEP_DAYS` in `.env.prod` and both `block_retention` values in `deploy/grafana/tempo.yml` to the same length. Purging a school doesn't remove its traces at once; they expire.
+- **Go back.** Remove `OBS_OTLP_ENDPOINT` and `GRAFANA_URL` from `x-obs-env` in `compose.prod.yml` and run `$C up -d`. New traces go to Postgres and the console again.
+
 ## Metrics, logs and traces
+
+> Traces no longer go this way; see *Grafana* above. This still applies to logs and metrics.
+
 
 Ordo records its own traces (the timed steps of each request and job), log lines and metrics per school, and shows them under **Observability** in the console (spec 0006). Nothing here leaves the server: it all lands in the same Postgres, in `obs_*` tables split into one partition per day.
 

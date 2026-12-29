@@ -21,6 +21,7 @@ from celery.signals import (
 )
 from celery.utils.serialization import UnpickleableExceptionWrapper
 from django.conf import settings
+from django.db import connection
 from opentelemetry import trace
 
 from tenancy.observability import context, fingerprint
@@ -123,6 +124,7 @@ def name_span(task_id=None, task=None, **_):
         school_id = context.school_id()
         if school_id is not None:
             span.set_attribute("ordo.school_id", school_id)
+            span.set_attribute("ordo.school", connection.schema_name)
         user_id = context.user_id.get()
         if user_id is not None:
             span.set_attribute("ordo.user_id", user_id)

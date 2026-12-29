@@ -263,7 +263,7 @@ class SlugTests(SchoolTestCase):
         self.assertEqual(schema_name_for("acme"), "school_acme")
 
     def test_platform_hostnames_are_reserved(self):
-        for slug in ("admin", "api", "www", "test", "demo", "localhost", "staging"):
+        for slug in ("admin", "api", "www", "test", "demo", "localhost", "staging", "grafana"):
             with self.subTest(slug=slug):
                 self.assertIn(slug, RESERVED)
 

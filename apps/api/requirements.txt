@@ -51,6 +51,7 @@ boto3==1.43.111
 # Metrics, logs and traces (spec 0006)
 opentelemetry-api==1.45.1
 opentelemetry-sdk==1.45.1
+opentelemetry-exporter-otlp-proto-http==1.45.1
 opentelemetry-instrumentation==0.66b1
 opentelemetry-instrumentation-asgi==0.66b1
 opentelemetry-instrumentation-django==0.66b1

@@ -1,7 +1,7 @@
 # 0006. In house metrics, logs and traces per school
 
 **Date**: 2026-10-20
-**Status**: In Progress
+**Status**: In Progress (storage, alerts and console parts are being replaced by [0007](../0007-self-hosted-grafana/index.md))
 
 ## Summary
 

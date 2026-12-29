@@ -142,6 +142,7 @@ class ObservedConsumerMixin:
         attributes = {SEGMENT_KIND_ATTRIBUTE: "ws", "ordo.route": consumer, "ordo.consumer": consumer}
         if school is not None:
             attributes["ordo.school_id"] = school.pk
+            attributes["ordo.school"] = school.schema_name
         if user_id is not None:
             attributes["ordo.user_id"] = user_id
         name = f"ws.{event} {consumer}" + (f".{detail}" if detail else "")

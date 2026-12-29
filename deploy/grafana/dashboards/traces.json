@@ -1,0 +1,80 @@
+{
+  "uid": "ordo-traces",
+  "title": "Traces",
+  "description": "Find a request or job by its reference code, or browse errors and slow ones.",
+  "schemaVersion": 41,
+  "editable": false,
+  "time": { "from": "now-24h", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "ref",
+        "label": "Reference",
+        "type": "textbox",
+        "description": "The 8 characters shown to the user as \"Reference:\"",
+        "query": "",
+        "current": { "text": "", "value": "" }
+      },
+      {
+        "name": "school",
+        "label": "School (schema name)",
+        "type": "textbox",
+        "query": ".*",
+        "current": { "text": ".*", "value": ".*" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "By reference",
+      "type": "table",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 6 },
+      "datasource": { "type": "tempo", "uid": "tempo" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "tempo", "uid": "tempo" },
+          "queryType": "traceql",
+          "tableType": "traces",
+          "limit": 20,
+          "query": "{ span.ordo.ref = \"$ref\" }"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Errors",
+      "type": "table",
+      "gridPos": { "x": 0, "y": 6, "w": 24, "h": 11 },
+      "datasource": { "type": "tempo", "uid": "tempo" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "tempo", "uid": "tempo" },
+          "queryType": "traceql",
+          "tableType": "traces",
+          "limit": 50,
+          "query": "{ span.ordo.is_error = true && span.ordo.school =~ \"$school\" } | select(span.ordo.school, span.http.route, span.http.status_code)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Slow",
+      "type": "table",
+      "gridPos": { "x": 0, "y": 17, "w": 24, "h": 11 },
+      "datasource": { "type": "tempo", "uid": "tempo" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "tempo", "uid": "tempo" },
+          "queryType": "traceql",
+          "tableType": "traces",
+          "limit": 50,
+          "query": "{ span.ordo.is_slow = true && span.ordo.school =~ \"$school\" } | select(span.ordo.school, span.http.route, span.http.status_code)"
+        }
+      ]
+    }
+  ]
+}
