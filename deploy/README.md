@@ -61,6 +61,16 @@ This runbook covers bringing up `deploy/compose.prod.yml` (spec 0003 slice 12), 
    Then sign in at `https://console.ordo.app` (or whatever `PLATFORM_CONSOLE_SUBDOMAIN` is set to) and enrol your authenticator.
 9. **Run the restore drill below before you onboard the first school.** It's the launch blocker.
 
+## A test server without a domain
+
+A free [DuckDNS](https://www.duckdns.org) name works instead of a domain on Cloudflare, since every subdomain of it points at the same server. `compose.duckdns.yml` gets the certificate through DuckDNS, and `compose.website.yml` runs the marketing site on the server at `www.<base>` instead of on Vercel. Each lists its settings at the top.
+
+```sh
+docker compose -f deploy/compose.prod.yml -f deploy/compose.duckdns.yml -f deploy/compose.website.yml up -d --build
+```
+
+Pass the same files to every later command.
+
 ## Deploying a new release
 
 ```sh

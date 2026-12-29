@@ -57,6 +57,10 @@ Needs Node 22.23 or newer.
 Vercel builds the site from this repo with `apps/website` as the project's root
 directory and Astro as its framework.
 
+It can also run as a Node server, such as on a test VPS: `apps/website/Dockerfile`
+builds it with `SITE_SERVER=node`, and `deploy/compose.website.yml` serves it at
+`www.<base>`. `SITE_URL` sets the public address written into the pages while building.
+
 ## Shared design
 
 The site follows the Ordo design system (`design-system/`): Outfit, Signal green, square uppercase controls and
