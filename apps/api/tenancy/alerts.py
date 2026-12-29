@@ -7,9 +7,9 @@ and the work that triggered it carries on.
 import logging
 
 from django.conf import settings
-from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
-from django.template.loader import render_to_string
+
+from tenancy import emails
 
 logger = logging.getLogger(__name__)
 
@@ -39,11 +39,7 @@ def send(headline, lines, path="", *, now=False):
         context = {"headline": headline, "lines": lines, "url": console_url(path)}
         subject = f"[Ordo] {headline}"
         if now:
-            text = render_to_string("emails/platform_alert.txt", context)
-            html = render_to_string("emails/platform_alert.html", context)
-            message = EmailMultiAlternatives(subject, text, None, to)
-            message.attach_alternative(html, "text/html")
-            message.send()
+            emails.build(to, subject, "platform_alert", context).send()
             return
         from tenancy.tasks import send_email
 

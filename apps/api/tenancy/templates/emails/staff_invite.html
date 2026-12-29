@@ -1,4 +1,6 @@
 {% extends "emails/_base.html" %}
+{% block preview %}{{ inviter }} invited you to {{ school_name }} on Ordo.{% endblock %}
+{% block heading %}You're invited to {{ school_name }}{% endblock %}
 {% block body %}
 <p style="margin:0 0 16px;">Hello,</p>
 <p style="margin:0 0 16px;">{{ inviter }} invited you to join <strong>{{ school_name }}</strong> on Ordo as {{ role }}.</p>

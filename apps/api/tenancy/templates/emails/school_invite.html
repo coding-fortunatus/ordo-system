@@ -1,4 +1,6 @@
 {% extends "emails/_base.html" %}
+{% block preview %}Set your password to get started.{% endblock %}
+{% block heading %}{{ school_name }} is ready{% endblock %}
 {% block body %}
 <p style="margin:0 0 16px;">Hello{% if name %} {{ name }}{% endif %},</p>
 <p style="margin:0 0 16px;"><strong>{{ school_name }}</strong> is ready on Ordo, and you're its first administrator ({{ role }}).</p>
