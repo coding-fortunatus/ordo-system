@@ -1,6 +1,6 @@
 /*
  * Tailwind v4 bridge for the Ordo tokens. Mirrors the @theme block in
- * frontend/src/index.css. Usage in a new Tailwind v4 project:
+ * packages/ui/src/styles/globals.css. Usage in a new Tailwind v4 project:
  *
  *   @import "tailwindcss";
  *   @import "tw-animate-css";

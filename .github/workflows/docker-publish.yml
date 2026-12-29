@@ -23,18 +23,18 @@ jobs:
   build-and-push:
     runs-on: ubuntu-latest
     # Two images: the Django API (api.<domain>), and the TanStack Start
-    # dashboard (<domain>). The marketing site (website/) deploys to Vercel instead.
+    # dashboard (<domain>). The marketing site (apps/website/) deploys to Vercel instead.
     # Final image is ghcr.io/<owner>/<basename>, lowercased below.
     strategy:
       fail-fast: false
       matrix:
         include:
           - basename: ordo-api
-            context: api
-            file: api/Dockerfile
+            context: apps/api
+            file: apps/api/Dockerfile
           - basename: ordo-dashboard
             context: .
-            file: frontend/Dockerfile
+            file: apps/frontend/Dockerfile
     permissions:
       contents: read
       packages: write
@@ -74,7 +74,7 @@ jobs:
             type=sha
             type=raw,value=latest,enable={{is_default_branch}}
 
-      # API image: Python/Daphne runtime. Frontend image: frontend/Dockerfile
+      # API image: Python/Daphne runtime. Frontend image: apps/frontend/Dockerfile
       # (Node SSR via Nitro).
       # Pushes on every event except pull_request, which only validates that
       # the image builds.

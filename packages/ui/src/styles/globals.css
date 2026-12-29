@@ -1,0 +1,565 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/* In the stylesheet, not a JS import, so the face applies from the first
+   server-rendered paint rather than after the client bundle runs. */
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/geist-mono";
+
+/* Tailwind only looks for class names in the app being built, so it has to be
+   told about this package. */
+@source "../**/*.{ts,tsx}";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: 'Outfit Variable', sans-serif;
+  --font-heading: var(--font-sans);
+  /* Legacy font-serif follows the preset's Outfit face. Mono is a real mono
+     for codes, counts and timestamps. */
+  --font-serif: var(--font-sans);
+  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Ordo — Bone canvas, Ink text, Signal green accent. */
+  --background: oklch(1 0 none); /* Bone. Hue `none`, not 0: color-mix in oklch would otherwise swing tints toward pink. */
+  --foreground: oklch(0.145 0.008 326); /* Ink */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0.008 326);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0.008 326);
+
+  /* Brand: Signal green — every accent in the system resolves to this. */
+  --brand: #3fe06b; /* Signal */
+  --brand-foreground: #0a0b0a; /* Ink text on Signal fills */
+  --brand-soft: color-mix(in oklch, var(--brand) 14%, var(--background));
+  --brand-strong: #0e4d20; /* Forest */
+
+  --primary: oklch(0.212 0.019 322.12); /* Ink */
+  --primary-foreground: oklch(0.985 0 0); /* Bone */
+  --secondary: oklch(0.96 0.003 325.6);
+  --secondary-foreground: oklch(0.212 0.019 322.12);
+  --muted: oklch(0.96 0.003 325.6);
+  --muted-foreground: oklch(0.542 0.034 322.5); /* Mute */
+  --accent: oklch(0.96 0.003 325.6);
+  --accent-foreground: oklch(0.212 0.019 322.12);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.99 0.005 90);
+  --border: oklch(0.922 0.005 325.62);
+  --input: oklch(0.922 0.005 325.62);
+  --ring: oklch(0.711 0.019 323.02);
+  --radius: 0.625rem;
+
+  /* Semantic slots, three meanings only. Green (lime, green) means done or
+     healthy. Amber (amber, yellow) means look at this. Everything else
+     (iris, blue, teal, plum, coral) is neutral information, so the brand
+     green never doubles as a warning. */
+  --warning: #b45309;
+  --accent-iris: var(--muted);
+  --accent-iris-fg: var(--foreground);
+  --accent-amber: color-mix(in oklch, var(--warning) 10%, var(--background));
+  --accent-amber-fg: var(--warning);
+  --accent-coral: var(--muted);
+  --accent-coral-fg: var(--foreground);
+  --accent-teal: var(--muted);
+  --accent-teal-fg: var(--foreground);
+  --accent-lime: var(--brand-soft);
+  --accent-lime-fg: var(--brand-strong);
+  --accent-plum: var(--muted);
+  --accent-plum-fg: var(--foreground);
+
+  /* Legacy aliases — keep existing call sites working without churn. */
+  --accent-green: var(--brand-soft);
+  --accent-green-fg: var(--brand-strong);
+  --accent-blue: var(--muted);
+  --accent-blue-fg: var(--foreground);
+  --accent-yellow: var(--accent-amber);
+  --accent-yellow-fg: var(--accent-amber-fg);
+  /* Red is for errors only, so it's the destructive colour, not brand. */
+  --accent-red: color-mix(in srgb, var(--destructive) 12%, var(--background));
+  --accent-red-fg: var(--destructive);
+
+  /* Chart series — neutral mauve ramp, light to deep. lib/brand.tsx swaps
+     in brand-hue shades when an institution colour is set. */
+  --chart-1: oklch(0.865 0.012 325.68);
+  --chart-2: oklch(0.542 0.034 322.5);
+  --chart-3: oklch(0.435 0.029 321.78);
+  --chart-4: oklch(0.364 0.029 323.89);
+  --chart-5: oklch(0.263 0.024 320.12);
+
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0.008 326);
+  --sidebar-primary: oklch(0.212 0.019 322.12);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.96 0.003 325.6);
+  --sidebar-accent-foreground: oklch(0.212 0.019 322.12);
+  --sidebar-border: oklch(0.922 0.005 325.62);
+  --sidebar-ring: oklch(0.711 0.019 323.02);
+}
+
+.dark {
+  --background: oklch(0.145 0.008 326); /* Ink */
+  --foreground: oklch(0.985 0 0); /* Bone */
+  --card: oklch(0.212 0.019 322.12); /* Panel */
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.212 0.019 322.12);
+  --popover-foreground: oklch(0.985 0 0);
+
+  --brand: #3fe06b; /* Signal */
+  --brand-foreground: #0a0b0a;
+  --brand-soft: #0e4d20; /* Forest */
+  --brand-strong: color-mix(in oklch, var(--brand) 75%, white);
+
+  --primary: oklch(0.922 0.005 325.62); /* Bone */
+  --primary-foreground: oklch(0.212 0.019 322.12); /* Ink */
+  --secondary: oklch(0.263 0.024 320.12); /* Panel */
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.263 0.024 320.12); /* Panel */
+  --muted-foreground: oklch(0.711 0.019 323.02); /* Mute */
+  --accent: oklch(0.263 0.024 320.12);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.99 0.005 90);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.542 0.034 322.5);
+
+  --warning: #f0b45a;
+  --accent-iris: var(--muted);
+  --accent-iris-fg: var(--foreground);
+  --accent-amber: color-mix(in oklch, var(--warning) 14%, var(--background));
+  --accent-amber-fg: var(--warning);
+  --accent-coral: var(--muted);
+  --accent-coral-fg: var(--foreground);
+  --accent-teal: var(--muted);
+  --accent-teal-fg: var(--foreground);
+  --accent-lime: var(--brand-soft);
+  --accent-lime-fg: var(--brand-strong);
+  --accent-plum: var(--muted);
+  --accent-plum-fg: var(--foreground);
+
+  --accent-green: var(--brand-soft);
+  --accent-green-fg: var(--brand-strong);
+  --accent-blue: var(--muted);
+  --accent-blue-fg: var(--foreground);
+  --accent-yellow: var(--accent-amber);
+  --accent-yellow-fg: var(--accent-amber-fg);
+  /* Red is for errors only, so it's the destructive colour, not brand. */
+  --accent-red: color-mix(in srgb, var(--destructive) 12%, var(--background));
+  --accent-red-fg: var(--destructive);
+
+  --chart-1: oklch(0.865 0.012 325.68);
+  --chart-2: oklch(0.542 0.034 322.5);
+  --chart-3: oklch(0.435 0.029 321.78);
+  --chart-4: oklch(0.364 0.029 323.89);
+  --chart-5: oklch(0.263 0.024 320.12);
+
+  --sidebar: oklch(0.212 0.019 322.12);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.263 0.024 320.12);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.542 0.034 322.5);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    outline-color: var(--ring);
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  html {
+    font-family: var(--font-sans);
+    @apply font-sans;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background-color: color-mix(in oklch, var(--brand) 28%, transparent);
+    color: var(--foreground);
+  }
+}
+
+@layer utilities {
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Reveal-on-scroll primitive (used across pages). */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: transform, opacity;
+  }
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* SVG path draw-on-view. The path needs a finite stroke-dasharray length
+     declared via --draw-len (use the path's pathLength attribute, e.g. 100,
+     and set --draw-len: 100). */
+  [data-draw] {
+    stroke-dasharray: var(--draw-len, 100);
+    stroke-dashoffset: var(--draw-len, 100);
+    transition: stroke-dashoffset 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-draw].is-visible {
+    stroke-dashoffset: 0;
+  }
+
+  /* Bar/box height grows in. Target height supplied via --grow-h. */
+  [data-grow] {
+    height: 0;
+    transition: height 900ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: height;
+  }
+  [data-grow].is-visible {
+    height: var(--grow-h, 0);
+  }
+
+  /* Progress-bar width fills in. Target width supplied via --fill-w. */
+  [data-fill] {
+    width: 0;
+    transition: width 1400ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: width;
+  }
+  [data-fill].is-visible {
+    width: var(--fill-w, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal],
+    [data-draw],
+    [data-grow],
+    [data-fill] {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    [data-draw] {
+      stroke-dashoffset: 0;
+    }
+    [data-grow] {
+      height: var(--grow-h, auto);
+    }
+    [data-fill] {
+      width: var(--fill-w, auto);
+    }
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .marquee-track {
+    animation: marquee 38s linear infinite;
+  }
+
+  /* First-paint fade-up — for elements that should animate in once on mount,
+     without the IntersectionObserver dance. */
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .animate-fade-up {
+    animation: fade-up 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--anim-delay, 0ms);
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .animate-fade-in {
+    animation: fade-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--anim-delay, 0ms);
+  }
+
+  /* Slow continuous pulse for status dots / live indicators. */
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      opacity: 0.85;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+  }
+  .animate-pulse-soft {
+    animation: pulse-soft 2.4s ease-in-out infinite;
+  }
+
+  /* Hover underline draw — pair with `group` parent. */
+  .draw-underline {
+    position: relative;
+  }
+  .draw-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .draw-underline:hover::after,
+  .group:hover .draw-underline::after {
+    transform: scaleX(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-up,
+    .animate-fade-in,
+    .animate-pulse-soft,
+    .marquee-track {
+      animation: none !important;
+    }
+    .draw-underline::after {
+      transition: none !important;
+    }
+  }
+
+  /* The seat motion set, shared with the Ordo website: seats are placed one
+     after another, bars and lines wipe in from the left, nothing bounces.
+     Drawn by components/seats.tsx. */
+  @keyframes seat-in {
+    from {
+      transform: scale(0);
+    }
+  }
+  .animate-seat-in {
+    animation: seat-in 420ms cubic-bezier(0.16, 1, 0.3, 1) var(--anim-delay, 0ms) backwards;
+  }
+
+  @keyframes bar-in {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .animate-bar-in {
+    transform-origin: 0 50%;
+    animation: bar-in 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--anim-delay, 0ms) backwards;
+  }
+
+  /* A page, or a block that has just replaced its loader. */
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  .animate-page-in {
+    animation: page-in 360ms cubic-bezier(0.16, 1, 0.3, 1) var(--anim-delay, 0ms) backwards;
+  }
+
+  @keyframes drawer-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  .animate-drawer-in {
+    animation: drawer-in 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Loader: one seat lit at a time, walking the rows. */
+  @keyframes seat-lit {
+    0% {
+      opacity: 1;
+    }
+    45%,
+    100% {
+      opacity: 0;
+    }
+  }
+  .seat-loader > i {
+    position: relative;
+    background: color-mix(in oklch, currentColor 22%, transparent);
+  }
+  .seat-loader > i::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--seat-lit, var(--brand));
+    opacity: 0;
+    animation: seat-lit 1350ms linear calc(var(--seat) * 150ms) infinite backwards;
+  }
+
+  /* Placeholder: a flat band wipes across and away again. */
+  @keyframes wipe-across {
+    0% {
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+    }
+    45% {
+      transform: scaleX(1);
+      transform-origin: 0 50%;
+    }
+    45.01% {
+      transform: scaleX(1);
+      transform-origin: 100% 50%;
+    }
+    90%,
+    100% {
+      transform: scaleX(0);
+      transform-origin: 100% 50%;
+    }
+  }
+  .wipe-across::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--wipe, color-mix(in oklch, var(--foreground) 6%, transparent));
+    transform: scaleX(0);
+    animation: wipe-across 1800ms cubic-bezier(0.65, 0, 0.35, 1) var(--anim-delay, 0ms) infinite;
+  }
+
+  /* Diagonal hatch: closed, empty or not there yet. */
+  .hatch {
+    background-image: repeating-linear-gradient(
+      135deg,
+      var(--border) 0 1px,
+      transparent 1px 6px
+    );
+  }
+
+  /* The curved line under a nav label: wipes in on hover, stays on the page
+     you are on. The label's link carries aria-current="page". */
+  .nav-curve {
+    position: relative;
+    display: inline-block;
+    overflow: visible !important;
+  }
+  .nav-curve::after {
+    content: "";
+    position: absolute;
+    top: calc(100% - 2px);
+    left: 0;
+    width: 100%;
+    height: 6px;
+    background: var(--brand);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10C22 1 62-2 100 7 64 3 28 5 0 10Z'/%3E%3C/svg%3E")
+      0 0 / 100% 100% no-repeat;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  [aria-current="page"] .nav-curve::after,
+  a:focus-visible .nav-curve::after {
+    clip-path: inset(0);
+  }
+  @media (hover: hover) {
+    a:hover .nav-curve::after {
+      clip-path: inset(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-seat-in,
+    .animate-bar-in,
+    .animate-page-in,
+    .animate-drawer-in {
+      animation: none;
+    }
+    .nav-curve::after {
+      transition: none;
+    }
+    /* Still says "working", without anything moving. */
+    .seat-loader > i::after,
+    .wipe-across::after {
+      animation: none;
+    }
+    .seat-loader > i:nth-child(5)::after {
+      opacity: 1;
+    }
+  }
+
+  /* Solid Signal-green shadow — replaces tinted/gradient shadow recipes. */
+  .shadow-brand {
+    box-shadow: 0 12px 28px -16px color-mix(in oklch, var(--brand) 55%, transparent);
+  }
+}

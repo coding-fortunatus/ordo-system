@@ -4,8 +4,9 @@ on:
   push:
     branches: [main, develop]
     paths:
-      - "frontend/**"
-      - "website/**"
+      - "apps/frontend/**"
+      - "apps/website/**"
+      - "packages/**"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -14,8 +15,9 @@ on:
   pull_request:
     branches: [main, develop]
     paths:
-      - "frontend/**"
-      - "website/**"
+      - "apps/frontend/**"
+      - "apps/website/**"
+      - "packages/**"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -53,8 +55,26 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile --filter ordo --filter ${{ matrix.app }}
+        run: pnpm install --frozen-lockfile --filter ordo --filter ${{ matrix.app }}...
 
-      # The build checks types first. Only the dashboard has tests so far.
-      - name: Build and test
-        run: pnpm turbo run build test --filter ${{ matrix.app }}
+      # "..." adds the packages the app uses. The website has no tests so far.
+      - name: Build and check types
+        run: pnpm turbo run build typecheck --filter ${{ matrix.app }}...
+
+      # On their own: beside a build, the slower form tests run out of time.
+      - name: Test
+        run: pnpm turbo run test --filter ${{ matrix.app }}...
+
+      # A server build can succeed and still fail on its first page, for
+      # example with a second copy of React in it.
+      - name: Load a page from the built dashboard
+        if: matrix.app == 'frontend'
+        env:
+          API_URL: http://127.0.0.1:9 # Nothing there: the page still has to load.
+          PLATFORM_BASE_DOMAIN: localhost
+          SITE_URL: http://localhost:3001
+        run: |
+          node apps/frontend/.output/server/index.mjs &
+          curl --fail --silent --show-error --output /dev/null \
+            --retry 10 --retry-delay 1 --retry-connrefused \
+            --header "Host: console.localhost" http://127.0.0.1:3000/

@@ -31,7 +31,7 @@
 | `.nav-curve` | Curved line under a nav label, kept on the current page | — |
 | `.marquee-track` | Endless horizontal scroll (duplicate the content) | — |
 
-The scroll hooks need `.is-visible` added when the element intersects the viewport (`useReveal()` in `frontend/src/lib/use-reveal.ts`, rootMargin −8% bottom). To stagger siblings, step `--reveal-delay` by about 60–80ms.
+The scroll hooks need `.is-visible` added when the element intersects the viewport (`useReveal()` in `apps/frontend/src/lib/use-reveal.ts`, rootMargin −8% bottom). To stagger siblings, step `--reveal-delay` by about 60–80ms.
 
 **Reduced motion:** every primitive above jumps straight to its end state. The seat loader stands still with one seat lit, and counts show their value at once.
 

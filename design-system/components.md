@@ -1,6 +1,6 @@
 # Components
 
-The primitives live in [`frontend/src/components/ui/`](../frontend/src/components/ui/). They are shadcn **`base-sera`** style, built on `@base-ui/react` (Radix for form, label and toast), with variants from `class-variance-authority`. Every primitive sets `data-slot="<name>"`, so a parent can style its children by slot.
+The primitives live in [`packages/ui/src/components/`](../packages/ui/src/components/). They are shadcn **`base-sera`** style, built on `@base-ui/react` (Radix for form, label and toast), with variants from `class-variance-authority`. Every primitive sets `data-slot="<name>"`, so a parent can style its children by slot.
 
 This page covers the design decisions behind each component. The code itself is the implementation.
 
@@ -77,7 +77,7 @@ Inverted colours (`bg-foreground text-background`), square, `text-xs px-3 py-1.5
 
 `bg-muted`, square, with a flat band wiping across it (`.wipe-across`). A list shows 6 rows at `h-10`, each starting 90ms after the one above.
 
-## Seats ([`components/seats.tsx`](../frontend/src/components/seats.tsx))
+## Seats ([`components/seats.tsx`](../packages/ui/src/components/seats.tsx))
 
 The seat motif shared with the Ordo website. Use these before inventing another loader or empty state.
 
