@@ -1,0 +1,37 @@
+# The marketing site on this server instead of on Vercel, at www.<base>.
+# Use it on top of the production file, from the repo root:
+#
+#   docker compose -f deploy/compose.prod.yml -f deploy/compose.website.yml up -d --build website traefik
+#
+# Set SITE_URL=https://www.<base> in deploy/.env. It's written into the pages,
+# so rebuild the website after changing it.
+
+services:
+  website:
+    build:
+      context: ..
+      dockerfile: apps/website/Dockerfile
+      args:
+        SITE_URL: ${SITE_URL:?set SITE_URL}
+    image: ${WEBSITE_IMAGE:-ordo-website:latest}
+    restart: unless-stopped
+    environment:
+      # Straight to Django under a name it knows (the alias below): going
+      # through Traefik would lose the visitor's address, which it rate limits on.
+      API_URL: http://api.${PLATFORM_BASE_DOMAIN:?set PLATFORM_BASE_DOMAIN}:8000
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4321/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  api:
+    networks:
+      default:
+        aliases:
+          - api.${PLATFORM_BASE_DOMAIN}
+
+  traefik:
+    environment:
+      WEBSITE_UPSTREAM: http://website:4321

@@ -1,5 +1,5 @@
-# For the images built from the repo root: apps/frontend/ and deploy/traefik/.
-# The other apps only lend their package.json, as parts of the pnpm workspace.
+# For the images built from the repo root: apps/frontend/, apps/website/ and
+# deploy/traefik/. The API only lends its package.json, as part of the pnpm workspace.
 # The API builds from apps/api/, with its own .dockerignore.
 *
 !package.json
@@ -13,8 +13,6 @@ apps/*
 apps/api/*
 !apps/api/package.json
 !apps/website
-apps/website/*
-!apps/website/package.json
 !deploy
 deploy/*
 !deploy/traefik
@@ -22,6 +20,8 @@ deploy/*
 **/node_modules
 **/dist
 **/.output
+**/.astro
+**/.vercel
 **/.nitro
 **/.tanstack
 **/.turbo

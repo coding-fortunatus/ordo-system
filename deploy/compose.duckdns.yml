@@ -1,0 +1,37 @@
+# Test servers only: a free DuckDNS name instead of a domain on Cloudflare.
+# Use it on top of the production file, from the repo root:
+#
+#   docker compose -f deploy/compose.prod.yml -f deploy/compose.duckdns.yml up -d
+#
+# In deploy/.env:
+#   PLATFORM_BASE_DOMAIN=<name>.duckdns.org
+#   DUCKDNS_TOKEN=<the token on duckdns.org>
+#   CF_DNS_API_TOKEN=unused     (compose.prod.yml insists on a value)
+#   SITE_URL                    anywhere but the bare domain or www, which
+#                               redirect here and would loop
+#
+# DuckDNS points every subdomain at the same IP, so there is no wildcard
+# record to add. The resolver keeps the name "cloudflare" because
+# traefik/dynamic.yml uses TRAEFIK_TLS as the resolver's name.
+
+services:
+  traefik:
+    # Replaces the whole command: keep it in step with compose.prod.yml.
+    command:
+      - --entryPoints.web.address=:80
+      - --entryPoints.web.http.redirections.entryPoint.to=websecure
+      - --entryPoints.web.http.redirections.entryPoint.scheme=https
+      - --entryPoints.websecure.address=:443
+      - --entryPoints.websecure.http.tls=true
+      - --certificatesResolvers.cloudflare.acme.email=${ACME_EMAIL:?set ACME_EMAIL}
+      - --certificatesResolvers.cloudflare.acme.storage=/letsencrypt/acme.json
+      - --certificatesResolvers.cloudflare.acme.dnsChallenge.provider=duckdns
+      - --certificatesResolvers.cloudflare.acme.dnsChallenge.resolvers=1.1.1.1:53,1.0.0.1:53
+      - --providers.file.filename=/etc/traefik/dynamic.yml
+      - --ping=true
+      - --accessLog=true
+      - --log.level=INFO
+    environment:
+      DUCKDNS_TOKEN: ${DUCKDNS_TOKEN:?set DUCKDNS_TOKEN}
+      # DuckDNS holds one TXT record at a time, so make one certificate request.
+      TRAEFIK_ONE_CERT: "1"

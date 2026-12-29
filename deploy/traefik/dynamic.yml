@@ -7,7 +7,12 @@
 #   DASHBOARD_UPSTREAM    the dashboard (Nitro), e.g. http://dashboard:3000
 #   GRAFANA_UPSTREAM      Grafana, e.g. http://grafana:3000; empty on Render
 #   SITE_URL              the marketing site the apex redirects to
+#   WEBSITE_UPSTREAM      the marketing site when it runs here instead of on Vercel
+#                         (compose.website.yml), e.g. http://website:4321; served at www
 #   TRAEFIK_TLS           "cloudflare" on the VPS, empty on Render (plain HTTP)
+#   TRAEFIK_ONE_CERT      set on test servers whose DNS holds one TXT record at a
+#                         time (DuckDNS): make one request covering every name, so
+#                         requests can't overwrite each other
 #
 # Hosts are never rewritten: Django picks the school from the same Host
 # header these rules match on, so routing and tenancy can't disagree.
@@ -15,6 +20,8 @@
 {{ $hosts := printf "HostRegexp(`^[a-z0-9-]+\\.%s$`)" ($base | replace "." "\\.") }}
 {{ $tls := env "TRAEFIK_TLS" }}
 {{ $grafana := env "GRAFANA_UPSTREAM" }}
+{{ $oneCert := env "TRAEFIK_ONE_CERT" }}
+{{ $website := env "WEBSITE_UPSTREAM" }}
 
 http:
   routers:
@@ -40,7 +47,9 @@ http:
       priority: 200
       service: grafana
       middlewares: [dashboard-headers]
-      {{- if $tls }}
+      {{- if $oneCert }}
+      tls: {}
+      {{- else if $tls }}
       tls:
         certResolver: {{ $tls }}
       {{- end }}
@@ -58,13 +67,31 @@ http:
         certResolver: {{ $tls }}
       {{- end }}
 
+    {{- if $website }}
+
+    # The whole host, its own /api included, so it must win over django (and
+    # over apex, which would send www back to itself).
+    website:
+      rule: 'Host(`www.{{ $base }}`)'
+      priority: 150
+      service: website
+      {{- if $oneCert }}
+      tls: {}
+      {{- else if $tls }}
+      tls:
+        certResolver: {{ $tls }}
+      {{- end }}
+    {{- end }}
+
     # The bare domain no longer hosts anything: send it to the marketing site.
     apex:
       rule: 'Host(`{{ $base }}`) || Host(`www.{{ $base }}`)'
       priority: 50
       service: noop@internal
       middlewares: [to-site]
-      {{- if $tls }}
+      {{- if $oneCert }}
+      tls: {}
+      {{- else if $tls }}
       tls:
         certResolver: {{ $tls }}
       {{- end }}
@@ -92,6 +119,18 @@ http:
           - url: '{{ $grafana }}'
         healthCheck:
           path: /api/health
+          interval: 15s
+          timeout: 3s
+    {{- end }}
+
+    {{- if $website }}
+    website:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: '{{ $website }}'
+        healthCheck:
+          path: /
           interval: 15s
           timeout: 3s
     {{- end }}

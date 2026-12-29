@@ -5,7 +5,7 @@
     // and both would write Astro's content cache at the same time.
     "build": {
       "dependsOn": ["^build", "typecheck"],
-      "env": ["API_URL", "VITE_RELEASE"],
+      "env": ["API_URL", "SITE_SERVER", "SITE_URL", "VITE_RELEASE"],
       "passThroughEnv": ["VERCEL", "VERCEL_*"],
       "outputs": [".output/**", ".vercel/output/**"]
     },
