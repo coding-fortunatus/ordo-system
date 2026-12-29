@@ -1,0 +1,10 @@
+[Unit]
+Description=Look for a new Ordo commit every 5 minutes
+
+[Timer]
+OnActiveSec=1min
+OnBootSec=2min
+OnUnitInactiveSec=5min
+
+[Install]
+WantedBy=timers.target

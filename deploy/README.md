@@ -88,6 +88,34 @@ $C up -d --build
 
 If `migrate` fails, `api`, `worker`, `worker-observability`, `beat` and `backup` stay on the previous release. Read `$C logs migrate`, fix forward, and deploy again.
 
+### Automatic deploys (test servers only)
+
+`auto-deploy/auto-deploy.sh` keeps a server on the newest commit of `main`. A systemd timer runs it every 5 minutes. For a new commit it waits until GitHub's checks have passed, downloads the images, backs up the database, starts the new version (migrations included) and checks that every service is healthy. The website, if it runs here, is built on the server. If something fails, you get one email.
+
+Don't use it in production: every merge goes live by itself, and there's no automatic way back. The old images are kept for a week, but undoing a migration means restoring the backup.
+
+To set it up, with the repo in `/home/ordo/ordo` and Ordo already running:
+
+```sh
+# In deploy/.env: which Compose files this server uses, and who hears about failures.
+COMPOSE_FILE=compose.prod.yml:compose.duckdns.yml:compose.website.yml
+AUTO_DEPLOY_EMAIL=you@example.com
+```
+
+```sh
+mkdir -p ~/.ordo-deploy
+git rev-parse HEAD > ~/.ordo-deploy/deployed   # the commit that's running now
+sudo cp deploy/auto-deploy/ordo-deploy.* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now ordo-deploy.timer
+```
+
+- **What happened?** `journalctl -u ordo-deploy -n 100`
+- **What would it do?** `deploy/auto-deploy/auto-deploy.sh --check`
+- **Try a failed commit again:** `deploy/auto-deploy/auto-deploy.sh --retry`
+- **Pause it:** `sudo systemctl stop ordo-deploy.timer`, and `start` to go on.
+- Changes made to tracked files on the server are overwritten. Settings in `.env` and `.env.prod` stay.
+
 ## Error observability
 
 Ordo records server errors, failed jobs and tasks, logged errors, browser errors and WebSocket problems per school (spec 0004). The console's **Health** page shows each school as healthy, degraded or failing, and each school's page has an Errors section. Owners get an email when a new error appears or a school starts failing.
