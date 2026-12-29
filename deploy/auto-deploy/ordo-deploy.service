@@ -1,0 +1,10 @@
+[Unit]
+Description=Deploy the newest Ordo commit
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=ordo
+ExecStart=/home/ordo/ordo/deploy/auto-deploy/auto-deploy.sh
+TimeoutStartSec=30min
