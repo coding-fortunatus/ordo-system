@@ -1,8 +1,10 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "tasks": {
+    // After the type check, never beside it: the website's build checks types too,
+    // and both would write Astro's content cache at the same time.
     "build": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["^build", "typecheck"],
       "env": ["API_URL", "VITE_RELEASE"],
       "passThroughEnv": ["VERCEL", "VERCEL_*"],
       "outputs": [".output/**", ".vercel/output/**"]
