@@ -1,6 +1,7 @@
 {% extends "emails/_base.html" %}
+{% block preview %}{{ lines|first }}{% endblock %}
+{% block heading %}{{ headline }}{% endblock %}
 {% block body %}
-<p style="margin:0 0 16px;font-weight:600;">{{ headline }}</p>
 <ul style="margin:0 0 16px;padding-left:20px;">
 {% for line in lines %}<li style="margin:0 0 6px;">{{ line }}</li>{% endfor %}
 </ul>

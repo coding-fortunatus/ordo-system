@@ -289,7 +289,7 @@ class EmailTests(SchoolConsoleTestCase):
         token = self.token_from_last_email()
         school = School.objects.get(slug="unilag")
         with mock.patch(
-            "tenancy.tasks.EmailMultiAlternatives.send", side_effect=SMTPException("down")
+            "tenancy.emails.EmailMultiAlternatives.send", side_effect=SMTPException("down")
         ) as send, self.assertLogs("tenancy.tasks", "ERROR") as logs:
             send_email.apply(
                 args=("ada@unilag.edu.ng", "Subject", "school_invite", {"url": "x"})

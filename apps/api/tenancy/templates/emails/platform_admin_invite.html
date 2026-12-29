@@ -1,4 +1,6 @@
 {% extends "emails/_base.html" %}
+{% block preview %}Set your password to get started.{% endblock %}
+{% block heading %}You're invited to the Ordo console{% endblock %}
 {% block body %}
 <p style="margin:0 0 16px;">Hello {{ name }},</p>
 <p style="margin:0 0 16px;">You've been invited to the Ordo console as {{ role }}.</p>

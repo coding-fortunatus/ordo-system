@@ -9,14 +9,12 @@ import logging
 from datetime import timedelta
 
 from celery import shared_task
-from django.core.mail import EmailMultiAlternatives
 from django.db import transaction
-from django.template.loader import render_to_string
 from django.db.models import Max
 from django.utils import timezone
 from django_tenants.utils import get_public_schema_name, schema_context
 
-from tenancy import alerts, exports, limits
+from tenancy import alerts, emails, exports, limits
 from tenancy.models import (
     Domain,
     PlatformAuditLog,
@@ -44,10 +42,7 @@ def send_email(self, to, subject, template, context):
     times with backoff (1, 2, 4 minutes), then logged. Whatever link the
     email carried stays valid and can be resent.
     """
-    text = render_to_string(f"emails/{template}.txt", context)
-    html = render_to_string(f"emails/{template}.html", context)
-    message = EmailMultiAlternatives(subject, text, None, [to])
-    message.attach_alternative(html, "text/html")
+    message = emails.build([to], subject, template, context)
     try:
         message.send()
     except Exception as exc:

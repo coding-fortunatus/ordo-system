@@ -20,7 +20,7 @@ from rest_framework.exceptions import APIException
 
 from ems.api.exceptions import Conflict
 from ems.models import Invite, User
-from tenancy import limits
+from tenancy import emails, limits
 
 INVITE_TTL = timedelta(days=7)
 
@@ -88,6 +88,7 @@ def invite(school, *, email, role, department=None, invited_by=None, name=""):
         "role": role_label(created),
         "url": invite_url(school, token),
         "days": INVITE_TTL.days,
+        "school_logo_url": emails.school_logo_url(school),
     }
     if invited_by is None:
         template = "school_invite"

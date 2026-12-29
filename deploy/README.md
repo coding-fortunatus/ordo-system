@@ -53,13 +53,17 @@ This runbook covers bringing up `deploy/compose.prod.yml` (spec 0003 slice 12), 
    openssl s_client -connect x.ordo.app:443 -servername x.ordo.app </dev/null 2>/dev/null \
      | openssl x509 -noout -subject -ext subjectAltName
    ```
-8. **First Owner**:
+8. **Email logo.** Put Ordo's logo on Cloudinary, where every email loads it from. Once per Cloudinary account, with a key that may upload:
+   ```sh
+   docker compose -f deploy/compose.prod.yml run --rm api python manage.py upload_email_logo
+   ```
+9. **First Owner**:
    ```sh
    docker compose -f deploy/compose.prod.yml run --rm api \
      python manage.py create_platform_admin --email you@ordo.app --name "Your Name"
    ```
    Then sign in at `https://console.ordo.app` (or whatever `PLATFORM_CONSOLE_SUBDOMAIN` is set to) and enrol your authenticator.
-9. **Run the restore drill below before you onboard the first school.** It's the launch blocker.
+10. **Run the restore drill below before you onboard the first school.** It's the launch blocker.
 
 ## A test server without a domain
 
