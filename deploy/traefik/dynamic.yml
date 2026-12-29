@@ -5,6 +5,7 @@
 #   PLATFORM_BASE_DOMAIN  ordo.app, staging.ordo.app or localhost
 #   API_UPSTREAM          Django (Daphne), e.g. http://api:8000
 #   DASHBOARD_UPSTREAM    the dashboard (Nitro), e.g. http://dashboard:3000
+#   GRAFANA_UPSTREAM      Grafana, e.g. http://grafana:3000; empty on Render
 #   SITE_URL              the marketing site the apex redirects to
 #   TRAEFIK_TLS           "cloudflare" on the VPS, empty on Render (plain HTTP)
 #
@@ -13,6 +14,7 @@
 {{ $base := env "PLATFORM_BASE_DOMAIN" }}
 {{ $hosts := printf "HostRegexp(`^[a-z0-9-]+\\.%s$`)" ($base | replace "." "\\.") }}
 {{ $tls := env "TRAEFIK_TLS" }}
+{{ $grafana := env "GRAFANA_UPSTREAM" }}
 
 http:
   routers:
@@ -29,6 +31,20 @@ http:
           - main: "{{ $base }}"
             sans: ["*.{{ $base }}"]
       {{- end }}
+
+    {{- if $grafana }}
+
+    # The whole host, /api included, so it must win over django.
+    grafana:
+      rule: 'Host(`grafana.{{ $base }}`)'
+      priority: 200
+      service: grafana
+      middlewares: [dashboard-headers]
+      {{- if $tls }}
+      tls:
+        certResolver: {{ $tls }}
+      {{- end }}
+    {{- end }}
 
     # Everything else: the dashboard, which works out school vs console from
     # the host and shows not found on the wrong one.
@@ -68,6 +84,18 @@ http:
         frameDeny: true
 
   services:
+    {{- if $grafana }}
+    grafana:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: '{{ $grafana }}'
+        healthCheck:
+          path: /api/health
+          interval: 15s
+          timeout: 3s
+    {{- end }}
+
     django:
       loadBalancer:
         passHostHeader: true

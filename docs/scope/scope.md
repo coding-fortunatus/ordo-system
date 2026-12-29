@@ -7,6 +7,7 @@
 | Feature | Status | Spec |
 |---|---|---|
 | Metrics, logs and traces per school | in-progress | [0006](../specs/0006-metrics-logs-traces/index.md) |
+| Self hosted Grafana | in-progress | [0007](../specs/0007-self-hosted-grafana/index.md) |
 
 ## Features
 
@@ -29,3 +30,23 @@ Code: `tenancy/observability/` (capture, jobs, log handler, flush, partitions, c
   - [x] Browser, purge and production rollout (AC-4, AC-5, AC-8, AC-25, AC-26)
 - [ ] Verify it: /check verify metrics, logs and traces
 - [ ] Test it: /test metrics, logs and traces
+
+### Self hosted Grafana · in-progress
+
+Move metrics, logs and traces out of Ordo into a self hosted Grafana on the same VPS, then delete the in house pipeline and its console pages. Errors and Health stay.
+
+Done when: all three signals, their dashboards and alerts are in Grafana, the console links to them, and the 0006 storage, query, alert and page code is gone.
+
+Spec: [0007](../specs/0007-self-hosted-grafana/index.md)
+
+Code: `tenancy/observability/otlp.py`, `tenancy/observability/grafana.py`, `deploy/compose.grafana.yml`, `deploy/grafana/`, `deploy/traefik/dynamic.yml`
+
+- [x] Design it (spec)
+- [ ] Build it: /develop self hosted Grafana
+  - [x] Traces: stack, exporter, reference search, error links (AC-1 to AC-7, AC-13)
+  - [ ] Logs (AC-7, AC-8, AC-13)
+  - [ ] Metrics, host and database numbers (AC-9, AC-10, AC-13)
+  - [ ] Dashboards, alerts and school links (AC-11, AC-12)
+  - [ ] Remove the old pipeline (AC-14)
+- [ ] Verify it: /check verify self hosted Grafana
+- [ ] Test it: /test self hosted Grafana

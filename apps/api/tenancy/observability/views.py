@@ -20,7 +20,7 @@ from rest_framework.response import Response
 from ems.api.pagination import DefaultPagination
 from tenancy import audit
 from tenancy.models import ErrorEvent, ErrorGroup, SchoolHealth
-from tenancy.observability import capture, context, counters, health, metrics
+from tenancy.observability import capture, context, counters, grafana, health, metrics
 from tenancy.views import PlatformView
 
 COUNT_FIELDS = ("server_errors", "client_errors", "ws_errors", "js_errors", "job_failures", "requests")
@@ -116,17 +116,22 @@ class ErrorEventSerializer(serializers.ModelSerializer):
     # Whether the event's trace and logs are still stored (spec 0006): an
     # error's trace is always kept, until retention removes it.
     trace_kept = serializers.SerializerMethodField()
+    # The trace in Grafana (spec 0007); null without Grafana or once expired.
+    trace_url = serializers.SerializerMethodField()
     logs_kept = serializers.SerializerMethodField()
 
     class Meta:
         model = ErrorEvent
-        fields = ["id", "occurred_at", "message", "stack", "context", "release", "trace_id", "trace_kept", "logs_kept"]
+        fields = ["id", "occurred_at", "message", "stack", "context", "release", "trace_id", "trace_kept", "trace_url", "logs_kept"]
 
     def _kept(self, obj, days):
         return bool(obj.trace_id) and obj.occurred_at >= timezone.now() - timedelta(days=days)
 
     def get_trace_kept(self, obj):
         return self._kept(obj, settings.OBS_TRACE_KEEP_DAYS)
+
+    def get_trace_url(self, obj):
+        return grafana.trace_url(obj.trace_id, obj.occurred_at) if self.get_trace_kept(obj) else None
 
     def get_logs_kept(self, obj):
         return self._kept(obj, settings.OBS_LOG_KEEP_DAYS)

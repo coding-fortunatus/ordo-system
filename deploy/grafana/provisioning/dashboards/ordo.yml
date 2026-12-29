@@ -1,0 +1,10 @@
+apiVersion: 1
+
+providers:
+  - name: ordo
+    folder: Ordo
+    type: file
+    # Dashboards come from the repo. Save a changed copy under another name.
+    allowUiUpdates: false
+    options:
+      path: /etc/grafana/dashboards

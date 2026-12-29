@@ -586,7 +586,13 @@ function TraceLinks({ event }: { event: ErrorEvent }) {
         <Button
           variant="outline"
           size="sm"
-          render={<Link to="/console/observability/traces/$traceId" params={{ traceId: event.trace_id }} />}
+          render={
+            event.trace_url ? (
+              <a href={event.trace_url} target="_blank" rel="noreferrer" />
+            ) : (
+              <Link to="/console/observability/traces/$traceId" params={{ traceId: event.trace_id }} />
+            )
+          }
         >
           <Waypoints data-icon="inline-start" />
           View trace
