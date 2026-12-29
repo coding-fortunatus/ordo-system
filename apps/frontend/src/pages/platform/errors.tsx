@@ -604,7 +604,13 @@ function TraceLinks({ event }: { event: ErrorEvent }) {
         <Button
           variant="ghost"
           size="sm"
-          render={<Link to="/console/observability/logs" search={{ trace: event.trace_id }} />}
+          render={
+            event.logs_url ? (
+              <a href={event.logs_url} target="_blank" rel="noreferrer" />
+            ) : (
+              <Link to="/console/observability/logs" search={{ trace: event.trace_id }} />
+            )
+          }
         >
           <ScrollText data-icon="inline-start" />
           View logs

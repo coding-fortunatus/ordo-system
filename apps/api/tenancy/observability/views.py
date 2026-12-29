@@ -119,10 +119,13 @@ class ErrorEventSerializer(serializers.ModelSerializer):
     # The trace in Grafana (spec 0007); null without Grafana or once expired.
     trace_url = serializers.SerializerMethodField()
     logs_kept = serializers.SerializerMethodField()
+    logs_url = serializers.SerializerMethodField()
 
     class Meta:
         model = ErrorEvent
-        fields = ["id", "occurred_at", "message", "stack", "context", "release", "trace_id", "trace_kept", "trace_url", "logs_kept"]
+        fields = [
+            "id", "occurred_at", "message", "stack", "context", "release", "trace_id", "trace_kept", "trace_url", "logs_kept", "logs_url",
+        ]
 
     def _kept(self, obj, days):
         return bool(obj.trace_id) and obj.occurred_at >= timezone.now() - timedelta(days=days)
@@ -135,6 +138,9 @@ class ErrorEventSerializer(serializers.ModelSerializer):
 
     def get_logs_kept(self, obj):
         return self._kept(obj, settings.OBS_LOG_KEEP_DAYS)
+
+    def get_logs_url(self, obj):
+        return grafana.logs_url(obj.trace_id, obj.occurred_at) if self.get_logs_kept(obj) else None
 
 
 def _choice(params, name, choices):

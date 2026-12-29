@@ -2,7 +2,7 @@
 # through its `include`: the same project, network and commands.
 #
 # Nothing here publishes a port. Traefik serves Grafana at grafana.<base>;
-# Alloy and Tempo have no login of their own, so keep them internal.
+# Alloy, Tempo and Loki have no login of their own, so keep them internal.
 #
 # The volumes hold short lived telemetry and are not backed up. Data sources
 # and dashboards load from deploy/grafana/. Memory limits make a telemetry
@@ -27,6 +27,7 @@ services:
       - alloydata:/var/lib/alloy/data
     depends_on:
       - tempo
+      - loki
 
   tempo:
     image: grafana/tempo:3.1.2
@@ -38,6 +39,17 @@ services:
     volumes:
       - ./grafana/tempo.yml:/etc/tempo.yml:ro
       - tempodata:/var/tempo
+
+  loki:
+    image: grafana/loki:3.7.11
+    restart: unless-stopped
+    mem_limit: 384m
+    environment:
+      GOMEMLIMIT: 310MiB
+    command: ["-config.file=/etc/loki.yml"]
+    volumes:
+      - ./grafana/loki.yml:/etc/loki.yml:ro
+      - lokidata:/loki
 
   grafana:
     image: grafana/grafana:13.4.1
@@ -70,4 +82,5 @@ services:
 volumes:
   alloydata:
   tempodata:
+  lokidata:
   grafanadata:

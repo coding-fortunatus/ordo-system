@@ -9,3 +9,28 @@ datasources:
     url: http://tempo:3200
     isDefault: true
     editable: false
+    jsonData:
+      # From a span to the log lines of its trace.
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: -2h
+        spanEndTimeShift: 2h
+        customQuery: true
+        # $$ is how a provisioning file writes a plain $.
+        query: '{service_name=~"ordo-.+"} | trace_id="$${__trace.traceId}"'
+
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    editable: false
+    jsonData:
+      # And from a line to its trace. Most normal traces are not kept (see
+      # OBS_TRACE_SAMPLE_PERCENT), so this can open on "not found".
+      derivedFields:
+        - name: Trace
+          matcherType: label
+          matcherRegex: trace_id
+          datasourceUid: tempo
+          url: '$${__value.raw}'

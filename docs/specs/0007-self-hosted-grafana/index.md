@@ -56,7 +56,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 | `loki` | Logs on a local volume | 384 MB | Slice 2 |
 | `prometheus` | Metrics on a local volume | 512 MB | Slice 3 |
 
-Image versions are pinned, and Grafana downloads no plugins on its own (Grafana 13 ships Loki as a plugin, so slice 2 pins one). Telemetry volumes are not backed up: they are short lived, and dashboards, data sources and rules come from the repo. Grafana accounts are few and can be made again.
+Image versions are pinned, and Grafana downloads no plugins on its own. Telemetry volumes are not backed up: they are short lived, and dashboards, data sources and rules come from the repo. Grafana accounts are few and can be made again.
 
 **Data model**: no new tables. Slice 5 drops the 0006 tables. `ErrorEvent.trace_id` stays.
 

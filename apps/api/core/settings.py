@@ -278,7 +278,7 @@ OBS_LOG_KEEP_DAYS = env.int("OBS_LOG_KEEP_DAYS", default=7)
 OBS_POINT_KEEP_DAYS = env.int("OBS_POINT_KEEP_DAYS", default=7)
 OBS_ROLLUP_KEEP_DAYS = env.int("OBS_ROLLUP_KEEP_DAYS", default=90)
 # The self hosted Grafana stack (spec 0007). OTLP over HTTP to Alloy, such as
-# http://alloy:4318: when set, traces go there instead of the telemetry Redis.
+# http://alloy:4318: when set, traces and logs go there instead of the telemetry Redis.
 OBS_OTLP_ENDPOINT = env("OBS_OTLP_ENDPOINT", default="")
 # Grafana's public address, for links from the console. Blank shows none.
 GRAFANA_URL = env("GRAFANA_URL", default="")

@@ -138,6 +138,7 @@ class ObservedConsumerMixin:
         tokens = (
             context.ws_school_id.set(getattr(school, "pk", None)),
             context.user_id.set(user_id),
+            context.ws_school.set(getattr(school, "schema_name", None)),
         )
         attributes = {SEGMENT_KIND_ATTRIBUTE: "ws", "ordo.route": consumer, "ordo.consumer": consumer}
         if school is not None:
@@ -165,6 +166,7 @@ class ObservedConsumerMixin:
         finally:
             context.ws_school_id.reset(tokens[0])
             context.user_id.reset(tokens[1])
+            context.ws_school.reset(tokens[2])
 
     async def websocket_connect(self, message):
         with self._traced("connect") as span:

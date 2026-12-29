@@ -14,6 +14,7 @@ from django.utils.functional import empty
 
 request_school_id = contextvars.ContextVar("ordo_request_school_id", default=None)
 ws_school_id = contextvars.ContextVar("ordo_ws_school_id", default=None)
+ws_school = contextvars.ContextVar("ordo_ws_school", default=None)
 request_id = contextvars.ContextVar("ordo_request_id", default="")
 # Set for a WebSocket handler or a job; a request's user is read from it.
 user_id = contextvars.ContextVar("ordo_user_id", default=None)
@@ -47,6 +48,23 @@ def school_id():
     if value is not None:
         return value
     return _task_school_id()
+
+
+def school_name():
+    """The schema name of the current school, or None for the platform. Also
+    None inside ``for_school``, which only knows the id."""
+    req = request.get()
+    if req is not None and request_school_id.get() is not None:
+        return req.tenant.schema_name
+    if ws_school_id.get() is not None:
+        return ws_school.get()
+    if school_override.get() is not None:
+        return None
+    from django.db import connection
+    from django_tenants.utils import get_public_schema_name
+
+    schema = getattr(connection, "schema_name", None)
+    return schema if schema and schema != get_public_schema_name() else None
 
 
 @contextmanager

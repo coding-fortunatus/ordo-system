@@ -44,7 +44,7 @@ Code: `tenancy/observability/otlp.py`, `tenancy/observability/grafana.py`, `depl
 - [x] Design it (spec)
 - [ ] Build it: /develop self hosted Grafana
   - [x] Traces: stack, exporter, reference search, error links (AC-1 to AC-7, AC-13)
-  - [ ] Logs (AC-7, AC-8, AC-13)
+  - [x] Logs (AC-7, AC-8, AC-13)
   - [ ] Metrics, host and database numbers (AC-9, AC-10, AC-13)
   - [ ] Dashboards, alerts and school links (AC-11, AC-12)
   - [ ] Remove the old pipeline (AC-14)
