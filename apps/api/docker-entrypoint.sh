@@ -2,7 +2,7 @@
 
 set -e
 
-echo "Starting EMS-IBR Service..."
+echo "Starting Ordo..."
 echo "SERVICE_TYPE: ${SERVICE_TYPE:-web}"
 
 # Function to wait for PostgreSQL

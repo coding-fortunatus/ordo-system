@@ -296,7 +296,7 @@ export default function SettingsPage() {
                       <FormItem>
                         <FormLabel>Short name / acronym</FormLabel>
                         <FormControl>
-                          <Input placeholder="IBR" {...field} />
+                          <Input placeholder="ABC" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -348,7 +348,7 @@ export default function SettingsPage() {
                         <FormControl>
                           <Input
                             type="email"
-                            placeholder="exams@ibr.edu"
+                            placeholder="exams@school.edu"
                             {...field}
                           />
                         </FormControl>
