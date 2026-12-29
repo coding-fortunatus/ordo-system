@@ -3,12 +3,12 @@
   "gate": null,
   "additionalTools": [],
   "e2eTool": "none",
-  "packageRoot": "api",
-  "testDir": "api/ems/tests",
+  "packageRoot": "apps/api",
+  "testDir": "apps/api/ems/tests",
   "filePattern": "test_*.py",
   "packageManager": "pip",
   "frontend": {
-    "packageRoot": "frontend",
+    "packageRoot": "apps/frontend",
     "tool": "vitest",
     "additionalTools": [
       "@testing-library/react",
@@ -16,7 +16,7 @@
       "@testing-library/jest-dom"
     ],
     "environment": "jsdom",
-    "testDir": "frontend/src (beside the source)",
+    "testDir": "apps/frontend/src and packages/ui/src (beside the source)",
     "filePattern": "*.test.tsx",
     "packageManager": "pnpm",
     "runCommand": "pnpm exec vitest run"

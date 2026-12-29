@@ -1,8 +1,8 @@
 /*
  * Ordo motion primitives — plain CSS, no framework needed.
- * Lifted from frontend/src/index.css. Scroll-triggered ones ([data-reveal],
+ * Lifted from packages/ui/src/styles/globals.css. Scroll-triggered ones ([data-reveal],
  * [data-draw], [data-grow], [data-fill]) need a script that adds `.is-visible`
- * on intersection; see frontend/src/lib/use-reveal.ts.
+ * on intersection; see apps/frontend/src/lib/use-reveal.ts.
  * Every effect is disabled under prefers-reduced-motion.
  */
 

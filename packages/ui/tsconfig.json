@@ -1,0 +1,12 @@
+{
+  "extends": "@ordo/typescript-config/react.json",
+  "compilerOptions": {
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "src",
+    "vitest.config.ts"
+  ]
+}

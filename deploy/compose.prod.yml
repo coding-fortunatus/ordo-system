@@ -22,7 +22,7 @@ x-obs-env: &obs-env
 
 x-django: &django
   build:
-    context: ../api
+    context: ../apps/api
     dockerfile: Dockerfile
     args:
       # Stamped on captured errors (spec 0004). Set it when building:
@@ -207,7 +207,7 @@ services:
   dashboard:
     build:
       context: ..
-      dockerfile: frontend/Dockerfile
+      dockerfile: apps/frontend/Dockerfile
       args:
         VITE_RELEASE: ${ORDO_RELEASE:-dev}
     image: ${DASHBOARD_IMAGE:-ordo-dashboard:latest}

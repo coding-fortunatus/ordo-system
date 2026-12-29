@@ -19,13 +19,13 @@ Mark geometry (24 × 24)
 | `ordo-wordmark.svg` | Mark plus "Ordo", on light backgrounds |
 | `ordo-wordmark-reversed.svg` | Mark plus "Ordo", on dark backgrounds |
 | `ordo-wordmark-mono-black.svg` / `-mono-white.svg` | Single-colour wordmark |
-| `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | Copies of the files in `frontend/public/`, as shipped |
+| `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | Copies of the files in `apps/frontend/public/`, as shipped |
 
 The wordmark text is **outlined** (Outfit SemiBold 600, tracking −0.03em), so it doesn't need the font installed. Its proportions match the app's `<Wordmark>`: the mark is the same height as the font size, with a gap of 0.44× the font size.
 
 ## In the app
 
-Use the React components in [`frontend/src/components/logo.tsx`](../../frontend/src/components/logo.tsx) rather than these files:
+Use the React components in [`packages/ui/src/components/logo.tsx`](../../packages/ui/src/components/logo.tsx) rather than these files:
 
 - `<Logo size={16} />` draws the mark. It uses `currentColor` for the O and `var(--brand)` for the seat, so **the seat follows an institution's brand colour** when one is set.
 - `<Wordmark size="sm|md|lg" />` uses mark sizes 16, 18 or 24px with text at the same size.

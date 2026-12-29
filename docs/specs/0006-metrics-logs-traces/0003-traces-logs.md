@@ -48,7 +48,7 @@ Logs are not sampled: every stored log keeps its trace id even if that trace's s
 
 **Reference code**:
 - Server: `RequestObservabilityMiddleware` sets `X-Trace-ID` on every response, using the root span's trace id even when the segment is not kept. CORS exposes the header.
-- Client: the school dashboard's API client (`frontend/src/lib/api`) attaches the header value to the error envelope it builds for failed responses.
+- Client: the school dashboard's API client (`apps/frontend/src/lib/api`) attaches the header value to the error envelope it builds for failed responses.
 - Display: the API error toast (5xx responses) and the route level error page show `Reference: <first 8 chars>`. When no response arrived (network error, CORS failure), no reference is shown.
 - Console search: the trace search accepts any id prefix of 8 or more hex chars (`trace_id LIKE 'prefix%'` on the `text_pattern_ops` index). When a trace prefix is given, the time range defaults to all retained days.
 

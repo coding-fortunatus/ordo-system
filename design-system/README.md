@@ -1,8 +1,8 @@
 # Ordo design system
 
-This is the visual language of the Ordo frontend, taken out of `frontend/` so it can be reused in other places: Django templates, generated documents, a marketing site, or a new app. It describes what the code does today, not a redesign.
+This is the visual language of the Ordo frontend, taken out of `apps/frontend/` so it can be reused in other places: Django templates, generated documents, a marketing site, or a new app. It describes what the code does today, not a redesign.
 
-**Source of truth:** [`frontend/src/index.css`](../frontend/src/index.css) and [`frontend/src/components/ui/`](../frontend/src/components/ui/). If you change a token there, change it here as well.
+**Source of truth:** [`packages/ui/src/styles/globals.css`](../packages/ui/src/styles/globals.css) and [`packages/ui/src/components/`](../packages/ui/src/components/). If you change a token there, change it here as well.
 
 Open [`preview.html`](preview.html) in a browser to see everything on one page, in light and dark.
 
@@ -46,7 +46,7 @@ Ink text on a Bone canvas, square controls, small uppercase labels with wide let
 <body style="background:var(--background);color:var(--foreground);font-family:var(--font-sans)">
 ```
 
-**New Tailwind v4 + shadcn project.** Import `tokens.css`, `tailwind-theme.css` and `motion.css` in that order. Then copy the primitives from `frontend/src/components/ui/`. They are shadcn's `base-sera` style on `@base-ui/react`, with the Ordo overrides already applied.
+**New Tailwind v4 + shadcn project.** Import `tokens.css`, `tailwind-theme.css` and `motion.css` in that order. Then copy the primitives from `packages/ui/src/components/`. They are shadcn's `base-sera` style on `@base-ui/react`, with the Ordo overrides already applied.
 
 ## Known inconsistencies
 

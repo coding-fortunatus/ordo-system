@@ -47,7 +47,7 @@ The palette is neutral mauve-tinted greys (hue ≈ 322–326) plus one green acc
 
 ## Institution brand override
 
-`frontend/src/lib/brand.tsx` converts the configured hex to OKLCH. It keeps the hue, clamps the chroma to 0.08–0.26, and writes inline custom properties on `<html>`:
+`apps/frontend/src/lib/brand.tsx` converts the configured hex to OKLCH. It keeps the hue, clamps the chroma to 0.08–0.26, and writes inline custom properties on `<html>`:
 
 | Var | Light L / C | Dark L / C |
 |---|---|---|

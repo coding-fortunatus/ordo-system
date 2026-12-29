@@ -1,13 +1,13 @@
 /*
  * Ordo design tokens — framework-agnostic.
  *
- * Source of truth: frontend/src/index.css. This file is the same palette with
+ * Source of truth: packages/ui/src/styles/globals.css. This file is the same palette with
  * the Tailwind wiring stripped out, so any page (Django template, email,
  * static HTML) can use it with plain var(--token).
  *
  * Dark mode: add `.dark` to <html> (what the app does) or set
  * data-theme="dark" on it. The app decides which before first paint; see
- * frontend/index.html for the snippet (stored choice, else OS preference).
+ * apps/frontend/index.html for the snippet (stored choice, else OS preference).
  */
 
 @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap");

@@ -1,13 +1,25 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "tasks": {
+    // After the type check, never beside it: the website's build checks types too,
+    // and both would write Astro's content cache at the same time.
     "build": {
+      "dependsOn": ["^build", "typecheck"],
       "env": ["API_URL", "VITE_RELEASE"],
       "passThroughEnv": ["VERCEL", "VERCEL_*"],
       "outputs": [".output/**", ".vercel/output/**"]
     },
-    "typecheck": {},
-    "test": {},
+    // Runs nothing. The apps use packages/* as source, so a change there has to
+    // make the apps' saved type checks and tests out of date.
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
+    "typecheck": {
+      "dependsOn": ["transit"]
+    },
+    "test": {
+      "dependsOn": ["transit"]
+    },
     // Needs Postgres, so a saved result says nothing about today's database.
     "api#test": {
       "cache": false,

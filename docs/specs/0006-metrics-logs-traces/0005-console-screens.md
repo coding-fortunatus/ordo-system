@@ -14,7 +14,7 @@ It also covers the browser sending its trace context and Web Vitals, and removin
 
 ## Design
 
-**Pages**: in `frontend/src/pages/platform/`, built with React, TanStack Query and the existing design system components. Charts use shadcn charts (Recharts), wrapped in a `TimeSeriesChart` component that reads the theme tokens and draws missing points as gaps and zeros as zeros.
+**Pages**: in `apps/frontend/src/pages/platform/`, built with React, TanStack Query and the existing design system components. Charts use shadcn charts (Recharts), wrapped in a `TimeSeriesChart` component that reads the theme tokens and draws missing points as gaps and zeros as zeros.
 
 - **Overview**, `observability.tsx`, route `/observability`.
   - Controls: a time range picker (1h, 6h, 24h, 7d, 30d, 90d, plus custom) and a school picker ("All schools" by default).

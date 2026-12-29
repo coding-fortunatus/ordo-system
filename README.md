@@ -26,22 +26,24 @@ The documentation reflects the behavior and configuration found in the current r
 
 | Path | Purpose |
 | --- | --- |
-| `frontend/` | Dashboard web application (apex domain). |
-| `website/` | Marketing site, deployed on Vercel. See `website/README.md`. |
-| `api/` | Django API: `ems/` (examination management), `tenancy/` (schools, console, observability) and `core/` (configuration). `api/scripts/` holds the benchmarks and load tests. |
+| `apps/frontend/` | Dashboard web application (apex domain). |
+| `apps/website/` | Marketing site, deployed on Vercel. See `apps/website/README.md`. |
+| `apps/api/` | Django API: `ems/` (examination management), `tenancy/` (schools, console, observability) and `core/` (configuration). `apps/api/scripts/` holds the benchmarks and load tests. |
+| `packages/ui/` | `@ordo/ui`: the shared React components, theme and logo. The dashboard uses it. |
+| `packages/typescript-config/` | `@ordo/typescript-config`: the TypeScript settings every web app and package starts from. |
 | `deploy/` | Production on the VPS. Start with `deploy/README.md`. |
 | `design-system/` | Ordo's visual language, taken from the dashboard. |
 | `docs/` | `docs/guides/` explains features, `docs/specs/` holds the build specs and `docs/scope/` what is planned. |
-| `api/.env.example` | Local development settings. Copy to `api/.env`. Production uses `deploy/.env.prod.example`. |
+| `apps/api/.env.example` | Local development settings. Copy to `apps/api/.env`. Production uses `deploy/.env.prod.example`. |
 
 ## Local development
 
 Use Python 3.11, the version used by CI and the runtime image. Copy
-`api/.env.example` to `api/.env` and configure your local PostgreSQL and Redis connections.
+`apps/api/.env.example` to `apps/api/.env` and configure your local PostgreSQL and Redis connections.
 Then install the dependencies and initialize the platform:
 
 ```sh
-cd api
+cd apps/api
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -70,7 +72,14 @@ pnpm test        # Django (needs Postgres) and the dashboard
 Add `--filter` for one app, such as `pnpm dev --filter website` or
 `pnpm test --filter frontend`. Builds, type checks and dashboard tests that have
 nothing new to check are answered from a cache in `.turbo/`. The Django commands
-use the environment in `api/.venv`.
+use the environment in `apps/api/.venv`.
+
+Shared code goes in `packages/`. Import it by name, such as
+`import { Button } from "@ordo/ui/components/button"`; the apps build it from
+source, so it has no build step of its own. To add a shadcn component, run
+`pnpm dlx shadcn@latest add <name>` in `apps/frontend/` and it lands in
+`packages/ui/`. Versions used in more than one place are set once, under
+`catalog` in `pnpm-workspace.yaml`.
 
 Open `http://console.localhost:3000` for platform administration
 and `http://localhost:3001` for the website. Platform admins

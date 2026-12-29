@@ -1,4 +1,4 @@
-# JavaScript (frontend/ and website/ add their own)
+# JavaScript (the web apps add their own)
 node_modules/
 .turbo/
 *.tsbuildinfo
@@ -11,7 +11,7 @@ __pycache__/
 staticfiles/
 
 # Uploads (production keeps them on Cloudinary)
-api/media/
+apps/api/media/
 
 # Database
 db.sqlite3

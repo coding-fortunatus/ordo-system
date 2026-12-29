@@ -18,7 +18,7 @@ Done when: platform admins can see each school's metrics, follow any slow or fai
 
 Spec: [0006](../specs/0006-metrics-logs-traces/index.md)
 
-Code: `tenancy/observability/` (capture, jobs, log handler, flush, partitions, console API, metric registry, store, query, samplers, panels, explorer, dashboards, alert rules), `tenancy/ws.py` (WebSocket spans), `frontend/src/pages/platform/traces.tsx`, `trace-detail.tsx`, `logs.tsx`, `observability.tsx`, `metrics.tsx`, `dashboards.tsx` and `alerts.tsx`, `frontend/src/components/time-series-chart.tsx`, `frontend/src/lib/api.ts` (reference code, traceparent), `frontend/src/lib/vitals.ts`, `deploy/compose.prod.yml` (`redis-obs`, `worker-observability`)
+Code: `tenancy/observability/` (capture, jobs, log handler, flush, partitions, console API, metric registry, store, query, samplers, panels, explorer, dashboards, alert rules), `tenancy/ws.py` (WebSocket spans), `apps/frontend/src/pages/platform/traces.tsx`, `trace-detail.tsx`, `logs.tsx`, `observability.tsx`, `metrics.tsx`, `dashboards.tsx` and `alerts.tsx`, `apps/frontend/src/components/time-series-chart.tsx`, `apps/frontend/src/lib/api.ts` (reference code, traceparent), `apps/frontend/src/lib/vitals.ts`, `deploy/compose.prod.yml` (`redis-obs`, `worker-observability`)
 
 - [x] Design it (spec)
 - [x] Build it: /develop metrics, logs and traces

@@ -1,17 +1,20 @@
-# For the images built from the repo root: frontend/ and deploy/traefik/.
-# api/ and website/ only lend their package.json, as parts of the pnpm workspace.
-# The API builds from api/, with its own .dockerignore.
+# For the images built from the repo root: apps/frontend/ and deploy/traefik/.
+# The other apps only lend their package.json, as parts of the pnpm workspace.
+# The API builds from apps/api/, with its own .dockerignore.
 *
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
-!frontend
-!api
-api/*
-!api/package.json
-!website
-website/*
-!website/package.json
+!packages
+!apps
+apps/*
+!apps/frontend
+!apps/api
+apps/api/*
+!apps/api/package.json
+!apps/website
+apps/website/*
+!apps/website/package.json
 !deploy
 deploy/*
 !deploy/traefik
@@ -21,5 +24,6 @@ deploy/*
 **/.output
 **/.nitro
 **/.tanstack
+**/.turbo
 **/.env*
 **/*.tsbuildinfo
