@@ -8,7 +8,7 @@ export function getRouter() {
     routeTree,
     scrollRestoration: true,
     // Unknown dashboard paths land on the home page (or login, via the guard).
-    defaultNotFoundComponent: RedirectHome,
+    defaultNotFoundComponent: () => <RedirectHome />,
     // Any route that throws: report it and offer a retry (spec 0004).
     defaultErrorComponent: RouteError,
   });

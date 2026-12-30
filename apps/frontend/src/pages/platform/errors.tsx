@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -577,46 +576,33 @@ function EventCard({ event }: { event: ErrorEvent }) {
   );
 }
 
-/** The request or job the error happened in, and its logs (spec 0006, AC-15). */
+/** The request or job the error happened in, and its logs, in Grafana (spec
+ * 0007). Nothing where Grafana isn't set up, such as local development. */
 function TraceLinks({ event }: { event: ErrorEvent }) {
   if (!event.trace_id) return null;
+  const links = [
+    { name: "trace", url: event.trace_url, kept: event.trace_kept, icon: Waypoints },
+    { name: "logs", url: event.logs_url, kept: event.logs_kept, icon: ScrollText },
+  ].filter((link) => link.url || !link.kept);
+  if (!links.length) return null;
   return (
     <div className="flex flex-wrap items-center gap-2 border-t border-[color:var(--border)] pt-3">
-      {event.trace_kept ? (
-        <Button
-          variant="outline"
-          size="sm"
-          render={
-            event.trace_url ? (
-              <a href={event.trace_url} target="_blank" rel="noreferrer" />
-            ) : (
-              <Link to="/console/observability/traces/$traceId" params={{ traceId: event.trace_id }} />
-            )
-          }
-        >
-          <Waypoints data-icon="inline-start" />
-          View trace
-        </Button>
-      ) : (
-        <span className="text-[12px] text-muted-foreground">Trace expired</span>
-      )}
-      {event.logs_kept ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          render={
-            event.logs_url ? (
-              <a href={event.logs_url} target="_blank" rel="noreferrer" />
-            ) : (
-              <Link to="/console/observability/logs" search={{ trace: event.trace_id }} />
-            )
-          }
-        >
-          <ScrollText data-icon="inline-start" />
-          View logs
-        </Button>
-      ) : (
-        <span className="text-[12px] text-muted-foreground">Logs expired</span>
+      {links.map(({ name, url, kept, icon: Icon }) =>
+        kept && url ? (
+          <Button
+            key={name}
+            variant="outline"
+            size="sm"
+            render={<a href={url} target="_blank" rel="noreferrer" />}
+          >
+            <Icon data-icon="inline-start" />
+            View {name}
+          </Button>
+        ) : (
+          <span key={name} className="text-[12px] text-muted-foreground">
+            {name === "trace" ? "Trace expired" : "Logs expired"}
+          </span>
+        ),
       )}
     </div>
   );

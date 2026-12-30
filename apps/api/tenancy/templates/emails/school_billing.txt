@@ -1,0 +1,8 @@
+{% autoescape off %}{{ headline }}
+
+{% for line in lines %}{{ line }}
+{% endfor %}
+{{ label }}: {{ url }}
+
+You're getting this because you look after billing for {{ school }} on Ordo.
+{% endautoescape %}

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useSearch } from "@tanstack/react-router";
 import { RedirectHome } from "@/components/route-guards";
 import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@ordo/ui/components/button";
@@ -34,7 +34,6 @@ type FormValues = z.infer<typeof schema>;
 
 export default function LoginPage() {
   const { login, status } = useAuth();
-  const navigate = useNavigate();
   const search = useSearch({ from: "/login" });
   const origins = useOrigins();
   // The wordmark links to the marketing site when SITE_URL is set.
@@ -46,18 +45,18 @@ export default function LoginPage() {
     defaultValues: { email: "", password: "" },
   });
 
+  // The page they were sent here from. Only same-app paths, never an
+  // attacker-supplied absolute URL. Signing in sets the status, so this one
+  // redirect serves both a fresh sign in and someone already signed in.
   if (status === "authenticated") {
-    return <RedirectHome />;
+    const back = search.redirect;
+    return <RedirectHome href={back?.startsWith("/") && !/^\/[/\\]/.test(back) ? back : "/"} />;
   }
 
   const onSubmit = async (values: FormValues) => {
     setTopError(null);
     try {
       await login(values.email, values.password);
-      // Only same-app paths — never an attacker-supplied absolute URL.
-      const back = search.redirect;
-      const safe = back?.startsWith("/") && !back.startsWith("//");
-      navigate({ href: safe ? back : "/", replace: true });
     } catch (err) {
       const envelope = extractErrorEnvelope(err);
       setTopError(envelope.detail);

@@ -82,7 +82,7 @@ class SuspendTests(ClosureTestCase):
         self.assertEqual(self.client.post("/api/auth/login/", {}).status_code, 403)
         status = self.client.get("/api/school/status/")
         self.assertEqual(status.status_code, 200)
-        self.assertEqual(status.json(), {"name": "Test School", "status": "suspended"})
+        self.assertEqual(status.json(), {"name": "Test School", "status": "suspended", "can_pay": False})
         self.assertEqual(self.client.get("/api/system/branding/").status_code, 200)
         self.assertIn("school_suspended", actions(self.school))
 
@@ -122,7 +122,7 @@ class NotReadyTests(ClosureTestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["code"], "school_not_ready")
         status = self.client.get("/api/school/status/", HTTP_HOST="soon.localhost")
-        self.assertEqual(status.json(), {"name": "Soon", "status": "provisioning"})
+        self.assertEqual(status.json(), {"name": "Soon", "status": "provisioning", "can_pay": False})
 
 
 class DeleteTests(ClosureTestCase):

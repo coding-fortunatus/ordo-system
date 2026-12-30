@@ -19,7 +19,7 @@ Done when: platform admins can see each school's metrics, follow any slow or fai
 
 Spec: [0006](../specs/0006-metrics-logs-traces/index.md)
 
-Code: `tenancy/observability/` (capture, jobs, log handler, flush, partitions, console API, metric registry, store, query, samplers, panels, explorer, dashboards, alert rules), `tenancy/ws.py` (WebSocket spans), `apps/frontend/src/pages/platform/traces.tsx`, `trace-detail.tsx`, `logs.tsx`, `observability.tsx`, `metrics.tsx`, `dashboards.tsx` and `alerts.tsx`, `apps/frontend/src/components/time-series-chart.tsx`, `apps/frontend/src/lib/api.ts` (reference code, traceparent), `apps/frontend/src/lib/vitals.ts`, `deploy/compose.prod.yml` (`redis-obs`, `worker-observability`)
+Code: `tenancy/observability/` (capture, jobs, log handler, flush, partitions, console API, metric registry, store, query, samplers, panels, explorer, dashboards, alert rules), `tenancy/ws.py` (WebSocket spans), `apps/frontend/src/lib/api.ts` (reference code, traceparent), `apps/frontend/src/lib/vitals.ts`, `deploy/compose.prod.yml` (`redis-obs`, `worker-observability`)
 
 - [x] Design it (spec)
 - [x] Build it: /develop metrics, logs and traces
@@ -47,6 +47,25 @@ Code: `tenancy/observability/otlp.py`, `tenancy/observability/grafana.py`, `depl
   - [x] Logs (AC-7, AC-8, AC-13)
   - [ ] Metrics, host and database numbers (AC-9, AC-10, AC-13)
   - [ ] Dashboards, alerts and school links (AC-11, AC-12)
-  - [ ] Remove the old pipeline (AC-14)
+  - [x] Remove the console pages, ahead of slices 3 and 4 (AC-14)
+  - [ ] Remove the rest of the old pipeline (AC-14)
 - [ ] Verify it: /check verify self hosted Grafana
 - [ ] Test it: /test self hosted Grafana
+
+### School billing · in-progress
+
+Invoice schools before they renew, let them print and pay through Bachs, chase what is unpaid, and keep a history nobody can edit.
+
+Done when: a school can go from invoice to receipt without the Ordo team, an unpaid one is suspended and opens again on payment, and the Bachs sandbox run has passed.
+
+Spec: [0008](../specs/0008-school-billing/index.md)
+
+Code: `tenancy/billing/`, `apps/frontend/src/pages/billing/`, `apps/frontend/src/pages/platform/billing.tsx`
+
+- [x] Design it (spec)
+- [ ] Build it: /develop school billing
+  - [x] Ledger, Bachs, emails, suspension, school and console pages (AC-1 to AC-13)
+  - [x] Payment analytics in the console (AC-14)
+  - [ ] Bachs sandbox run, check dates and prices, then live keys
+- [ ] Verify it: /check verify school billing
+- [ ] Test it: /test school billing

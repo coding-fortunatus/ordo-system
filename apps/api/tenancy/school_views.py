@@ -21,8 +21,11 @@ from rest_framework.response import Response
 from ems.api.exceptions import Conflict
 from ems.api.pagination import DefaultPagination
 from tenancy import audit, exports, support
+from tenancy.billing import history, ledger
+from tenancy.billing.history import platform_actor
 from tenancy.auth import PlatformTokenAuthentication
 from tenancy.models import (
+    BillingAccount,
     Domain,
     Plan,
     PlatformAuditLog,
@@ -145,6 +148,7 @@ class SchoolListView(generics.ListAPIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         slug = data["slug"]
+        billed, agreed_price = data.pop("billed"), data.pop("agreed_price")
         try:
             with transaction.atomic():
                 school = School.objects.create(
@@ -162,6 +166,14 @@ class SchoolListView(generics.ListAPIView):
                 audit.record(
                     request, "school_created", school, slug=slug, plan=school.plan.code
                 )
+                if not school.is_demo:
+                    BillingAccount.objects.create(
+                        school=school, enabled=billed, agreed_price=agreed_price
+                    )
+                    history.record(
+                        "billing_setup_changed", platform_actor(request), school=school,
+                        enabled="on" if billed else "off", agreed_price=agreed_price,
+                    )
                 _queue_provisioning(school)
         except IntegrityError:
             # Another Owner took the slug between the check and the save.
@@ -287,7 +299,13 @@ class SchoolReactivateView(PlatformView):
             school.status = School.Status.ACTIVE
             school.suspended_at = None
             school.suspended_reason = ""
-            school.save(update_fields=["status", "suspended_at", "suspended_reason"])
+            school.suspended_for_invoice = None
+            school.save(
+                update_fields=[
+                    "status", "suspended_at", "suspended_reason", "suspended_for_invoice"
+                ]
+            )
+            ledger.reopened_by_hand(school, platform_actor(request))
             audit.record(request, "school_reactivated", school, suspended_reason=reason)
         return _detail(schools().get(pk=pk))
 
@@ -360,12 +378,15 @@ class SchoolRestoreView(PlatformView):
             school.final_export_ref = ""
             school.suspended_at = None
             school.suspended_reason = ""
+            school.suspended_for_invoice = None
             school.save(
                 update_fields=[
                     "status", "deletion_requested_at", "purge_after",
                     "final_export_ref", "suspended_at", "suspended_reason",
+                    "suspended_for_invoice",
                 ]
             )
+            ledger.reopened_by_hand(school, platform_actor(request))
             audit.record(request, "school_restored", school, status=school.status)
             transaction.on_commit(lambda: _forget_export(school, export_ref))
         return _detail(schools().get(pk=pk))

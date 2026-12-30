@@ -47,6 +47,8 @@ class SchoolConsoleTestCase(PlatformTestCase):
             "contact_email": "exams@unilag.edu.ng",
             "country": "ng",
             "timezone": "Africa/Lagos",
+            "renews_on": "2030-09-01",
+            "agreed_price": 500000,
             **overrides,
         }
 
@@ -101,6 +103,24 @@ class CreateSchoolTests(SchoolConsoleTestCase):
             ),
             ["school_created", "school_provisioned"],
         )
+
+    def test_a_new_school_is_billed_from_the_start(self):
+        Plan.objects.filter(code="starter").update(price=None)
+        response = self.create(renews_on=None, agreed_price=None)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(set(response.data["errors"]), {"renews_on", "agreed_price"})
+        self.create()
+        account = School.objects.get(slug="unilag").billing_account
+        self.assertEqual((account.enabled, account.agreed_price), (True, 500000))
+
+    def test_a_demo_or_a_free_pilot_needs_no_price(self):
+        Plan.objects.filter(code="starter").update(price=None)
+        none = {"renews_on": None, "agreed_price": None}
+        with mock.patch("tenancy.school_views._queue_provisioning"):
+            demo = self.create(slug="demo-uni", is_demo=True, **none)
+            pilot = self.create(slug="pilot-uni", billed=False, **none)
+        self.assertEqual((demo.status_code, pilot.status_code), (202, 202))
+        self.assertFalse(School.objects.get(slug="pilot-uni").billing_account.enabled)
 
     def test_slugs_must_be_well_formed_unreserved_and_unused(self):
         # covers: AC-19

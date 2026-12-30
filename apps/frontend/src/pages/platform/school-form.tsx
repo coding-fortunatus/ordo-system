@@ -46,6 +46,7 @@ import {
 } from "@ordo/ui/components/select";
 import { Switch } from "@ordo/ui/components/switch";
 import { extractErrorEnvelope } from "@/lib/api";
+import { priceLabel } from "@/lib/format";
 import { toast } from "@/lib/use-toast";
 
 // Same rule as the server (tenancy.slugs.SLUG_RE); the server also checks
@@ -95,6 +96,8 @@ const schema = z
     timezone: z.string().trim().min(1, "Pick a time zone"),
     notes: z.string(),
     is_demo: z.boolean(),
+    billed: z.boolean(),
+    agreed_price: z.string().trim(),
     timetable_engine: z.enum(["greedy", "cpsat"]),
     cpsat_spread_seconds: z
       .string()
@@ -105,6 +108,11 @@ const schema = z
   .refine((v) => !v.plan_started_on || !v.renews_on || v.renews_on >= v.plan_started_on, {
     path: ["renews_on"],
     message: "The renewal date can't be before the plan starts",
+  })
+  // Checked only while the field is on screen, or it would block saving unseen.
+  .refine((v) => !v.billed || v.is_demo || /^\d*$/.test(v.agreed_price), {
+    path: ["agreed_price"],
+    message: "Use whole naira, or leave it blank",
   })
   .refine((v) => v.use_plan_features || !missingFeatureRequirement(v.features_override), {
     path: ["features_override"],
@@ -130,6 +138,7 @@ const FIELDS = [
   "timezone",
   "notes",
   "is_demo",
+  "agreed_price",
   "timetable_engine",
   "cpsat_spread_seconds",
 ] as const;
@@ -157,6 +166,8 @@ function toValues(school: SchoolDetail | undefined): Values {
       timezone: DEFAULT_TIMEZONE,
       notes: "",
       is_demo: false,
+      billed: true,
+      agreed_price: "",
       timetable_engine: "greedy",
       cpsat_spread_seconds: "60",
     };
@@ -179,6 +190,8 @@ function toValues(school: SchoolDetail | undefined): Values {
     timezone: school.timezone,
     notes: school.notes,
     is_demo: school.is_demo,
+    billed: true,
+    agreed_price: "",
     timetable_engine: school.timetable_engine,
     cpsat_spread_seconds: String(school.cpsat_spread_seconds),
   };
@@ -202,6 +215,8 @@ function toInput(v: Values): CreateSchoolInput {
     timezone: v.timezone,
     notes: v.notes,
     is_demo: v.is_demo,
+    billed: v.billed,
+    agreed_price: v.billed && !v.is_demo ? count(v.agreed_price) : null,
     timetable_engine: v.timetable_engine,
     cpsat_spread_seconds: Number(v.cpsat_spread_seconds),
   };
@@ -268,7 +283,7 @@ export function SchoolForm({
     setTopError(null);
     try {
       if (school) {
-        const { slug: _slug, ...input } = toInput(values);
+        const { slug: _slug, billed: _billed, agreed_price: _price, ...input } = toInput(values);
         await update.mutateAsync({ id: school.id, ...input });
         toast({ title: `${values.name} saved` });
         navigate({ to: "/console/schools/$id", params: { id: String(school.id) } });
@@ -556,6 +571,49 @@ export function SchoolForm({
                 />
               </div>
             </Section>
+
+            {!editing && !form.watch("is_demo") && (
+              <Section
+                title="Billing"
+                description="The school is invoiced 30 days before the renewal date above, then every session."
+              >
+                <FormField
+                  control={form.control}
+                  name="billed"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between gap-4 border-y border-[color:var(--border)] py-3">
+                      <div>
+                        <FormLabel>Bill this school</FormLabel>
+                        <FormDescription>Turn off for a free pilot, or a school billed another way.</FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch checked={field.value} onCheckedChange={field.onChange} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                {form.watch("billed") && (
+                  <FormField
+                    control={form.control}
+                    name="agreed_price"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Agreed price (₦, before VAT)</FormLabel>
+                        <FormControl>
+                          <Input
+                            inputMode="numeric"
+                            placeholder={plan && plan.price !== null ? priceLabel(plan.price) : "Needed for this plan"}
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormDescription>Leave blank to use the plan's price, if it has one.</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+              </Section>
+            )}
 
             <Section
               title="Timetable"

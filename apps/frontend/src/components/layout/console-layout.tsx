@@ -1,25 +1,20 @@
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   Activity,
-  BellRing,
-  BookOpen,
+  ChartColumn,
   ChevronsUpDown,
-  Gauge,
   Inbox,
   Layers,
   LayoutDashboard,
-  LayoutGrid,
-  LineChart,
   LogOut,
   type LucideIcon,
   Megaphone,
   Moon,
+  Receipt,
   School,
-  Logs,
   ScrollText,
   Search,
   ShieldCheck,
-  Waypoints,
   Sun,
   UserRound,
 } from "lucide-react";
@@ -84,21 +79,10 @@ const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
     ],
   },
   {
-    // Metrics, logs and traces (spec 0006); more pages join as they ship.
-    label: "Observability",
-    items: [
-      { to: "/console/observability", label: "Overview", icon: Gauge },
-      { to: "/console/observability/traces", label: "Traces", icon: Waypoints },
-      { to: "/console/observability/logs", label: "Logs", icon: Logs },
-      { to: "/console/observability/metrics", label: "Metrics", icon: LineChart },
-      { to: "/console/observability/dashboards", label: "Dashboards", icon: LayoutGrid },
-      { to: "/console/observability/alerts", label: "Alerts", icon: BellRing },
-      { to: "/console/observability/guide", label: "Guide", icon: BookOpen },
-    ],
-  },
-  {
     label: "Manage",
     items: [
+      { to: "/console/billing", label: "Billing", icon: Receipt },
+      { to: "/console/billing/analytics", label: "Payment analytics", icon: ChartColumn },
       { to: "/console/plans", label: "Plans", icon: Layers },
       { to: "/console/announcements", label: "Announcements", icon: Megaphone },
       { to: "/console/admins", label: "Admins", icon: ShieldCheck, requires: isPlatformOwner },
@@ -120,7 +104,7 @@ function matches(pathname: string, { to }: NavItem) {
 
 /**
  * The one nav item for this page. Some links are prefixes of others
- * (Observability "Overview" vs "Logs"), so the longest match wins.
+ * ("Billing" and "Payment analytics"), so the longest match wins.
  */
 function activeNavItem(pathname: string): NavItem | undefined {
   return NAV.filter((item) => matches(pathname, item)).sort((a, b) => b.to.length - a.to.length)[0];

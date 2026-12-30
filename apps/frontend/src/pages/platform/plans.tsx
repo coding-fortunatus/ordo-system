@@ -48,14 +48,10 @@ import {
 import { ListShell } from "@/components/data-table/list-shell";
 import { ACTIONS_HEAD_CLASS, RowActions } from "@/components/data-table/row-actions";
 import { extractErrorEnvelope } from "@/lib/api";
+import { priceLabel } from "@/lib/format";
 import { isPlatformOwner, usePlatformAuth } from "@/lib/platform-auth";
 import { toast } from "@/lib/use-toast";
 import { FeatureChecklist } from "./school-form";
-
-/** "By quotation", or the price in naira with separators. */
-export function priceLabel(value: number | null): string {
-  return value === null ? "By quotation" : `₦${value.toLocaleString()}`;
-}
 
 /** "Unlimited", or the number with separators. */
 export function limitLabel(value: number | null): string {
@@ -217,6 +213,10 @@ const planSchema = z.object({
     .string()
     .trim()
     .regex(/^\d*$/, "Use whole naira, or leave it blank for priced by quotation"),
+  semester_price: z
+    .string()
+    .trim()
+    .regex(/^\d*$/, "Use whole naira, or leave it blank"),
   features: z.array(z.enum(["distribution", "seat_allocation", "exports", "publication", "branding", "portal_sync"])),
   is_active: z.boolean(),
 }).refine((v) => !missingFeatureRequirement(v.features), {
@@ -226,7 +226,7 @@ const planSchema = z.object({
 
 type PlanValues = z.infer<typeof planSchema>;
 
-const PLAN_FIELDS = ["code", "name", "max_students", "max_staff_users", "price", "features", "is_active"] as const;
+const PLAN_FIELDS = ["code", "name", "max_students", "max_staff_users", "price", "semester_price", "features", "is_active"] as const;
 
 const count = (value: string) => (value === "" ? null : Number(value));
 
@@ -237,6 +237,7 @@ function toValues(plan: PlanRow | null): PlanValues {
     max_students: plan?.max_students?.toString() ?? "",
     max_staff_users: plan?.max_staff_users?.toString() ?? "",
     price: plan?.price?.toString() ?? "",
+    semester_price: plan?.semester_price?.toString() ?? "",
     features: plan?.features ?? [],
     is_active: plan?.is_active ?? true,
   };
@@ -249,6 +250,7 @@ function toInput(v: PlanValues): PlanInput {
     max_students: count(v.max_students),
     max_staff_users: count(v.max_staff_users),
     price: count(v.price),
+    semester_price: count(v.semester_price),
     features: v.features as FeatureKey[],
     is_active: v.is_active,
   };
@@ -378,8 +380,21 @@ function PlanDialog({ plan, onClose }: { plan: PlanRow | null | undefined; onClo
                 control={form.control}
                 name="price"
                 render={({ field }) => (
-                  <FormItem className="sm:col-span-2">
+                  <FormItem>
                     <FormLabel>Price per academic session (₦)</FormLabel>
+                    <FormControl>
+                      <Input inputMode="numeric" placeholder="By quotation" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="semester_price"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Price per semester (₦)</FormLabel>
                     <FormControl>
                       <Input inputMode="numeric" placeholder="By quotation" {...field} />
                     </FormControl>

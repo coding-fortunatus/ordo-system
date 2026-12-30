@@ -120,7 +120,7 @@ Tasks 1 to 3 are slice 1 (traces), 4 is slice 2 (logs), 5 and 6 are slice 3 (met
 5. **Metrics.** Prometheus, the registry on an OpenTelemetry meter; satisfies **AC-9**, **AC-13**
 6. Host, Postgres and Redis numbers from Alloy, queue depth from the existing sampler moved to the main worker; satisfies **AC-10**
 7. **Dashboards and alerts** as files, email, the outside heartbeat, the school link; satisfies **AC-11**, **AC-12**
-8. **Removal** of the old pipeline, tables, pages, tests and settings, and the docs that describe them; satisfies **AC-14**
+8. **Removal** of the old pipeline, tables, pages (the console pages went early, on 2026-12-30, so until task 7 metrics and alert rules have no screen), tests and settings, and the docs that describe them; satisfies **AC-14**
 
 ## Consequences
 

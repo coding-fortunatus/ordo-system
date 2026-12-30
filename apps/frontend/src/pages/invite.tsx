@@ -66,6 +66,8 @@ function rolePoints(invite: InviteDetails): string[] {
       return ["Manage faculties and their departments", "See the dashboard and exam documents"];
     case "ECM":
       return ["See the dashboard as the exam session runs", "Download exam documents"];
+    case "BU":
+      return ["See, print and pay your school's Ordo invoices", "Download receipts and statements"];
     default:
       return [
         `Look after ${invite.department?.name ?? "your department"}'s classes and students`,

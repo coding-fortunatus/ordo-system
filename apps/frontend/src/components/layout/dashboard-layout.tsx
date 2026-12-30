@@ -20,6 +20,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  Receipt,
   RefreshCw,
   School,
   ScrollText,
@@ -33,6 +34,8 @@ import {
 import {
   canManageData,
   canManageFaculties,
+  canSeeBilling,
+  isBursar,
   isCommittee,
   isSuperAdmin,
   ROLE_LABELS,
@@ -159,6 +162,7 @@ const NAV_SECTIONS: NavSection[] = [
         icon: SlidersHorizontal,
         requires: isSuperAdmin,
       },
+      { to: "/billing", label: "Billing", icon: Receipt, requires: canSeeBilling },
       { to: "/settings", label: "Settings", icon: Settings, requires: isSuperAdmin },
     ],
   },
@@ -393,6 +397,7 @@ export function DashboardLayout() {
     ...s,
     items: s.items.filter(
       (i) =>
+        (!isBursar(user) || i.to === "/billing") &&
         (!i.requires || i.requires(user)) &&
         (!i.feature || !plan.data || plan.data.features.includes(i.feature)),
     ),

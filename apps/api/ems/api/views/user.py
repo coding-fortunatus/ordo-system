@@ -76,7 +76,7 @@ class UserViewSet(viewsets.ModelViewSet):
         Honours the same ``query`` filter as the list endpoint; admin
         accounts are excluded.
         """
-        users = self.get_queryset().filter(is_staff=False)
+        users = self.get_queryset().filter(is_staff=False, role__isnull=True)
         timestamp = timezone.localtime().strftime("%Y%m%d-%H%M%S")
         filename = f"departmental-staff-{timestamp}.csv"
         response = HttpResponse(

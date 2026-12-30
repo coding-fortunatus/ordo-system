@@ -44,6 +44,8 @@ class Plan(models.Model):
     max_staff_users = models.PositiveIntegerField(null=True, blank=True)
     # Whole naira per academic session. Null means priced by quotation.
     price = models.PositiveBigIntegerField(null=True, blank=True)
+    # The same, for a school billed by the semester (tenancy.billing).
+    semester_price = models.PositiveBigIntegerField(null=True, blank=True)
     features = models.JSONField(default=list, validators=[validate_feature_keys])
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -116,6 +118,11 @@ class School(TenantMixin):
     was_ever_active = models.BooleanField(default=False)
     suspended_at = models.DateTimeField(null=True, blank=True)
     suspended_reason = models.TextField(blank=True, default="")
+    # Set only when an unpaid invoice caused the suspension: paying it opens
+    # the school again, and its billing pages stay reachable meanwhile.
+    suspended_for_invoice = models.ForeignKey(
+        "Invoice", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
     deletion_requested_at = models.DateTimeField(null=True, blank=True)
     purge_after = models.DateTimeField(null=True, blank=True)
     # Bucket key of the final export, or "never_active".
@@ -921,3 +928,16 @@ class DemoRequest(models.Model):
 
     def __str__(self):
         return f"{self.get_kind_display()}: {self.institution}"
+
+
+# Billing's tables belong to this app but live beside its code (spec 0008).
+from tenancy.billing.models import (  # noqa: E402,F401
+    BachsEvent,
+    BillingAccount,
+    BillingDocument,
+    BillingEvent,
+    BillingSequence,
+    Checkout,
+    Invoice,
+    Payment,
+)

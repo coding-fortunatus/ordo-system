@@ -1,0 +1,9 @@
+{% extends "emails/_base.html" %}
+{% block preview %}{{ lines|first }}{% endblock %}
+{% block heading %}{{ headline }}{% endblock %}
+{% block body %}
+{% for line in lines %}<p style="margin:0 0 12px;">{{ line }}</p>
+{% endfor %}
+{% include "emails/_button.html" %}
+{% endblock %}
+{% block footer %}You're getting this because you look after billing for {{ school }} on Ordo.{% endblock %}

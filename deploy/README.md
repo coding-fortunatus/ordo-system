@@ -142,14 +142,14 @@ Traces (the timed steps of each request and job) and Ordo's own log lines go to 
 - **Never publish a port** for `alloy`, `tempo` or `loki`. They have no login.
 - **Nothing arriving?** Check `$C ps alloy tempo loki grafana`, then `$C logs alloy`. The app keeps working while they are down, and traces and logs from that time are lost.
 - **Retention.** Traces 3 days, logs 7. To change one, set `OBS_TRACE_KEEP_DAYS` in `.env.prod` and both `block_retention` values in `deploy/grafana/tempo.yml` to the same length, or `OBS_LOG_KEEP_DAYS` and `retention_period` in `deploy/grafana/loki.yml`. Purging a school doesn't remove its traces and logs at once; they expire.
-- **Go back.** Remove `OBS_OTLP_ENDPOINT` and `GRAFANA_URL` from `x-obs-env` in `compose.prod.yml` and run `$C up -d`. New traces and logs go to Postgres and the console again.
+- **Go back.** Remove `OBS_OTLP_ENDPOINT` and `GRAFANA_URL` from `x-obs-env` in `compose.prod.yml` and run `$C up -d`. New traces and logs go to Postgres again, but the console no longer has pages to show them.
 
 ## Metrics, logs and traces
 
 > Traces and logs no longer go this way; see *Grafana* above. This still applies to metrics.
 
 
-Ordo records its own traces (the timed steps of each request and job), log lines and metrics per school, and shows them under **Observability** in the console (spec 0006). Nothing here leaves the server: it all lands in the same Postgres, in `obs_*` tables split into one partition per day.
+Ordo records its own traces (the timed steps of each request and job), log lines and metrics per school, (spec 0006). The console pages that showed them are gone: traces and logs are in Grafana, and metrics have no page until they move there too. Alert emails still go out. Nothing here leaves the server: it all lands in the same Postgres, in `obs_*` tables split into one partition per day.
 
 - **How it flows.** Every Django service hands its telemetry to `redis-obs`. `worker-observability` moves it into Postgres every 10 seconds. If `redis-obs` is down or full, the app keeps working and the telemetry for those minutes is dropped and counted; the console charts shade those minutes.
 - **First rollout.** We recommend you start with the three signals off. Add these to `.env.prod` before the first deploy that brings up `redis-obs`, since they default to on:
@@ -172,6 +172,17 @@ Ordo records its own traces (the timed steps of each request and job), log lines
 - **Retention.** Traces are kept 3 days, logs and minute metrics 7 days, hourly metrics 90 days. Old days are removed by dropping whole partitions every night at 00:15 UTC. If the database disk fills faster than you'd like, lower `OBS_TRACE_KEEP_DAYS` and `OBS_LOG_KEEP_DAYS`, or `OBS_TRACE_SAMPLE_PERCENT`.
 - **Off switches.** Each `OBSERVABILITY_*_ENABLED` switch turns its signal off without a code change; `OBSERVABILITY_ENABLED=False` still turns off everything. Purging a school removes all of its telemetry too.
 - The other settings, all optional, are listed at the end of `.env.prod.example`.
+
+## School billing
+
+Ordo invoices schools and takes payment through Bachs (spec 0008). It stays idle until this is done. Every school is then billed, unless an Owner turned it off.
+
+1. **In Bachs**, finish the business checks for live naira payments, and ask for the naira virtual account (it needs a representative's BVN). Create an API key that can create checkouts, read and create virtual accounts, and read webhooks.
+2. **Webhook**: add an endpoint at `https://console.ordo.app/api/public/bachs/webhook/` for `collection.succeeded`, `refund.paid`, `dispute.created` and `dispute.lost`. Put its signing secret in `BACHS_WEBHOOK_SECRET`.
+3. **Before adding the keys**, check the plans' prices and every school's renewal date in the console. Billing there lists the schools that miss one. The first daily run after step 4 emails a real invoice to every school that renews within 30 days or whose date has passed. A school that has already paid for its current period needs its renewal date moved on first, or billing turned off.
+4. **In `.env.prod`**, fill in the `BACHS_*` and `BILLING_SELLER_*` lines, then restart `api`, `worker` and `beat`. The console's Billing page says whether it is set up and whether the key is a live one.
+
+`run_billing` runs at 06:00 UTC on the worker, from `beat`: it invoices, reminds and suspends. Suspensions wait while Bachs can't be reached. Refund a Bachs payment in Bachs, never by hand in Ordo: the reversal records itself.
 
 ## Backups
 

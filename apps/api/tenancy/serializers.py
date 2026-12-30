@@ -154,6 +154,7 @@ class PlanSerializer(serializers.ModelSerializer):
             "max_students",
             "max_staff_users",
             "price",
+            "semester_price",
             "features",
             "is_active",
             "school_count",
@@ -314,6 +315,11 @@ class CreateSchoolSerializer(serializers.Serializer):
     plan_started_on = serializers.DateField(allow_null=True, required=False)
     renews_on = serializers.DateField(allow_null=True, required=False)
     is_demo = serializers.BooleanField(required=False, default=False)
+    # Kept on its billing account, not the school (spec 0008).
+    billed = serializers.BooleanField(required=False, default=True)
+    agreed_price = serializers.IntegerField(
+        min_value=1, max_value=10**11, allow_null=True, required=False, default=None
+    )
     timetable_engine = serializers.ChoiceField(
         choices=TimetableEngine.choices, required=False
     )
@@ -359,6 +365,16 @@ class CreateSchoolSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         _check_dates(attrs.get("plan_started_on"), attrs.get("renews_on"))
+        if attrs["billed"] and not attrs["is_demo"]:
+            errors = {}
+            if attrs.get("renews_on") is None:
+                errors["renews_on"] = ["Enter the date its first invoice is for."]
+            if attrs["plan"].price is None and attrs["agreed_price"] is None:
+                errors["agreed_price"] = [
+                    "This plan has no price. Enter the one agreed with the school."
+                ]
+            if errors:
+                raise serializers.ValidationError(errors)
         return attrs
 
 
@@ -377,6 +393,9 @@ class UpdateSchoolSerializer(CreateSchoolSerializer):
     """
 
     slug = None
+    # Changed under Billing on the school's page, with its own history.
+    billed = None
+    agreed_price = None
 
     def validate_plan(self, value):
         if value.pk == self.instance.plan_id:

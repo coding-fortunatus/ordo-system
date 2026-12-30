@@ -13,7 +13,7 @@ export const Route = createFileRoute("/login")({
   // A school's sign in; the console gets its own.
   component: () => (
     <RequireHost kind="school">
-      <RequireOpenSchool>
+      <RequireOpenSchool payable>
         <LoginPage />
       </RequireOpenSchool>
     </RequireHost>

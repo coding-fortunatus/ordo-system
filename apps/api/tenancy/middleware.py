@@ -43,6 +43,14 @@ def school_not_found(request):
 STATUS_PATH = "/api/school/status/"
 BRANDING_PATH = "/api/system/branding/"
 SUPPORT_REDEEM_PATH = "/api/support/redeem/"
+# What stays open at a school suspended for an unpaid invoice, so that it can
+# still be paid. The billing views do their own role check.
+BILLING_PATHS = (
+    "/api/billing/",
+    "/api/auth/login/",
+    "/api/auth/logout/",
+    "/api/auth/me/",
+)
 
 SUSPENDED_DETAIL = "This school's access is suspended. Contact Ordo."
 NOT_READY_DETAIL = "This school is still being set up."
@@ -71,6 +79,9 @@ def status_gate(request, school):
             return None
         if _has_live_support_token(request):
             return None
+        if school.status == School.Status.SUSPENDED and school.suspended_for_invoice_id:
+            if request.path.startswith(BILLING_PATHS):
+                return None
         return JsonResponse(
             {"detail": SUSPENDED_DETAIL, "code": "school_suspended"}, status=403
         )

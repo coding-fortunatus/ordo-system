@@ -35,6 +35,8 @@ import { Route as PlatformAcceptRouteImport } from './routes/_platform/accept'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as AppAllocationIndexRouteImport } from './routes/_app/allocation.index'
 import { Route as AppAllocationHallRouteImport } from './routes/_app/allocation.hall'
+import { Route as AppBillingIndexRouteImport } from './routes/_app/billing.index'
+import { Route as AppBillingNumberRouteImport } from './routes/_app/billing.$number'
 import { Route as AppClassesIndexRouteImport } from './routes/_app/classes.index'
 import { Route as AppClassesIdRouteImport } from './routes/_app/classes.$id'
 import { Route as PlatformConsoleLoginRouteImport } from './routes/_platform/console.login'
@@ -47,18 +49,12 @@ import { Route as PlatformConsoleConsoleHealthRouteImport } from './routes/_plat
 import { Route as PlatformConsoleConsolePlansRouteImport } from './routes/_platform/_console/console.plans'
 import { Route as PlatformConsoleConsoleRequestsRouteImport } from './routes/_platform/_console/console.requests'
 import { Route as PlatformConsoleConsoleStaffRouteImport } from './routes/_platform/_console/console.staff'
-import { Route as PlatformConsoleConsoleObservabilityIndexRouteImport } from './routes/_platform/_console/console.observability.index'
-import { Route as PlatformConsoleConsoleObservabilityAlertsRouteImport } from './routes/_platform/_console/console.observability.alerts'
-import { Route as PlatformConsoleConsoleObservabilityGuideRouteImport } from './routes/_platform/_console/console.observability.guide'
-import { Route as PlatformConsoleConsoleObservabilityLogsRouteImport } from './routes/_platform/_console/console.observability.logs'
-import { Route as PlatformConsoleConsoleObservabilityMetricsRouteImport } from './routes/_platform/_console/console.observability.metrics'
+import { Route as PlatformConsoleConsoleBillingIndexRouteImport } from './routes/_platform/_console/console.billing.index'
+import { Route as PlatformConsoleConsoleBillingNumberRouteImport } from './routes/_platform/_console/console.billing.$number'
+import { Route as PlatformConsoleConsoleBillingAnalyticsRouteImport } from './routes/_platform/_console/console.billing.analytics'
 import { Route as PlatformConsoleConsoleSchoolsIndexRouteImport } from './routes/_platform/_console/console.schools.index'
 import { Route as PlatformConsoleConsoleSchoolsIdRouteImport } from './routes/_platform/_console/console.schools.$id'
 import { Route as PlatformConsoleConsoleSchoolsNewRouteImport } from './routes/_platform/_console/console.schools.new'
-import { Route as PlatformConsoleConsoleObservabilityDashboardsIndexRouteImport } from './routes/_platform/_console/console.observability.dashboards.index'
-import { Route as PlatformConsoleConsoleObservabilityDashboardsIdRouteImport } from './routes/_platform/_console/console.observability.dashboards.$id'
-import { Route as PlatformConsoleConsoleObservabilityTracesIndexRouteImport } from './routes/_platform/_console/console.observability.traces.index'
-import { Route as PlatformConsoleConsoleObservabilityTracesTraceIdRouteImport } from './routes/_platform/_console/console.observability.traces.$traceId'
 import { Route as PlatformConsoleConsoleSchoolsIdEditRouteImport } from './routes/_platform/_console/console.schools.$id_.edit'
 
 const AppRoute = AppRouteImport.update({
@@ -188,6 +184,16 @@ const AppAllocationHallRoute = AppAllocationHallRouteImport.update({
   path: '/allocation/hall',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBillingIndexRoute = AppBillingIndexRouteImport.update({
+  id: '/billing/',
+  path: '/billing/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBillingNumberRoute = AppBillingNumberRouteImport.update({
+  id: '/billing/$number',
+  path: '/billing/$number',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppClassesIndexRoute = AppClassesIndexRouteImport.update({
   id: '/classes/',
   path: '/classes/',
@@ -257,34 +263,22 @@ const PlatformConsoleConsoleStaffRoute =
     path: '/console/staff',
     getParentRoute: () => PlatformConsoleRoute,
   } as any)
-const PlatformConsoleConsoleObservabilityIndexRoute =
-  PlatformConsoleConsoleObservabilityIndexRouteImport.update({
-    id: '/console/observability/',
-    path: '/console/observability/',
+const PlatformConsoleConsoleBillingIndexRoute =
+  PlatformConsoleConsoleBillingIndexRouteImport.update({
+    id: '/console/billing/',
+    path: '/console/billing/',
     getParentRoute: () => PlatformConsoleRoute,
   } as any)
-const PlatformConsoleConsoleObservabilityAlertsRoute =
-  PlatformConsoleConsoleObservabilityAlertsRouteImport.update({
-    id: '/console/observability/alerts',
-    path: '/console/observability/alerts',
+const PlatformConsoleConsoleBillingNumberRoute =
+  PlatformConsoleConsoleBillingNumberRouteImport.update({
+    id: '/console/billing/$number',
+    path: '/console/billing/$number',
     getParentRoute: () => PlatformConsoleRoute,
   } as any)
-const PlatformConsoleConsoleObservabilityGuideRoute =
-  PlatformConsoleConsoleObservabilityGuideRouteImport.update({
-    id: '/console/observability/guide',
-    path: '/console/observability/guide',
-    getParentRoute: () => PlatformConsoleRoute,
-  } as any)
-const PlatformConsoleConsoleObservabilityLogsRoute =
-  PlatformConsoleConsoleObservabilityLogsRouteImport.update({
-    id: '/console/observability/logs',
-    path: '/console/observability/logs',
-    getParentRoute: () => PlatformConsoleRoute,
-  } as any)
-const PlatformConsoleConsoleObservabilityMetricsRoute =
-  PlatformConsoleConsoleObservabilityMetricsRouteImport.update({
-    id: '/console/observability/metrics',
-    path: '/console/observability/metrics',
+const PlatformConsoleConsoleBillingAnalyticsRoute =
+  PlatformConsoleConsoleBillingAnalyticsRouteImport.update({
+    id: '/console/billing/analytics',
+    path: '/console/billing/analytics',
     getParentRoute: () => PlatformConsoleRoute,
   } as any)
 const PlatformConsoleConsoleSchoolsIndexRoute =
@@ -303,30 +297,6 @@ const PlatformConsoleConsoleSchoolsNewRoute =
   PlatformConsoleConsoleSchoolsNewRouteImport.update({
     id: '/console/schools/new',
     path: '/console/schools/new',
-    getParentRoute: () => PlatformConsoleRoute,
-  } as any)
-const PlatformConsoleConsoleObservabilityDashboardsIndexRoute =
-  PlatformConsoleConsoleObservabilityDashboardsIndexRouteImport.update({
-    id: '/console/observability/dashboards/',
-    path: '/console/observability/dashboards/',
-    getParentRoute: () => PlatformConsoleRoute,
-  } as any)
-const PlatformConsoleConsoleObservabilityDashboardsIdRoute =
-  PlatformConsoleConsoleObservabilityDashboardsIdRouteImport.update({
-    id: '/console/observability/dashboards/$id',
-    path: '/console/observability/dashboards/$id',
-    getParentRoute: () => PlatformConsoleRoute,
-  } as any)
-const PlatformConsoleConsoleObservabilityTracesIndexRoute =
-  PlatformConsoleConsoleObservabilityTracesIndexRouteImport.update({
-    id: '/console/observability/traces/',
-    path: '/console/observability/traces/',
-    getParentRoute: () => PlatformConsoleRoute,
-  } as any)
-const PlatformConsoleConsoleObservabilityTracesTraceIdRoute =
-  PlatformConsoleConsoleObservabilityTracesTraceIdRouteImport.update({
-    id: '/console/observability/traces/$traceId',
-    path: '/console/observability/traces/$traceId',
     getParentRoute: () => PlatformConsoleRoute,
   } as any)
 const PlatformConsoleConsoleSchoolsIdEditRoute =
@@ -359,9 +329,11 @@ export interface FileRoutesByFullPath {
   '/accept': typeof PlatformAcceptRoute
   '/invite/$token': typeof InviteTokenRoute
   '/allocation/hall': typeof AppAllocationHallRoute
+  '/billing/$number': typeof AppBillingNumberRoute
   '/classes/$id': typeof AppClassesIdRoute
   '/console/login': typeof PlatformConsoleLoginRoute
   '/allocation/': typeof AppAllocationIndexRoute
+  '/billing/': typeof AppBillingIndexRoute
   '/classes/': typeof AppClassesIndexRoute
   '/console/account': typeof PlatformConsoleConsoleAccountRoute
   '/console/admins': typeof PlatformConsoleConsoleAdminsRoute
@@ -372,19 +344,13 @@ export interface FileRoutesByFullPath {
   '/console/requests': typeof PlatformConsoleConsoleRequestsRoute
   '/console/staff': typeof PlatformConsoleConsoleStaffRoute
   '/console/': typeof PlatformConsoleConsoleIndexRoute
-  '/console/observability/alerts': typeof PlatformConsoleConsoleObservabilityAlertsRoute
-  '/console/observability/guide': typeof PlatformConsoleConsoleObservabilityGuideRoute
-  '/console/observability/logs': typeof PlatformConsoleConsoleObservabilityLogsRoute
-  '/console/observability/metrics': typeof PlatformConsoleConsoleObservabilityMetricsRoute
+  '/console/billing/$number': typeof PlatformConsoleConsoleBillingNumberRoute
+  '/console/billing/analytics': typeof PlatformConsoleConsoleBillingAnalyticsRoute
   '/console/schools/$id': typeof PlatformConsoleConsoleSchoolsIdRoute
   '/console/schools/new': typeof PlatformConsoleConsoleSchoolsNewRoute
-  '/console/observability/': typeof PlatformConsoleConsoleObservabilityIndexRoute
+  '/console/billing/': typeof PlatformConsoleConsoleBillingIndexRoute
   '/console/schools/': typeof PlatformConsoleConsoleSchoolsIndexRoute
-  '/console/observability/dashboards/$id': typeof PlatformConsoleConsoleObservabilityDashboardsIdRoute
-  '/console/observability/traces/$traceId': typeof PlatformConsoleConsoleObservabilityTracesTraceIdRoute
   '/console/schools/$id/edit': typeof PlatformConsoleConsoleSchoolsIdEditRoute
-  '/console/observability/dashboards/': typeof PlatformConsoleConsoleObservabilityDashboardsIndexRoute
-  '/console/observability/traces/': typeof PlatformConsoleConsoleObservabilityTracesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
@@ -409,9 +375,11 @@ export interface FileRoutesByTo {
   '/accept': typeof PlatformAcceptRoute
   '/invite/$token': typeof InviteTokenRoute
   '/allocation/hall': typeof AppAllocationHallRoute
+  '/billing/$number': typeof AppBillingNumberRoute
   '/classes/$id': typeof AppClassesIdRoute
   '/console/login': typeof PlatformConsoleLoginRoute
   '/allocation': typeof AppAllocationIndexRoute
+  '/billing': typeof AppBillingIndexRoute
   '/classes': typeof AppClassesIndexRoute
   '/console/account': typeof PlatformConsoleConsoleAccountRoute
   '/console/admins': typeof PlatformConsoleConsoleAdminsRoute
@@ -422,19 +390,13 @@ export interface FileRoutesByTo {
   '/console/requests': typeof PlatformConsoleConsoleRequestsRoute
   '/console/staff': typeof PlatformConsoleConsoleStaffRoute
   '/console': typeof PlatformConsoleConsoleIndexRoute
-  '/console/observability/alerts': typeof PlatformConsoleConsoleObservabilityAlertsRoute
-  '/console/observability/guide': typeof PlatformConsoleConsoleObservabilityGuideRoute
-  '/console/observability/logs': typeof PlatformConsoleConsoleObservabilityLogsRoute
-  '/console/observability/metrics': typeof PlatformConsoleConsoleObservabilityMetricsRoute
+  '/console/billing/$number': typeof PlatformConsoleConsoleBillingNumberRoute
+  '/console/billing/analytics': typeof PlatformConsoleConsoleBillingAnalyticsRoute
   '/console/schools/$id': typeof PlatformConsoleConsoleSchoolsIdRoute
   '/console/schools/new': typeof PlatformConsoleConsoleSchoolsNewRoute
-  '/console/observability': typeof PlatformConsoleConsoleObservabilityIndexRoute
+  '/console/billing': typeof PlatformConsoleConsoleBillingIndexRoute
   '/console/schools': typeof PlatformConsoleConsoleSchoolsIndexRoute
-  '/console/observability/dashboards/$id': typeof PlatformConsoleConsoleObservabilityDashboardsIdRoute
-  '/console/observability/traces/$traceId': typeof PlatformConsoleConsoleObservabilityTracesTraceIdRoute
   '/console/schools/$id/edit': typeof PlatformConsoleConsoleSchoolsIdEditRoute
-  '/console/observability/dashboards': typeof PlatformConsoleConsoleObservabilityDashboardsIndexRoute
-  '/console/observability/traces': typeof PlatformConsoleConsoleObservabilityTracesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -463,9 +425,11 @@ export interface FileRoutesById {
   '/invite/$token': typeof InviteTokenRoute
   '/_app/': typeof AppIndexRoute
   '/_app/allocation/hall': typeof AppAllocationHallRoute
+  '/_app/billing/$number': typeof AppBillingNumberRoute
   '/_app/classes/$id': typeof AppClassesIdRoute
   '/_platform/console/login': typeof PlatformConsoleLoginRoute
   '/_app/allocation/': typeof AppAllocationIndexRoute
+  '/_app/billing/': typeof AppBillingIndexRoute
   '/_app/classes/': typeof AppClassesIndexRoute
   '/_platform/_console/console/account': typeof PlatformConsoleConsoleAccountRoute
   '/_platform/_console/console/admins': typeof PlatformConsoleConsoleAdminsRoute
@@ -476,19 +440,13 @@ export interface FileRoutesById {
   '/_platform/_console/console/requests': typeof PlatformConsoleConsoleRequestsRoute
   '/_platform/_console/console/staff': typeof PlatformConsoleConsoleStaffRoute
   '/_platform/_console/console/': typeof PlatformConsoleConsoleIndexRoute
-  '/_platform/_console/console/observability/alerts': typeof PlatformConsoleConsoleObservabilityAlertsRoute
-  '/_platform/_console/console/observability/guide': typeof PlatformConsoleConsoleObservabilityGuideRoute
-  '/_platform/_console/console/observability/logs': typeof PlatformConsoleConsoleObservabilityLogsRoute
-  '/_platform/_console/console/observability/metrics': typeof PlatformConsoleConsoleObservabilityMetricsRoute
+  '/_platform/_console/console/billing/$number': typeof PlatformConsoleConsoleBillingNumberRoute
+  '/_platform/_console/console/billing/analytics': typeof PlatformConsoleConsoleBillingAnalyticsRoute
   '/_platform/_console/console/schools/$id': typeof PlatformConsoleConsoleSchoolsIdRoute
   '/_platform/_console/console/schools/new': typeof PlatformConsoleConsoleSchoolsNewRoute
-  '/_platform/_console/console/observability/': typeof PlatformConsoleConsoleObservabilityIndexRoute
+  '/_platform/_console/console/billing/': typeof PlatformConsoleConsoleBillingIndexRoute
   '/_platform/_console/console/schools/': typeof PlatformConsoleConsoleSchoolsIndexRoute
-  '/_platform/_console/console/observability/dashboards/$id': typeof PlatformConsoleConsoleObservabilityDashboardsIdRoute
-  '/_platform/_console/console/observability/traces/$traceId': typeof PlatformConsoleConsoleObservabilityTracesTraceIdRoute
   '/_platform/_console/console/schools/$id_/edit': typeof PlatformConsoleConsoleSchoolsIdEditRoute
-  '/_platform/_console/console/observability/dashboards/': typeof PlatformConsoleConsoleObservabilityDashboardsIndexRoute
-  '/_platform/_console/console/observability/traces/': typeof PlatformConsoleConsoleObservabilityTracesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -515,9 +473,11 @@ export interface FileRouteTypes {
     | '/accept'
     | '/invite/$token'
     | '/allocation/hall'
+    | '/billing/$number'
     | '/classes/$id'
     | '/console/login'
     | '/allocation/'
+    | '/billing/'
     | '/classes/'
     | '/console/account'
     | '/console/admins'
@@ -528,19 +488,13 @@ export interface FileRouteTypes {
     | '/console/requests'
     | '/console/staff'
     | '/console/'
-    | '/console/observability/alerts'
-    | '/console/observability/guide'
-    | '/console/observability/logs'
-    | '/console/observability/metrics'
+    | '/console/billing/$number'
+    | '/console/billing/analytics'
     | '/console/schools/$id'
     | '/console/schools/new'
-    | '/console/observability/'
+    | '/console/billing/'
     | '/console/schools/'
-    | '/console/observability/dashboards/$id'
-    | '/console/observability/traces/$traceId'
     | '/console/schools/$id/edit'
-    | '/console/observability/dashboards/'
-    | '/console/observability/traces/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -565,9 +519,11 @@ export interface FileRouteTypes {
     | '/accept'
     | '/invite/$token'
     | '/allocation/hall'
+    | '/billing/$number'
     | '/classes/$id'
     | '/console/login'
     | '/allocation'
+    | '/billing'
     | '/classes'
     | '/console/account'
     | '/console/admins'
@@ -578,19 +534,13 @@ export interface FileRouteTypes {
     | '/console/requests'
     | '/console/staff'
     | '/console'
-    | '/console/observability/alerts'
-    | '/console/observability/guide'
-    | '/console/observability/logs'
-    | '/console/observability/metrics'
+    | '/console/billing/$number'
+    | '/console/billing/analytics'
     | '/console/schools/$id'
     | '/console/schools/new'
-    | '/console/observability'
+    | '/console/billing'
     | '/console/schools'
-    | '/console/observability/dashboards/$id'
-    | '/console/observability/traces/$traceId'
     | '/console/schools/$id/edit'
-    | '/console/observability/dashboards'
-    | '/console/observability/traces'
   id:
     | '__root__'
     | '/_app'
@@ -618,9 +568,11 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/_app/'
     | '/_app/allocation/hall'
+    | '/_app/billing/$number'
     | '/_app/classes/$id'
     | '/_platform/console/login'
     | '/_app/allocation/'
+    | '/_app/billing/'
     | '/_app/classes/'
     | '/_platform/_console/console/account'
     | '/_platform/_console/console/admins'
@@ -631,19 +583,13 @@ export interface FileRouteTypes {
     | '/_platform/_console/console/requests'
     | '/_platform/_console/console/staff'
     | '/_platform/_console/console/'
-    | '/_platform/_console/console/observability/alerts'
-    | '/_platform/_console/console/observability/guide'
-    | '/_platform/_console/console/observability/logs'
-    | '/_platform/_console/console/observability/metrics'
+    | '/_platform/_console/console/billing/$number'
+    | '/_platform/_console/console/billing/analytics'
     | '/_platform/_console/console/schools/$id'
     | '/_platform/_console/console/schools/new'
-    | '/_platform/_console/console/observability/'
+    | '/_platform/_console/console/billing/'
     | '/_platform/_console/console/schools/'
-    | '/_platform/_console/console/observability/dashboards/$id'
-    | '/_platform/_console/console/observability/traces/$traceId'
     | '/_platform/_console/console/schools/$id_/edit'
-    | '/_platform/_console/console/observability/dashboards/'
-    | '/_platform/_console/console/observability/traces/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -838,6 +784,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAllocationHallRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/billing/': {
+      id: '/_app/billing/'
+      path: '/billing'
+      fullPath: '/billing/'
+      preLoaderRoute: typeof AppBillingIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/billing/$number': {
+      id: '/_app/billing/$number'
+      path: '/billing/$number'
+      fullPath: '/billing/$number'
+      preLoaderRoute: typeof AppBillingNumberRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/classes/': {
       id: '/_app/classes/'
       path: '/classes'
@@ -922,39 +882,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PlatformConsoleConsoleStaffRouteImport
       parentRoute: typeof PlatformConsoleRoute
     }
-    '/_platform/_console/console/observability/': {
-      id: '/_platform/_console/console/observability/'
-      path: '/console/observability'
-      fullPath: '/console/observability/'
-      preLoaderRoute: typeof PlatformConsoleConsoleObservabilityIndexRouteImport
+    '/_platform/_console/console/billing/': {
+      id: '/_platform/_console/console/billing/'
+      path: '/console/billing'
+      fullPath: '/console/billing/'
+      preLoaderRoute: typeof PlatformConsoleConsoleBillingIndexRouteImport
       parentRoute: typeof PlatformConsoleRoute
     }
-    '/_platform/_console/console/observability/alerts': {
-      id: '/_platform/_console/console/observability/alerts'
-      path: '/console/observability/alerts'
-      fullPath: '/console/observability/alerts'
-      preLoaderRoute: typeof PlatformConsoleConsoleObservabilityAlertsRouteImport
+    '/_platform/_console/console/billing/$number': {
+      id: '/_platform/_console/console/billing/$number'
+      path: '/console/billing/$number'
+      fullPath: '/console/billing/$number'
+      preLoaderRoute: typeof PlatformConsoleConsoleBillingNumberRouteImport
       parentRoute: typeof PlatformConsoleRoute
     }
-    '/_platform/_console/console/observability/guide': {
-      id: '/_platform/_console/console/observability/guide'
-      path: '/console/observability/guide'
-      fullPath: '/console/observability/guide'
-      preLoaderRoute: typeof PlatformConsoleConsoleObservabilityGuideRouteImport
-      parentRoute: typeof PlatformConsoleRoute
-    }
-    '/_platform/_console/console/observability/logs': {
-      id: '/_platform/_console/console/observability/logs'
-      path: '/console/observability/logs'
-      fullPath: '/console/observability/logs'
-      preLoaderRoute: typeof PlatformConsoleConsoleObservabilityLogsRouteImport
-      parentRoute: typeof PlatformConsoleRoute
-    }
-    '/_platform/_console/console/observability/metrics': {
-      id: '/_platform/_console/console/observability/metrics'
-      path: '/console/observability/metrics'
-      fullPath: '/console/observability/metrics'
-      preLoaderRoute: typeof PlatformConsoleConsoleObservabilityMetricsRouteImport
+    '/_platform/_console/console/billing/analytics': {
+      id: '/_platform/_console/console/billing/analytics'
+      path: '/console/billing/analytics'
+      fullPath: '/console/billing/analytics'
+      preLoaderRoute: typeof PlatformConsoleConsoleBillingAnalyticsRouteImport
       parentRoute: typeof PlatformConsoleRoute
     }
     '/_platform/_console/console/schools/': {
@@ -976,34 +922,6 @@ declare module '@tanstack/react-router' {
       path: '/console/schools/new'
       fullPath: '/console/schools/new'
       preLoaderRoute: typeof PlatformConsoleConsoleSchoolsNewRouteImport
-      parentRoute: typeof PlatformConsoleRoute
-    }
-    '/_platform/_console/console/observability/dashboards/': {
-      id: '/_platform/_console/console/observability/dashboards/'
-      path: '/console/observability/dashboards'
-      fullPath: '/console/observability/dashboards/'
-      preLoaderRoute: typeof PlatformConsoleConsoleObservabilityDashboardsIndexRouteImport
-      parentRoute: typeof PlatformConsoleRoute
-    }
-    '/_platform/_console/console/observability/dashboards/$id': {
-      id: '/_platform/_console/console/observability/dashboards/$id'
-      path: '/console/observability/dashboards/$id'
-      fullPath: '/console/observability/dashboards/$id'
-      preLoaderRoute: typeof PlatformConsoleConsoleObservabilityDashboardsIdRouteImport
-      parentRoute: typeof PlatformConsoleRoute
-    }
-    '/_platform/_console/console/observability/traces/': {
-      id: '/_platform/_console/console/observability/traces/'
-      path: '/console/observability/traces'
-      fullPath: '/console/observability/traces/'
-      preLoaderRoute: typeof PlatformConsoleConsoleObservabilityTracesIndexRouteImport
-      parentRoute: typeof PlatformConsoleRoute
-    }
-    '/_platform/_console/console/observability/traces/$traceId': {
-      id: '/_platform/_console/console/observability/traces/$traceId'
-      path: '/console/observability/traces/$traceId'
-      fullPath: '/console/observability/traces/$traceId'
-      preLoaderRoute: typeof PlatformConsoleConsoleObservabilityTracesTraceIdRouteImport
       parentRoute: typeof PlatformConsoleRoute
     }
     '/_platform/_console/console/schools/$id_/edit': {
@@ -1035,8 +953,10 @@ interface AppRouteChildren {
   AppUsersRoute: typeof AppUsersRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAllocationHallRoute: typeof AppAllocationHallRoute
+  AppBillingNumberRoute: typeof AppBillingNumberRoute
   AppClassesIdRoute: typeof AppClassesIdRoute
   AppAllocationIndexRoute: typeof AppAllocationIndexRoute
+  AppBillingIndexRoute: typeof AppBillingIndexRoute
   AppClassesIndexRoute: typeof AppClassesIndexRoute
 }
 
@@ -1059,8 +979,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppUsersRoute: AppUsersRoute,
   AppIndexRoute: AppIndexRoute,
   AppAllocationHallRoute: AppAllocationHallRoute,
+  AppBillingNumberRoute: AppBillingNumberRoute,
   AppClassesIdRoute: AppClassesIdRoute,
   AppAllocationIndexRoute: AppAllocationIndexRoute,
+  AppBillingIndexRoute: AppBillingIndexRoute,
   AppClassesIndexRoute: AppClassesIndexRoute,
 }
 
@@ -1076,19 +998,13 @@ interface PlatformConsoleRouteChildren {
   PlatformConsoleConsoleRequestsRoute: typeof PlatformConsoleConsoleRequestsRoute
   PlatformConsoleConsoleStaffRoute: typeof PlatformConsoleConsoleStaffRoute
   PlatformConsoleConsoleIndexRoute: typeof PlatformConsoleConsoleIndexRoute
-  PlatformConsoleConsoleObservabilityAlertsRoute: typeof PlatformConsoleConsoleObservabilityAlertsRoute
-  PlatformConsoleConsoleObservabilityGuideRoute: typeof PlatformConsoleConsoleObservabilityGuideRoute
-  PlatformConsoleConsoleObservabilityLogsRoute: typeof PlatformConsoleConsoleObservabilityLogsRoute
-  PlatformConsoleConsoleObservabilityMetricsRoute: typeof PlatformConsoleConsoleObservabilityMetricsRoute
+  PlatformConsoleConsoleBillingNumberRoute: typeof PlatformConsoleConsoleBillingNumberRoute
+  PlatformConsoleConsoleBillingAnalyticsRoute: typeof PlatformConsoleConsoleBillingAnalyticsRoute
   PlatformConsoleConsoleSchoolsIdRoute: typeof PlatformConsoleConsoleSchoolsIdRoute
   PlatformConsoleConsoleSchoolsNewRoute: typeof PlatformConsoleConsoleSchoolsNewRoute
-  PlatformConsoleConsoleObservabilityIndexRoute: typeof PlatformConsoleConsoleObservabilityIndexRoute
+  PlatformConsoleConsoleBillingIndexRoute: typeof PlatformConsoleConsoleBillingIndexRoute
   PlatformConsoleConsoleSchoolsIndexRoute: typeof PlatformConsoleConsoleSchoolsIndexRoute
-  PlatformConsoleConsoleObservabilityDashboardsIdRoute: typeof PlatformConsoleConsoleObservabilityDashboardsIdRoute
-  PlatformConsoleConsoleObservabilityTracesTraceIdRoute: typeof PlatformConsoleConsoleObservabilityTracesTraceIdRoute
   PlatformConsoleConsoleSchoolsIdEditRoute: typeof PlatformConsoleConsoleSchoolsIdEditRoute
-  PlatformConsoleConsoleObservabilityDashboardsIndexRoute: typeof PlatformConsoleConsoleObservabilityDashboardsIndexRoute
-  PlatformConsoleConsoleObservabilityTracesIndexRoute: typeof PlatformConsoleConsoleObservabilityTracesIndexRoute
 }
 
 const PlatformConsoleRouteChildren: PlatformConsoleRouteChildren = {
@@ -1102,30 +1018,18 @@ const PlatformConsoleRouteChildren: PlatformConsoleRouteChildren = {
   PlatformConsoleConsoleRequestsRoute: PlatformConsoleConsoleRequestsRoute,
   PlatformConsoleConsoleStaffRoute: PlatformConsoleConsoleStaffRoute,
   PlatformConsoleConsoleIndexRoute: PlatformConsoleConsoleIndexRoute,
-  PlatformConsoleConsoleObservabilityAlertsRoute:
-    PlatformConsoleConsoleObservabilityAlertsRoute,
-  PlatformConsoleConsoleObservabilityGuideRoute:
-    PlatformConsoleConsoleObservabilityGuideRoute,
-  PlatformConsoleConsoleObservabilityLogsRoute:
-    PlatformConsoleConsoleObservabilityLogsRoute,
-  PlatformConsoleConsoleObservabilityMetricsRoute:
-    PlatformConsoleConsoleObservabilityMetricsRoute,
+  PlatformConsoleConsoleBillingNumberRoute:
+    PlatformConsoleConsoleBillingNumberRoute,
+  PlatformConsoleConsoleBillingAnalyticsRoute:
+    PlatformConsoleConsoleBillingAnalyticsRoute,
   PlatformConsoleConsoleSchoolsIdRoute: PlatformConsoleConsoleSchoolsIdRoute,
   PlatformConsoleConsoleSchoolsNewRoute: PlatformConsoleConsoleSchoolsNewRoute,
-  PlatformConsoleConsoleObservabilityIndexRoute:
-    PlatformConsoleConsoleObservabilityIndexRoute,
+  PlatformConsoleConsoleBillingIndexRoute:
+    PlatformConsoleConsoleBillingIndexRoute,
   PlatformConsoleConsoleSchoolsIndexRoute:
     PlatformConsoleConsoleSchoolsIndexRoute,
-  PlatformConsoleConsoleObservabilityDashboardsIdRoute:
-    PlatformConsoleConsoleObservabilityDashboardsIdRoute,
-  PlatformConsoleConsoleObservabilityTracesTraceIdRoute:
-    PlatformConsoleConsoleObservabilityTracesTraceIdRoute,
   PlatformConsoleConsoleSchoolsIdEditRoute:
     PlatformConsoleConsoleSchoolsIdEditRoute,
-  PlatformConsoleConsoleObservabilityDashboardsIndexRoute:
-    PlatformConsoleConsoleObservabilityDashboardsIndexRoute,
-  PlatformConsoleConsoleObservabilityTracesIndexRoute:
-    PlatformConsoleConsoleObservabilityTracesIndexRoute,
 }
 
 const PlatformConsoleRouteWithChildren = PlatformConsoleRoute._addFileChildren(

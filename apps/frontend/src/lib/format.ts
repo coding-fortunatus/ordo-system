@@ -171,3 +171,8 @@ export function formatBytes(bytes: number | null | undefined, empty: string = EM
 export function plural(count: number, one: string, many = `${one}s`): string {
   return `${formatCount(count)} ${count === 1 ? one : many}`;
 }
+
+/** "By quotation", or the price in naira with separators. */
+export function priceLabel(value: number | null): string {
+  return value === null ? "By quotation" : `₦${value.toLocaleString()}`;
+}

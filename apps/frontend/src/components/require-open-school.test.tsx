@@ -35,6 +35,21 @@ describe("RequireOpenSchool", () => {
     },
   );
 
+  it("keeps the paying pages open at a school suspended for an invoice, and only those", async () => {
+    vi.spyOn(api, "get").mockResolvedValue(ok({ ...status("suspended"), can_pay: true }));
+    const payable = renderWithQuery(
+      <RequireOpenSchool payable>
+        <h1>Billing</h1>
+      </RequireOpenSchool>,
+    );
+    expect(await screen.findByRole("heading", { name: "Billing" })).toBeInTheDocument();
+    payable.unmount();
+
+    renderGate();
+    expect(await screen.findByRole("link", { name: "Open billing" })).toHaveAttribute("href", "/billing");
+    expect(screen.queryByRole("heading", { name: "Dashboard" })).not.toBeInTheDocument();
+  });
+
   it.each(["provisioning", "failed"] as const)("shows the being set up page when %s", async (s) => {
     vi.spyOn(api, "get").mockResolvedValue(ok(status(s)));
     renderGate();

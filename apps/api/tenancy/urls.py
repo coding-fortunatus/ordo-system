@@ -1,5 +1,5 @@
 """``/api/platform/``: public urlconf only, never on a school host."""
-from django.urls import path
+from django.urls import include, path
 
 from tenancy import account_views, console_views, demo_requests, school_views, views
 from tenancy.observability import alert_views, dashboard_views, metric_views, telemetry_views
@@ -53,6 +53,8 @@ urlpatterns = [
         "support-sessions/<int:pk>/end/",
         school_views.SupportSessionEndView.as_view(),
     ),
+    # School billing (spec 0008).
+    path("billing/", include("tenancy.billing.console_urls")),
     # Error observability (spec 0004).
     path("health/", observability_views.HealthListView.as_view()),
     path("health/platform/", observability_views.PlatformHealthView.as_view()),

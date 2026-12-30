@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import { Wordmark } from "@ordo/ui/components/logo";
+import { buttonVariants } from "@ordo/ui/components/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 /*
@@ -7,7 +9,17 @@ import { ThemeToggle } from "@/components/theme-toggle";
  * fixed; the reason for a suspension stays in the console.
  */
 
-function ClosedFrame({ eyebrow, title, children }: { eyebrow: string; title: string; children: string }) {
+function ClosedFrame({
+  eyebrow,
+  title,
+  action,
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  action?: ReactNode;
+  children: string;
+}) {
   return (
     <main className="relative flex min-h-screen flex-col bg-background">
       <div className="flex items-center justify-between p-6">
@@ -24,13 +36,30 @@ function ClosedFrame({ eyebrow, title, children }: { eyebrow: string; title: str
             {title}
           </h1>
           <p className="mt-4 text-[15px] leading-[1.7] text-muted-foreground">{children}</p>
+          {action && <div className="mt-8">{action}</div>}
         </div>
       </div>
     </main>
   );
 }
 
-export function SchoolSuspendedPage({ name }: { name: string }) {
+export function SchoolSuspendedPage({ name, canPay }: { name: string; canPay?: boolean }) {
+  if (canPay) {
+    return (
+      <ClosedFrame
+        eyebrow={name}
+        title="Access is suspended"
+        action={
+          <a href="/billing" className={buttonVariants({ variant: "brand" })}>
+            Open billing
+          </a>
+        }
+      >
+        An Ordo invoice is unpaid. Super Admins and Bursars can still sign in to pay it, and Ordo
+        opens again once the payment is confirmed. No data has been deleted.
+      </ClosedFrame>
+    );
+  }
   return (
     <ClosedFrame eyebrow={name} title="Access is suspended">
       This school's access is suspended. Contact Ordo.

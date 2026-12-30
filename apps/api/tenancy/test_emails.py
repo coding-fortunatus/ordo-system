@@ -16,6 +16,10 @@ TEMPLATES = {
     "school_invite": INVITE,
     "staff_invite": INVITE,
     "platform_admin_invite": {"name": "Ada", "role": "Owner", "url": "https://x.test/a"},
+    "school_billing": {
+        "headline": "Invoice ORD-2026-000001 from Ordo", "lines": ["Due: 1 September 2026."],
+        "label": "View and pay", "school": "Unilag", "url": "https://x.test/billing",
+    },
     "platform_alert": {"headline": "Backup failed", "lines": ["No space"], "url": "https://x.test/c"},
 }
 
