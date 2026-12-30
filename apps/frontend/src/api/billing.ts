@@ -219,6 +219,37 @@ export function useBillingOverview() {
   });
 }
 
+export type AnalyticsMonths = 6 | 12 | 24;
+export type Ageing = "not_due" | "days_30" | "days_60" | "older";
+
+export interface PaymentAnalytics {
+  /** Oldest first; ``month`` is its first day. */
+  months: Array<{ month: string; invoiced_kobo: number; received_kobo: number; tax_kobo: number }>;
+  invoiced_kobo: number;
+  /** Money that arrived, less what was reversed. Tax credit is apart. */
+  received_kobo: number;
+  tax_kobo: number;
+  /** Paid by now, tax credit included, of what was invoiced in these months. */
+  settled_kobo: number;
+  paid_invoices: number;
+  paid_on_time: number;
+  average_days_to_pay: number | null;
+  methods: Array<{ kind: "checkout" | "transfer" | "manual" | "withholding"; total_kobo: number }>;
+  owed_kobo: number;
+  ageing: Record<Ageing, number>;
+  schools: Array<{ id: number; name: string; received_kobo: number; owed_kobo: number }>;
+  school_count: number;
+}
+
+export function usePaymentAnalytics(months: AnalyticsMonths) {
+  return useQuery({
+    queryKey: [...CONSOLE, "analytics", months],
+    queryFn: async () =>
+      (await platformApi.get<PaymentAnalytics>("/billing/analytics/", { params: { months } })).data,
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useConsoleInvoices(params: InvoiceListParams) {
   return useQuery({
     queryKey: [...CONSOLE, "invoices", params],

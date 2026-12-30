@@ -142,14 +142,14 @@ Traces (the timed steps of each request and job) and Ordo's own log lines go to 
 - **Never publish a port** for `alloy`, `tempo` or `loki`. They have no login.
 - **Nothing arriving?** Check `$C ps alloy tempo loki grafana`, then `$C logs alloy`. The app keeps working while they are down, and traces and logs from that time are lost.
 - **Retention.** Traces 3 days, logs 7. To change one, set `OBS_TRACE_KEEP_DAYS` in `.env.prod` and both `block_retention` values in `deploy/grafana/tempo.yml` to the same length, or `OBS_LOG_KEEP_DAYS` and `retention_period` in `deploy/grafana/loki.yml`. Purging a school doesn't remove its traces and logs at once; they expire.
-- **Go back.** Remove `OBS_OTLP_ENDPOINT` and `GRAFANA_URL` from `x-obs-env` in `compose.prod.yml` and run `$C up -d`. New traces and logs go to Postgres and the console again.
+- **Go back.** Remove `OBS_OTLP_ENDPOINT` and `GRAFANA_URL` from `x-obs-env` in `compose.prod.yml` and run `$C up -d`. New traces and logs go to Postgres again, but the console no longer has pages to show them.
 
 ## Metrics, logs and traces
 
 > Traces and logs no longer go this way; see *Grafana* above. This still applies to metrics.
 
 
-Ordo records its own traces (the timed steps of each request and job), log lines and metrics per school, and shows them under **Observability** in the console (spec 0006). Nothing here leaves the server: it all lands in the same Postgres, in `obs_*` tables split into one partition per day.
+Ordo records its own traces (the timed steps of each request and job), log lines and metrics per school, (spec 0006). The console pages that showed them are gone: traces and logs are in Grafana, and metrics have no page until they move there too. Alert emails still go out. Nothing here leaves the server: it all lands in the same Postgres, in `obs_*` tables split into one partition per day.
 
 - **How it flows.** Every Django service hands its telemetry to `redis-obs`. `worker-observability` moves it into Postgres every 10 seconds. If `redis-obs` is down or full, the app keeps working and the telemetry for those minutes is dropped and counted; the console charts shade those minutes.
 - **First rollout.** We recommend you start with the three signals off. Add these to `.env.prod` before the first deploy that brings up `redis-obs`, since they default to on:

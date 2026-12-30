@@ -28,6 +28,7 @@ Ordo invoices each school by itself before its plan renews. The school's Super A
 - **AC-11**: A Bursar reaches billing and nothing else, on the server as well as on screen. No school can see another's papers.
 - **AC-12**: In the console Support may read billing. Only Owners may change it.
 - **AC-13**: Every change writes who, when, from where and why, in the same transaction as the change. The database refuses to edit or delete the history, an issued invoice or a payment. A mistake is corrected with a new entry. The history exports as CSV.
+- **AC-14**: Any platform admin can see, over 6, 12 or 24 months: money invoiced and received by month, how schools paid, how long they take, what is owed by how late it is, and the figures per school. Tax credit is shown apart from cash, and money awaiting review isn't counted.
 
 ## Decision
 

@@ -40,7 +40,8 @@ STALL_SECONDS = 5 * 60
 STALL_COOLDOWN_SECONDS = 60 * 60
 LOCK_KEY = "obs:alert:eval:lock"
 LOCK_SECONDS = 120
-PATH = "/observability/alerts"
+# Rules have no page until they move to Grafana (spec 0007, slice 4).
+PATH = "/health"
 
 AGGREGATIONS = {
     metrics.COUNTER: ("rate", "sum"),
@@ -324,7 +325,7 @@ def check_flush(now):
             "Metrics, logs and traces are not reaching the console, and alert rules see no data.",
             "Check the observability worker and redis-obs.",
         ],
-        "/observability",
+        PATH,
     )
 
 

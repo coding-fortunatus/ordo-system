@@ -4,6 +4,7 @@ from tenancy.billing import console_views as views
 
 urlpatterns = [
     path("", views.OverviewView.as_view()),
+    path("analytics/", views.AnalyticsView.as_view()),
     path("invoices/", views.InvoiceListView.as_view()),
     path("invoices/<str:number>/", views.InvoiceDetailView.as_view()),
     path("invoices/<str:number>/pdf/", views.InvoicePdfView.as_view()),

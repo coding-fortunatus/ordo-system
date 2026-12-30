@@ -724,6 +724,63 @@ class ConsoleApiTests(BillingTestCase):
         self.assertEqual(why(), [])
         self.assertEqual(self.owner.patch(url, {"enabled": True}, format="json").status_code, 409)
 
+    def test_payment_analytics(self):
+        """Tax credit is not cash, unconfirmed money doesn't count, and a
+        reversal comes off the month it happened in."""
+        invoice = self.issue()  # 5 Aug, NGN 774,000 due 1 Sep
+        self.pay(invoice, 40_000_000)
+        ledger.receive(
+            kind=Payment.Kind.WITHHOLDING, amount_kobo=3_600_000, actor=SYSTEM,
+            invoice_id=invoice.pk, confirmed=True,
+            received_at=datetime(2026, 8, 7, tzinfo=dt_timezone.utc),
+        )
+        # 31 August 23:30 UTC is already September in Nigeria.
+        cheque = ledger.receive(
+            kind=Payment.Kind.MANUAL, amount_kobo=10_000_000, actor=SYSTEM,
+            invoice_id=invoice.pk, confirmed=True,
+            received_at=datetime(2026, 8, 31, 23, 30, tzinfo=dt_timezone.utc),
+        )
+        ledger.receive(
+            kind=Payment.Kind.TRANSFER, amount_kobo=5_000_000, actor=SYSTEM,
+            invoice_id=None, confirmed=False,
+            received_at=datetime(2026, 8, 8, tzinfo=dt_timezone.utc),
+        )
+        self.today = date(2026, 10, 6)
+        ledger.reverse(cheque.pk, 10_000_000, "Bounced", SYSTEM)
+
+        data = self.owner.get("/api/platform/billing/analytics/", {"months": 6}).data
+        self.assertEqual(len(data["months"]), 6)
+        by_month = {m["month"].month: m for m in data["months"]}
+        self.assertEqual(by_month[8]["invoiced_kobo"], self.TOTAL)
+        self.assertEqual(by_month[8]["received_kobo"], 40_000_000)
+        self.assertEqual(by_month[8]["tax_kobo"], 3_600_000)
+        self.assertEqual(by_month[9]["received_kobo"], 10_000_000)
+        self.assertEqual(by_month[10]["received_kobo"], -10_000_000)
+        self.assertEqual((data["received_kobo"], data["tax_kobo"]), (40_000_000, 3_600_000))
+        self.assertEqual(data["settled_kobo"], 43_600_000)
+        self.assertEqual(
+            {m["kind"]: m["total_kobo"] for m in data["methods"]},
+            {"checkout": 0, "transfer": 40_000_000, "manual": 0, "withholding": 3_600_000},
+        )
+        # 35 days late.
+        self.assertEqual(data["ageing"]["days_60"], self.TOTAL - 43_600_000)
+        self.assertEqual(data["owed_kobo"], self.TOTAL - 43_600_000)
+        self.assertEqual(data["schools"][0]["owed_kobo"], self.TOTAL - 43_600_000)
+        self.assertIsNone(data["average_days_to_pay"])
+
+        self.pay(invoice, self.TOTAL - 43_600_000)
+        data = self.owner.get("/api/platform/billing/analytics/").data
+        self.assertEqual(len(data["months"]), 12)
+        self.assertEqual((data["paid_invoices"], data["paid_on_time"]), (1, 0))
+        self.assertEqual((data["average_days_to_pay"], data["owed_kobo"]), (62, 0))
+
+    def test_support_can_read_analytics_and_an_empty_ledger_works(self):
+        support = self.make_admin("support@ordo.app", PlatformAdmin.Role.SUPPORT)
+        data = self.sign_in(support).get("/api/platform/billing/analytics/").data
+        self.assertEqual((data["received_kobo"], data["owed_kobo"]), (0, 0))
+        self.assertEqual(data["schools"], [])
+        self.assertEqual(self.as_bursar.get("/api/platform/billing/analytics/").status_code, 404)
+
     def test_a_one_off_invoice(self):
         response = self.owner.post(
             f"/api/platform/billing/schools/{self.school.pk}/invoices/",

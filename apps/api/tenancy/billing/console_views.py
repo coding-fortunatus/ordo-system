@@ -16,7 +16,7 @@ from rest_framework.response import Response
 from ems.api.exceptions import CodedAPIException, Conflict
 from ems.api.pagination import DefaultPagination
 from tenancy import audit
-from tenancy.billing import bachs, documents, history, ledger
+from tenancy.billing import analytics, bachs, documents, history, ledger
 from tenancy.billing.history import platform_actor
 from tenancy.billing.models import (
     BachsEvent,
@@ -129,6 +129,14 @@ class OverviewView(BillingConsoleView):
                 ],
             }
         )
+
+
+class AnalyticsView(BillingConsoleView):
+    """Invoiced, received and owed, over the last 6, 12 or 24 months."""
+
+    def get(self, request):
+        months = request.query_params.get("months")
+        return Response(analytics.report(int(months) if months in ("6", "24") else 12))
 
 
 class InvoiceListView(BillingConsoleView):
