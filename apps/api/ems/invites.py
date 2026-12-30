@@ -136,8 +136,7 @@ def accept(token, *, first_name, last_name, password):
         last_name=last_name,
         role=found.role,
         department=found.department,
-        # Any admin side role is staff; a roleless user is a department officer.
-        is_staff=bool(found.role),
+        is_staff=User.role_is_staff(found.role),
     )
     try:
         validate_password(password, user=user)

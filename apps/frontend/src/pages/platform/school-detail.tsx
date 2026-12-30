@@ -34,6 +34,7 @@ import { isPlatformOwner, usePlatformAuth } from "@/lib/platform-auth";
 import { DeleteSchoolDialog, SuspendSchoolDialog } from "./school-closure";
 import { StartSupportDialog, SupportSessionsCard, formatSupportTime } from "./school-support";
 import { AuditTable } from "./audit";
+import { SchoolBillingCard } from "./school-billing";
 import { ErrorGroupsCard, HealthCard } from "./errors";
 import { SchoolObservability } from "./observability";
 import { SchoolStatusBadge, formatDay, useSchoolActions } from "./schools";
@@ -377,6 +378,8 @@ function SchoolView({ school, search }: { school: SchoolDetail; search: SchoolSe
               </Row>
             </Section>
           </div>
+
+          {!school.is_demo && <SchoolBillingCard schoolId={school.id} owner={owner} />}
 
           {school.status !== "provisioning" && school.status !== "failed" && (
             <section id="errors" aria-labelledby="errors-heading" className="scroll-mt-24 space-y-6">

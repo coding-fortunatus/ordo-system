@@ -49,8 +49,7 @@ class UserSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         password = validated_data.pop("password", None)
         user = User(**validated_data)
-        # Any admin-side role is staff; a roleless user is a department officer.
-        user.is_staff = bool(user.role)
+        user.is_staff = User.role_is_staff(user.role)
         if password:
             user.set_password(password)
         else:
@@ -63,7 +62,7 @@ class UserSerializer(serializers.ModelSerializer):
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         if "role" in validated_data:
-            instance.is_staff = bool(instance.role)
+            instance.is_staff = User.role_is_staff(instance.role)
         if password:
             instance.set_password(password)
         instance.save()

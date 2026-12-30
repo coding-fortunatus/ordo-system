@@ -232,6 +232,8 @@ class User(AbstractBaseUser, PermissionsMixin):
         DATA_OFFICER = "DO", "Data Officer"
         FACULTY_OFFICER = "FO", "Faculty Officer"
         EXAM_COMMITTEE = "ECM", "Exam Committee Member"
+        # Finance staff: billing only, never exam data (ems.api.auth).
+        BURSAR = "BU", "Bursar"
 
     email = models.EmailField(unique=True)
     first_name = models.CharField(max_length=30, blank=True)
@@ -269,6 +271,20 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def is_super_admin(self) -> bool:
         return bool(self.is_superuser or self.role == self.Role.SUPER_ADMIN)
+
+    @property
+    def is_bursar(self) -> bool:
+        return self.role == self.Role.BURSAR and not self.is_superuser
+
+    @property
+    def can_see_billing(self) -> bool:
+        return self.is_super_admin or self.is_bursar
+
+    @classmethod
+    def role_is_staff(cls, role) -> bool:
+        """``is_staff`` for a role: every admin side role but Bursar. Null, a
+        department officer, isn't staff either."""
+        return bool(role) and role != cls.Role.BURSAR
 
     @property
     def can_manage_data(self) -> bool:

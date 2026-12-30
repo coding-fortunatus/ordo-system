@@ -50,3 +50,20 @@ Code: `tenancy/observability/otlp.py`, `tenancy/observability/grafana.py`, `depl
   - [ ] Remove the old pipeline (AC-14)
 - [ ] Verify it: /check verify self hosted Grafana
 - [ ] Test it: /test self hosted Grafana
+
+### School billing · in-progress
+
+Invoice schools before they renew, let them print and pay through Bachs, chase what is unpaid, and keep a history nobody can edit.
+
+Done when: a school can go from invoice to receipt without the Ordo team, an unpaid one is suspended and opens again on payment, and the Bachs sandbox run has passed.
+
+Spec: [0008](../specs/0008-school-billing/index.md)
+
+Code: `tenancy/billing/`, `apps/frontend/src/pages/billing/`, `apps/frontend/src/pages/platform/billing.tsx`
+
+- [x] Design it (spec)
+- [ ] Build it: /develop school billing
+  - [x] Ledger, Bachs, emails, suspension, school and console pages (AC-1 to AC-13)
+  - [ ] Bachs sandbox run, check dates and prices, then live keys
+- [ ] Verify it: /check verify school billing
+- [ ] Test it: /test school billing

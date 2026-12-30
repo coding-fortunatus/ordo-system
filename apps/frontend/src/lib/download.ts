@@ -38,13 +38,9 @@ async function blobToEnvelope(blob: Blob): Promise<unknown> {
   }
 }
 
-export async function downloadAuthenticatedFile(
-  url: string,
-  fallbackFilename: string,
-  params?: Record<string, string | number | undefined>,
-  /** The console passes platformApi; school pages use the default. */
-  client: AxiosInstance = api,
-): Promise<void> {
+type Params = Record<string, string | number | undefined>;
+
+async function fetchFile(url: string, params: Params | undefined, client: AxiosInstance) {
   let res;
   try {
     res = await client.get(url, {
@@ -78,10 +74,41 @@ export async function downloadAuthenticatedFile(
       detail: "The server returned a page instead of a file. Please retry.",
     });
   }
-  const filename = pickFilename(
-    res.headers["content-disposition"] as string | undefined,
-    fallbackFilename,
-  );
+  return { blob, disposition: res.headers["content-disposition"] as string | undefined };
+}
+
+const PRINT_FRAME = "ordo-print-frame";
+
+/** Open the browser's print window on a PDF, without leaving the page. */
+export async function printAuthenticatedPdf(url: string, client: AxiosInstance = api): Promise<void> {
+  const { blob } = await fetchFile(url, undefined, client);
+  const objectUrl = URL.createObjectURL(blob);
+  const frame = document.createElement("iframe");
+  // Out of sight but still laid out: browsers print a hidden frame blank.
+  frame.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0";
+  frame.setAttribute("aria-hidden", "true");
+  frame.src = objectUrl;
+  frame.onload = () => frame.contentWindow?.print();
+  // Kept until the next print: the print window reads from the frame, and
+  // nothing says when it is done with it.
+  const last = document.getElementById(PRINT_FRAME) as HTMLIFrameElement | null;
+  if (last) {
+    URL.revokeObjectURL(last.src);
+    last.remove();
+  }
+  frame.id = PRINT_FRAME;
+  document.body.appendChild(frame);
+}
+
+export async function downloadAuthenticatedFile(
+  url: string,
+  fallbackFilename: string,
+  params?: Params,
+  /** The console passes platformApi; school pages use the default. */
+  client: AxiosInstance = api,
+): Promise<void> {
+  const { blob, disposition } = await fetchFile(url, params, client);
+  const filename = pickFilename(disposition, fallbackFilename);
   const objectUrl = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = objectUrl;

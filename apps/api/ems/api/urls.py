@@ -283,6 +283,8 @@ portal_sync_patterns = [
 ]
 
 urlpatterns = [
+    # Invoices and payments, from the public schema (spec 0008).
+    path("billing/", include("tenancy.billing.school_urls")),
     path("auth/", include(auth_patterns)),
     path("school/", SchoolView.as_view(), name="api-school"),
     path("school/status/", SchoolStatusView.as_view(), name="api-school-status"),

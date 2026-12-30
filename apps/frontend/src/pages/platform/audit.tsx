@@ -66,6 +66,16 @@ export const ACTION_LABELS: Record<string, string> = {
   schools_exported: "Exported the schools list",
   announcement_created: "Made an announcement",
   announcement_withdrawn: "Withdrew an announcement",
+  billing_setup_changed: "Changed a school's billing setup",
+  invoice_issued: "Issued an invoice",
+  invoice_voided: "Cancelled an invoice",
+  invoice_deadline_extended: "Gave more time to pay",
+  payment_recorded: "Recorded a payment",
+  payment_approved: "Approved a payment",
+  payment_rejected: "Rejected a payment",
+  payment_reversed: "Reversed a payment",
+  bachs_event_dismissed: "Dismissed a Bachs event",
+  billing_history_exported: "Exported the billing history",
 };
 
 /** Written by background work, not by an admin. */

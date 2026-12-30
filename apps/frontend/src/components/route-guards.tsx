@@ -1,8 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useLocation, useMatches, useNavigate } from "@tanstack/react-router";
 import {
   canManageData,
   canManageFaculties,
+  canSeeBilling,
+  isBursar,
   isCommittee,
   isSuperAdmin,
   useAuth,
@@ -42,12 +44,12 @@ function RedirectToLogin() {
   return <FullPageSkeleton />;
 }
 
-/** Send the visitor to the dashboard home. */
-export function RedirectHome() {
+/** Send the visitor to the dashboard home, or to ``href`` in this app. */
+export function RedirectHome({ href = "/" }: { href?: string }) {
   const navigate = useNavigate();
   useEffect(() => {
-    navigate({ to: "/", replace: true });
-  }, [navigate]);
+    navigate({ href, replace: true });
+  }, [navigate, href]);
   return null;
 }
 
@@ -91,7 +93,14 @@ function RedirectTo({ to, from }: { to: "/console" | "/console/login"; from?: st
  * that; an API call refused mid session (school_suspended, school_not_ready)
  * checks again at once. Ordo support still gets into a suspended school.
  */
-export function RequireOpenSchool({ children }: { children: ReactNode }) {
+export function RequireOpenSchool({
+  payable = false,
+  children,
+}: {
+  /** A page needed to pay: it stays open at a school suspended for an invoice. */
+  payable?: boolean;
+  children: ReactNode;
+}) {
   const status = useSchoolStatus();
   const qc = useQueryClient();
   useEffect(() => {
@@ -103,12 +112,13 @@ export function RequireOpenSchool({ children }: { children: ReactNode }) {
   if (status.isLoading) return <FullPageSkeleton />;
   // Unreachable status: let the pages try, and refuse on their own.
   if (!status.data) return <>{children}</>;
-  const { name } = status.data;
+  const { name, can_pay: canPay } = status.data;
   switch (status.data.status) {
     case "suspended":
     case "pending_deletion":
       if (hasLiveSupportToken()) return <>{children}</>;
-      return <SchoolSuspendedPage name={name} />;
+      if (canPay && payable) return <>{children}</>;
+      return <SchoolSuspendedPage name={name} canPay={canPay} />;
     case "provisioning":
     case "failed":
       return <SchoolSettingUpPage name={name} />;
@@ -140,6 +150,23 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+/** A Bursar has billing and nothing else, so every other page leads there. */
+export function KeepBursarInBilling({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  // The page on screen, not the address: while the move to billing is pending
+  // the address already says so, and the other page would flash and be refused.
+  const pathname = useMatches({ select: (matches) => matches.at(-1)?.pathname ?? "/" });
+  const navigate = useNavigate();
+  const away = isBursar(user) && !isBillingPath(pathname);
+  useEffect(() => {
+    if (away) navigate({ to: "/billing", replace: true });
+  }, [away, navigate]);
+  return away ? <FullPageSkeleton /> : <>{children}</>;
+}
+
+export const isBillingPath = (pathname: string) =>
+  pathname === "/billing" || pathname.startsWith("/billing/");
+
 /** Gate children behind a capability predicate; redirect others home. */
 function RequireCapability({
   allow,
@@ -157,6 +184,10 @@ function RequireCapability({
 
 export const RequireSuperAdmin = ({ children }: { children: ReactNode }) => (
   <RequireCapability allow={isSuperAdmin}>{children}</RequireCapability>
+);
+
+export const RequireBilling = ({ children }: { children: ReactNode }) => (
+  <RequireCapability allow={canSeeBilling}>{children}</RequireCapability>
 );
 
 export const RequireDataOfficer = ({ children }: { children: ReactNode }) => (

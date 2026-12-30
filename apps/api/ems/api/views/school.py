@@ -70,4 +70,13 @@ class SchoolStatusView(APIView):
 
     def get(self, request):
         school = request.tenant
-        return Response({"name": school.name, "status": school.status})
+        return Response(
+            {
+                "name": school.name,
+                "status": school.status,
+                # Billing stays open at a school suspended for an unpaid
+                # invoice, so its page can offer to sign in and pay.
+                "can_pay": school.status == school.Status.SUSPENDED
+                and school.suspended_for_invoice_id is not None,
+            }
+        )

@@ -189,13 +189,14 @@ const ROLE_OPTIONS: { value: UserRole | typeof DEPT_OFFICER; label: string }[] =
   { value: "DO", label: ROLE_LABELS.DO },
   { value: "FO", label: ROLE_LABELS.FO },
   { value: "ECM", label: ROLE_LABELS.ECM },
+  { value: "BU", label: ROLE_LABELS.BU },
   { value: DEPT_OFFICER, label: "Department Officer (department scoped)" },
 ];
 
 const inviteSchema = z
   .object({
     email: z.string().trim().email("Enter a valid email"),
-    role: z.enum(["SA", "DO", "FO", "ECM", DEPT_OFFICER]),
+    role: z.enum(["SA", "DO", "FO", "ECM", "BU", DEPT_OFFICER]),
     department_id: z.number().int().nullable(),
   })
   .refine((v) => v.role !== DEPT_OFFICER || v.department_id !== null, {

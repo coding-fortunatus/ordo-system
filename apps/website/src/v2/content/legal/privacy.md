@@ -73,7 +73,7 @@ We send invitation emails, and operational notices to the school's administrator
 
 ## 4. What we do not collect
 
-The application does not collect payment card details. Fees are invoiced and paid outside the application. We do not knowingly collect categories of data that the Act treats as sensitive, such as health, religion or biometric data, and a school should not load them. The application does not use advertising or analytics trackers. \[Confirm for the marketing website before publication.\]
+The application does not collect payment card details. A school can pay its Ordo invoices online, on a page run by our payment provider. Card and bank details are entered there and never reach us. We receive the amount, the date, the payment reference and, for a bank transfer, the sender's name and bank. We do not knowingly collect categories of data that the Act treats as sensitive, such as health, religion or biometric data, and a school should not load them. The application does not use advertising or analytics trackers. \[Confirm for the marketing website before publication.\]
 
 ## 5. How we use personal data
 
@@ -91,6 +91,7 @@ We share personal data only as needed to run Ordo, and only with the following.
 | Cloudflare | DNS, certificates and private object storage for backups and final exports | Encrypted database backups and exports |
 | Cloudinary | Stores a school's uploaded logo | The logo image |
 | Brevo | Delivers invitation and notice emails | Recipient addresses and message content |
+| Bachs | Takes payment of a school's Ordo invoices | The name and email of the staff member who pays, the invoice number and the amount |
 | A dead-man's-switch monitor \[name\] | Tells us if a backup did not run | A heartbeat signal, no personal data |
 | Our professional advisers, auditors and insurers | Legal advice, audit and cover | Only what the advice needs, under confidentiality |
 | Authorities | Where the law requires | Only what the law requires |
@@ -114,6 +115,7 @@ Some of our providers store or process data outside Nigeria. \[Complete after co
 | Database backups | Daily backups for about 15 days, weekly backups for about 8 weeks, then they expire. |
 | Final export made when a school is closed | Until the school is purged, then deleted |
 | Staff directory copy | Rebuilt nightly. Removed once the school is permanently deleted. |
+| Invoices, receipts, payment records, tax credit notes and their history | \[6 years\] after the year they relate to, including after a school closes. \[Confirm.\] |
 | Audit trail inside the school's application | For the life of the school's data |
 | Ordo support session records and Ordo's own admin audit log | \[Retention period to decide, for example 24 months\] |
 | Daily student and staff counts used for plan usage | 400 days |

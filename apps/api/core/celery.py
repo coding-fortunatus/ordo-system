@@ -57,6 +57,15 @@ app.conf.beat_schedule = {
         "task": "tenancy.tasks.alert_renewals",
         "schedule": crontab(hour=7, minute=0),
     },
+    # School billing (spec 0008).
+    "run-billing": {
+        "task": "tenancy.billing.tasks.run_billing",
+        "schedule": crontab(hour=6, minute=0),
+    },
+    "retry-bachs-events": {
+        "task": "tenancy.billing.tasks.retry_bachs_events",
+        "schedule": 10 * 60,
+    },
     # Portal sync (spec 0005).
     "prune-sync-runs": {
         "task": "ems.tasks.prune_sync_runs",

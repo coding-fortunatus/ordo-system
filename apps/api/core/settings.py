@@ -198,6 +198,24 @@ EXPORT_S3_REGION = env("EXPORT_S3_REGION", default="auto")
 EXPORT_S3_SSE = env("EXPORT_S3_SSE", default="AES256")
 EXPORT_DATABASE_URL = env("EXPORT_DATABASE_URL", default=env("DATABASE_URL"))
 
+# School billing (spec 0008). Nothing is invoiced or suspended until the
+# seller's name and address and both Bachs secrets are set. A key that starts
+# with sk_live_ goes to the live API, anything else to the sandbox.
+BACHS_API_KEY = env("BACHS_API_KEY", default="")
+BACHS_WEBHOOK_SECRET = env("BACHS_WEBHOOK_SECRET", default="")
+# Printed on every invoice and receipt.
+BILLING_SELLER_NAME = env("BILLING_SELLER_NAME", default="")
+BILLING_SELLER_ADDRESS = env("BILLING_SELLER_ADDRESS", default="")
+BILLING_SELLER_RC_NUMBER = env("BILLING_SELLER_RC_NUMBER", default="")
+BILLING_SELLER_TAX_ID = env("BILLING_SELLER_TAX_ID", default="")
+BILLING_SELLER_EMAIL = env("BILLING_SELLER_EMAIL", default="")
+# In hundredths of a percent: 750 is 7.5%.
+BILLING_VAT_BASIS_POINTS = env.int("BILLING_VAT_BASIS_POINTS", default=750)
+# Days: how early a renewal is invoiced, and how long after the due date an
+# unpaid school keeps its access.
+BILLING_LEAD_DAYS = env.int("BILLING_LEAD_DAYS", default=30)
+BILLING_GRACE_DAYS = env.int("BILLING_GRACE_DAYS", default=14)
+
 # Nightly backup of the whole database (spec 0003, child 0007): its own bucket,
 # since EXPORT_BUCKET only holds a school's export until purge or restore.
 # Endpoint and keys default to the export ones (same R2 account).

@@ -271,6 +271,7 @@ const ROLE_OPTIONS: { value: UserRole | typeof DEPT_OFFICER; label: string }[] =
   { value: "DO", label: ROLE_LABELS.DO },
   { value: "FO", label: ROLE_LABELS.FO },
   { value: "ECM", label: ROLE_LABELS.ECM },
+  { value: "BU", label: ROLE_LABELS.BU },
   { value: DEPT_OFFICER, label: "Department Officer (department-scoped)" },
 ];
 
@@ -278,7 +279,7 @@ const userSchema = z.object({
   email: z.string().email("Valid email required"),
   first_name: z.string().trim().min(1),
   last_name: z.string().trim().min(1),
-  role: z.enum(["SA", "DO", "FO", "ECM", DEPT_OFFICER]),
+  role: z.enum(["SA", "DO", "FO", "ECM", "BU", DEPT_OFFICER]),
   department_id: z.coerce.number().int().nullable(),
   password: z.string().min(8, "At least 8 characters").or(z.literal("")),
 });

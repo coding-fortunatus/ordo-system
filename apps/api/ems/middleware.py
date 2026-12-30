@@ -62,6 +62,7 @@ _RESOURCE_LABELS = {
     "constraints": "generation constraints",
     "support": "support session",
     "portal-sync": "portal sync",
+    "billing": "billing",
 }
 
 _METHOD_VERBS = {
@@ -85,6 +86,10 @@ _EXPORT_LABELS = {
     ("directory", "export"): "Exported directory",
     ("users", "export"): "Exported departmental staff",
     ("audit-logs", "export"): "Exported audit log",
+    ("billing", "invoices"): "Downloaded invoice",
+    ("billing", "receipts"): "Downloaded receipt",
+    ("billing", "statement"): "Downloaded statement of account",
+    ("billing", "documents"): "Downloaded billing document",
 }
 
 _FILENAME_RE = re.compile(r"filename\*?=(?:UTF-8'')?\"?([^\";]+)", re.IGNORECASE)

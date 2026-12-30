@@ -38,7 +38,30 @@ def support_expired(user):
     return expires is not None and expires <= timezone.now()
 
 
+# All a Bursar may reach (spec 0008). Many exam endpoints ask only for a
+# signed in user, so the limit is set here, once, for every one of them.
+BURSAR_PATHS = (
+    "/api/auth/",
+    "/api/billing/",
+    "/api/notifications/",
+    "/api/school/",
+    "/api/system/branding/",
+)
+
+
+class BillingOnly(CodedAPIException):
+    status_code = status.HTTP_403_FORBIDDEN
+    default_detail = "Your account can only use billing."
+    default_code = "billing_only"
+
+
 class SchoolTokenAuthentication(TokenAuthentication):
+    def authenticate(self, request):
+        found = super().authenticate(request)
+        if found and found[0].is_bursar and not request.path.startswith(BURSAR_PATHS):
+            raise BillingOnly()
+        return found
+
     def authenticate_credentials(self, key):
         user, token = super().authenticate_credentials(key)
         if support_expired(user):

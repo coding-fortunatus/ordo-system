@@ -14,6 +14,7 @@ import {
   type LucideIcon,
   Megaphone,
   Moon,
+  Receipt,
   School,
   Logs,
   ScrollText,
@@ -99,6 +100,7 @@ const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
   {
     label: "Manage",
     items: [
+      { to: "/console/billing", label: "Billing", icon: Receipt },
       { to: "/console/plans", label: "Plans", icon: Layers },
       { to: "/console/announcements", label: "Announcements", icon: Megaphone },
       { to: "/console/admins", label: "Admins", icon: ShieldCheck, requires: isPlatformOwner },

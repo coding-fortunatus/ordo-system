@@ -1,5 +1,6 @@
 from django.urls import include, path
 
+from tenancy.billing.webhook import BachsWebhookView
 from tenancy.demo_requests import PublicDemoRequestView
 from tenancy.public_plans import PublicPlanListView
 from tenancy.observability.views import ingest_js_error, ingest_vitals
@@ -15,6 +16,8 @@ urlpatterns = [
     path("api/public/demo-requests/", PublicDemoRequestView.as_view()),
     # The marketing site's pricing, fetched by its server.
     path("api/public/plans/", PublicPlanListView.as_view()),
+    # Payment events from Bachs, signed (spec 0008).
+    path("api/public/bachs/webhook/", BachsWebhookView.as_view()),
     path("api/public/", include("ems.api.public_urls")),
     path("api/platform/", include("tenancy.urls")),
 ]

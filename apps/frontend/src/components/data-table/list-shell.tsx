@@ -23,6 +23,8 @@ interface Props {
   children: ReactNode;
   pagination?: ReactNode;
   filters?: ReactNode;
+  /** Figures shown between the header and the list. */
+  summary?: ReactNode;
 }
 
 export function ListShell({
@@ -40,10 +42,13 @@ export function ListShell({
   children,
   pagination,
   filters,
+  summary,
 }: Props) {
   return (
     <div className="space-y-10">
       <PageHeader section={section} title={title} description={description} actions={toolbar} />
+
+      {summary}
 
       {/* Toolbar row */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

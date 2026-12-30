@@ -173,6 +173,17 @@ Ordo records its own traces (the timed steps of each request and job), log lines
 - **Off switches.** Each `OBSERVABILITY_*_ENABLED` switch turns its signal off without a code change; `OBSERVABILITY_ENABLED=False` still turns off everything. Purging a school removes all of its telemetry too.
 - The other settings, all optional, are listed at the end of `.env.prod.example`.
 
+## School billing
+
+Ordo invoices schools and takes payment through Bachs (spec 0008). It stays idle until this is done. Every school is then billed, unless an Owner turned it off.
+
+1. **In Bachs**, finish the business checks for live naira payments, and ask for the naira virtual account (it needs a representative's BVN). Create an API key that can create checkouts, read and create virtual accounts, and read webhooks.
+2. **Webhook**: add an endpoint at `https://console.ordo.app/api/public/bachs/webhook/` for `collection.succeeded`, `refund.paid`, `dispute.created` and `dispute.lost`. Put its signing secret in `BACHS_WEBHOOK_SECRET`.
+3. **Before adding the keys**, check the plans' prices and every school's renewal date in the console. Billing there lists the schools that miss one. The first daily run after step 4 emails a real invoice to every school that renews within 30 days or whose date has passed. A school that has already paid for its current period needs its renewal date moved on first, or billing turned off.
+4. **In `.env.prod`**, fill in the `BACHS_*` and `BILLING_SELLER_*` lines, then restart `api`, `worker` and `beat`. The console's Billing page says whether it is set up and whether the key is a live one.
+
+`run_billing` runs at 06:00 UTC on the worker, from `beat`: it invoices, reminds and suspends. Suspensions wait while Bachs can't be reached. Refund a Bachs payment in Bachs, never by hand in Ordo: the reversal records itself.
+
 ## Backups
 
 - Every day at `BACKUP_TIME_UTC` (default 01:00 UTC, 02:00 in Lagos), and each time the `backup` container starts, one `pg_dump` of the whole database (public schema plus every school) goes to `BACKUP_BUCKET` at `db/daily/ordo-<UTC time>.dump`, with a manifest beside it (`.json`: the schema list and school count, read in the same snapshot as the dump). The first good backup of each UTC Sunday is also copied to `db/weekly/`.

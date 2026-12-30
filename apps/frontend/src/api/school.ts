@@ -73,6 +73,8 @@ export type SchoolStatus =
 export interface SchoolStatusInfo {
   name: string;
   status: SchoolStatus;
+  /** Suspended for an unpaid invoice: Super Admins and Bursars may sign in to pay it. */
+  can_pay?: boolean;
 }
 
 export const SCHOOL_STATUS_KEY = ["school", "status"] as const;

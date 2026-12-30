@@ -126,6 +126,8 @@ export interface PlanRow {
   max_staff_users: number | null;
   /** Whole naira per academic session; null is priced by quotation. */
   price: number | null;
+  /** Whole naira per semester, for schools billed that way. */
+  semester_price: number | null;
   features: FeatureKey[];
   is_active: boolean;
   /** Schools on this plan. */
@@ -136,7 +138,7 @@ export interface PlanRow {
 
 export type PlanInput = Pick<
   PlanRow,
-  "code" | "name" | "max_students" | "max_staff_users" | "price" | "features" | "is_active"
+  "code" | "name" | "max_students" | "max_staff_users" | "price" | "semester_price" | "features" | "is_active"
 >;
 
 const PLANS = ["platform", "plans"] as const;
@@ -282,6 +284,9 @@ export interface CreateSchoolInput {
   plan_started_on?: string | null;
   renews_on?: string | null;
   is_demo?: boolean;
+  /** Set only when the school is created; after that, under Billing on its page. */
+  billed?: boolean;
+  agreed_price?: number | null;
 }
 
 export interface SchoolListParams {

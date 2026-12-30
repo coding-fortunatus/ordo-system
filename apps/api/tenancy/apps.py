@@ -8,6 +8,7 @@ class TenancyConfig(AppConfig):
 
     def ready(self):
         # Capture points that hang off signals (spec 0004).
+        from tenancy.billing import tasks as billing_tasks  # noqa: F401
         from tenancy.observability import builtin, middleware, otel, signals, tasks  # noqa: F401
 
         signals.connect()
